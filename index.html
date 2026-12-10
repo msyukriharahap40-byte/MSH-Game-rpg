@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Web M Syukri Harahap - RPG Edukasi 2D Kelas 6 MI</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel2: #0b1220;
+    --accent: #10b981;
+    --accent2: #38bdf8;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --border: rgba(255,255,255,0.12);
+  }
+  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    overflow-x: hidden;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+  }
+  .brand { font-weight: 800; font-size: 1rem; color: var(--accent2); }
+  .sub { font-size: 0.78rem; color: var(--muted); }
+  .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button, select, input {
+    background: var(--panel2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 11px;
+    font-size: 0.85rem;
+  }
+  button {
+    cursor: pointer;
+    font-weight: 600;
+    transition: transform 0.08s ease, opacity 0.15s ease;
+  }
+  button:active { transform: scale(0.97); }
+  button.primary { background: var(--accent); color: #052e16; border: none; }
+  button.info { background: var(--accent2); color: #082f49; border: none; }
+  button.warn { background: var(--warn); color: #271500; border: none; }
+  button.danger { background: var(--danger); color: #fff; border: none; }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 330px 1fr;
+    gap: 12px;
+    padding: 12px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  .layout.student-mode { grid-template-columns: 1fr; max-width: 1060px; }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  .card h3 { margin: 0 0 8px 0; font-size: 0.95rem; color: var(--accent2); }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .field label { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 3px; }
+  .field input, .field select { width: 100%; }
+
+  .hud-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 12px;
+    margin-bottom: 8px;
+  }
+  .pill {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .pill.gold { color: #fbbf24; }
+  .pill.acad { color: #34d399; }
+  .pill.time { color: #7dd3fc; }
+
+  .canvas-wrap {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 2px solid var(--border);
+    background: #020617;
+  }
+  canvas { display: block; width: 100%; height: auto; }
+
+  .subj-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .subj-box {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 8px;
+    font-size: 0.76rem;
+  }
+  .subj-box span { display: block; color: var(--muted); font-size: 0.7rem; }
+  .subj-box strong { font-size: 0.92rem; color: #6ee7b7; }
+
+  .mobile-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 10px;
+  }
+  .dpad-group { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .dpad-label { font-size: 0.72rem; color: var(--muted); }
+  .dpad {
+    display: grid;
+    grid-template-columns: repeat(3, 46px);
+    grid-template-rows: repeat(3, 46px);
+    gap: 5px;
+  }
+  .dpad button { font-size: 1rem; padding: 0; }
+  .action-btns { display: flex; flex-direction: column; gap: 8px; }
+  .action-btns button { min-width: 130px; padding: 10px; }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2,6,23,0.78);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 50;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    max-width: 540px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 16px;
+  }
+  .shop-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 8px; }
+  .outfit-item {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px;
+    text-align: center;
+    font-size: 0.8rem;
+  }
+  .swatch {
+    width: 28px; height: 28px; border-radius: 50%;
+    margin: 4px auto; border: 2px solid #fff;
+  }
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0f172a;
+    border: 1px solid var(--accent2);
+    color: var(--text);
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    z-index: 60;
+    display: none;
+  }
+  .toast.show { display: block; }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .subj-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="brand">Web M Syukri Harahap — RPG Edukasi 2D Kelas 6 MI</div>
+    <div class="sub" id="sessionBanner">Mode: Guru • Room belum aktif • Siswa: WASD/Panah | Guru: IJKL</div>
+  </div>
+  <div class="top-actions">
+    <button class="info" onclick="toggleDayNight()">🌗 Cuaca: <span id="timeLabel">Siang</span></button>
+    <button onclick="openModal('shopModal')">👕 Kostum (20)</button>
+    <button onclick="toggleMusic()" id="musicBtn">🎵 Musik: ON</button>
+    <button onclick="toggleSound()" id="sfxBtn">🔊 SFX: ON</button>
+  </div>
+</header>
+
+<div class="layout" id="mainLayout">
+  <!-- PANEL GURU (TERSEMBUNYI PADA LINK SISWA) -->
+  <aside id="teacherPanel">
+    <div class="card">
+      <h3>🎛️ Kontrol Kelas Guru</h3>
+      <div class="grid2">
+        <div class="field">
+          <label>Kode Room</label>
+          <input type="text" id="roomCodeInput" value="MI6C-26" />
+        </div>
+        <div class="field">
+          <label>Durasi (Menit)</label>
+          <input type="number" id="durationInput" value="15" min="1" max="120" />
+        </div>
+      </div>
+      <div class="grid2" style="margin-top:8px;">
+        <button class="primary" onclick="startTeacherSession()">▶ Mulai Sesi</button>
+        <button class="danger" onclick="endTeacherSession()">■ Akhiri Sesi</button>
+      </div>
+      <div class="field" style="margin-top:10px;">
+        <label>Link Khusus Siswa (Tanpa Panel Guru)</label>
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="studentLinkOutput" readonly />
+          <button class="info" onclick="copyStudentLink()">Salin</button>
+        </div>
+      </div>
+      <p class="sub" style="margin:8px 0 0;">
+        Gerakkan karakter <b>Pak Syukri</b> dengan tombol <b>I / J / K / L</b> atau D-Pad Guru untuk melindungi siswa di sekitar Anda dari <b>10 Pocong</b>.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3>📊 Skor Langsung Siswa (Per Mapel)</h3>
+      <div class="field">
+        <label>Nama Siswa Aktif</label>
+        <input type="text" id="studentNameInput" value="Ananda Kelas 6C" onchange="renderLeaderboard()" />
+      </div>
+      <div id="leaderboardBox" style="margin-top:8px; font-size:0.82rem;"></div>
+    </div>
+  </aside>
+
+  <!-- AREA UTAMA GAME -->
+  <main>
+    <div class="hud-bar">
+      <div style="display:flex; flex-wrap:wrap; gap:6px;">
+        <span class="pill time" id="areaPill">📍 Perkotaan</span>
+        <span class="pill" id="timerPill">⏳ 15:00</span>
+        <span class="pill" id="statusPill">⏸ Menunggu Guru</span>
+        <span class="pill" id="pocongCountPill">👻 10 Pocong Aktif</span>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:6px;">
+        <span class="pill acad">📚 Nilai Akademik: <b id="acadTotal">0</b></span>
+        <span class="pill gold">🪙 Koin Kostum: <b id="coinTotal">50</b></span>
+        <span class="pill" id="hpPill">❤️ HP: 100</span>
+      </div>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="gameCanvas" width="880" height="500"></canvas>
+    </div>
+
+    <div class="subj-grid" id="subjectGrid"></div>
+
+    <div class="mobile-controls">
+      <div class="dpad-group">
+        <div class="dpad-label">Kontrol Siswa</div>
+        <div class="dpad">
+          <div></div>
+          <button ontouchstart="setDir('student','up',true)" ontouchend="setDir('student','up',false)" onmousedown="setDir('student','up',true)" onmouseup="setDir('student','up',false)">▲</button>
+          <div></div>
+          <button ontouchstart="setDir('student','left',true)" ontouchend="setDir('student','left',false)" onmousedown="setDir('student','left',true)" onmouseup="setDir('student','left',false)">◀</button>
+          <button onclick="interact()">⚡</button>
+          <button ontouchstart="setDir('student','right',true)" ontouchend="setDir('student','right',false)" onmousedown="setDir('student','right',true)" onmouseup="setDir('student','right',false)">▶</button>
+          <div></div>
+          <button ontouchstart="setDir('student','down',true)" ontouchend="setDir('student','down',false)" onmousedown="setDir('student','down',true)" onmouseup="setDir('student','down',false)">▼</button>
+          <div></div>
+        </div>
+      </div>
+
+      <div class="dpad-group" id="teacherDpadGroup">
+        <div class="dpad-label">Keliling Guru (Pak Syukri)</div>
+        <div class="dpad">
+          <div></div>
+          <button ontouchstart="setDir('teacher','up',true)" ontouchend="setDir('teacher','up',false)" onmousedown="setDir('teacher','up',true)" onmouseup="setDir('teacher','up',false)">I</button>
+          <div></div>
+          <button ontouchstart="setDir('teacher','left',true)" ontouchend="setDir('teacher','left',false)" onmousedown="setDir('teacher','left',true)" onmouseup="setDir('teacher','left',false)">J</button>
+          <button onclick="toggleDayNight()">🌗</button>
+          <button ontouchstart="setDir('teacher','right',true)" ontouchend="setDir('teacher','right',false)" onmousedown="setDir('teacher','right',true)" onmouseup="setDir('teacher','right',false)">L</button>
+          <div></div>
+          <button ontouchstart="setDir('teacher','down',true)" ontouchend="setDir('teacher','down',false)" onmousedown="setDir('teacher','down',true)" onmouseup="setDir('teacher','down',false)">K</button>
+          <div></div>
+        </div>
+      </div>
+
+      <div class="action-btns">
+        <button class="primary" onclick="interact()">Aksi / Jawab Soal [E]</button>
+        <button class="warn" onclick="boardVehicle()">Perahu / Panjat [F]</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- MODAL KUIS MAPEL -->
+<div class="modal-backdrop" id="quizModal">
+  <div class="modal">
+    <h3 id="quizSubjectTitle" style="margin-top:0; color:var(--accent2);">Kuis Mata Pelajaran</h3>
+    <p id="quizQuestionText" style="font-size:0.95rem; line-height:1.45;"></p>
+    <div id="quizOptions" style="display:flex; flex-direction:column; gap:8px; margin:12px 0;"></div>
+    <button onclick="closeModal('quizModal')">Tutup</button>
+  </div>
+</div>
+
+<!-- MODAL TOKO 20 KOSTUM -->
+<div class="modal-backdrop" id="shopModal">
+  <div class="modal">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h3 style="margin:0; color:#fbbf24;">👕 Toko 20 Kostum Karakter</h3>
+      <span class="pill gold">🪙 Koin: <b id="shopCoinLabel">50</b></span>
+    </div>
+    <p class="sub" style="margin:6px 0 12px;">Membeli kostum hanya memakai Koin dan tidak mengurangi Nilai Akademik mata pelajaran.</p>
+    <div class="shop-list" id="shopList"></div>
+    <div style="margin-top:12px; text-align:right;">
+      <button onclick="closeModal('shopModal')">Selesai</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toastBox"></div>
+
+<script>
+const SUBJECTS = [
+  "Akidah Akhlak", "Fiqih", "Al-Qur'an Hadis", "SKI",
+  "IPAS", "PPKn", "Bahasa Indonesia", "SBK"
+];
+
+const QUESTIONS = {
+  "Akidah Akhlak": [
+    { q: "Sikap tawadhu berarti...", opts: ["Rendah hati dan tidak sombong", "Suka memamerkan kelebihan", "Cepat marah"], ans: 0 },
+    { q: "Kalimat thayyibah saat melihat ciptaan Allah yang indah adalah...", opts: ["Masya Allah", "Astaghfirullah", "Innalillahi"], ans: 0 }
+  ],
+  "Fiqih": [
+    { q: "Zakat fitrah ditunaikan menjelang hari raya...", opts: ["Idul Fitri", "Idul Adha", "Tahun Baru Hijriah"], ans: 0 },
+    { q: "Hukum melaksanakan salat lima waktu bagi muslim yang mukallaf adalah...", opts: ["Wajib 'ain", "Sunnah muakkad", "Mubah"], ans: 0 }
+  ],
+  "Al-Qur'an Hadis": [
+    { q: "Surah Ad-Duha mengajarkan kita untuk menyayangi...", opts: ["Anak yatim dan peminta-minta", "Orang yang sombong saja", "Hanya tetangga dekat"], ans: 0 },
+    { q: "Idgham bighunnah artinya meleburkan nun mati/tanwin dengan...", opts: ["Berdengung", "Jelas tanpa dengung", "Memantul"], ans: 0 }
+  ],
+  "SKI": [
+    { q: "Walisongo menyebarkan Islam di Pulau Jawa dengan cara...", opts: ["Damai, budaya, dan dakwah bijak", "Paksaan senjata", "Menutup jalur perdagangan"], ans: 0 },
+    { q: "Sunan Kalijaga dikenal menggunakan media seni...", opts: ["Wayang kulit dan tembang", "Kapal perang", "Bendera kerajaan"], ans: 0 }
+  ],
+  "IPAS": [
+    { q: "Perubahan wujud benda padat menjadi cair disebut...", opts: ["Mencair", "Membeku", "Mengembun"], ans: 0 },
+    { q: "Energi matahari dimanfaatkan panel surya menjadi energi...", opts: ["Listrik", "Bunyi", "Pegas"], ans: 0 }
+  ],
+  "PPKn": [
+    { q: "Musyawarah untuk mufakat mencerminkan nilai Pancasila sila ke-...", opts: ["Empat", "Satu", "Dua"], ans: 0 },
+    { q: "Menjaga kebersihan lingkungan sekolah merupakan...", opts: ["Kewajiban seluruh warga sekolah", "Tugas petugas saja", "Hak kepala sekolah"], ans: 0 }
+  ],
+  "Bahasa Indonesia": [
+    { q: "Kalimat yang berisi sudut pandang atau penilaian seseorang disebut...", opts: ["Opini", "Fakta", "Data statistik"], ans: 0 },
+    { q: "Surat resmi menggunakan bahasa yang...", opts: ["Baku dan santun", "Bahasa daerah saja", "Singkatan tidak resmi"], ans: 0 }
+  ],
+  "SBK": [
+    { q: "Unsur rupa yang terbentuk dari gabungan titik-titik memanjang adalah...", opts: ["Garis", "Tempo", "Birama"], ans: 0 },
+    { q: "Poster yang baik memiliki tulisan yang...", opts: ["Singkat, jelas, dan menarik perhatian", "Panjang tanpa gambar", "Sulit dibaca dari jauh"], ans: 0 }
+  ]
+};
+
+const OUTFITS = Array.from({ length: 20 }, (_, i) => {
+  const colors = [
+    "#38bdf8","#f43f5e","#10b981","#f59e0b","#a855f7",
+    "#ec4899","#14b8a6","#eab308","#6366f1","#ef4444",
+    "#22c55e","#06b6d4","#d946ef","#f97316","#84cc16",
+    "#3b82f6","#e11d48","#0ea5e9","#64748b","#facc15"
+  ];
+  const names = [
+    "Seragam MI Biru","Ksatria Merah","Penjelajah Hijau","Petualang Emas","Penjaga Ungu",
+    "Peneliti Pink","Rimba Toska","Pemandu Surya","Cendekia Indigo","Pahlawan Bara",
+    "Alam Lestari","Samudra Biru","Aksara Magenta","Gunung Jingga","Tunas Zaitun",
+    "Angkasa Kobalt","Harmoni Delima","Lembah Langit","Pendaki Baja","Bintang Pagi"
+  ];
+  return {
+    id: i,
+    name: names[i] || `Kostum #${i+1}`,
+    color: colors[i % colors.length],
+    price: i === 0 ? 0 : 20 + i * 10
+  };
+});
+
+const AREAS = ["Perkotaan", "Perdesaan", "Pegunungan", "Danau", "Lautan"];
+const GUARD_RADIUS = 115;
+
+// --- AUDIO ENGINE ---
+let audioCtx = null;
+let musicEnabled = true;
+let sfxEnabled = true;
+let musicInterval = null;
+
+function ensureAudio() {
+  if (!audioCtx) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (Ctx) audioCtx = new Ctx();
+  }
+  if (audioCtx && audioCtx.state === "suspended") {
+    audioCtx.resume().catch(() => {});
+  }
+}
+
+function playTone(freq, dur, type = "sine", vol = 0.06) {
+  if (!sfxEnabled) return;
+  ensureAudio();
+  if (!audioCtx) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+  gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + dur);
+}
+
+function playPocongCue() {
+  if (!sfxEnabled) return;
+  ensureAudio();
+  if (!audioCtx) return;
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = "triangle";
+  osc.frequency.setValueAtTime(220, now);
+  osc.frequency.exponentialRampToValueAtTime(420, now + 0.14);
+  osc.frequency.exponentialRampToValueAtTime(160, now + 0.32);
+  gain.gain.setValueAtTime(0.08, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + 0.35);
+}
+
+function startMusicLoop() {
+  if (musicInterval) clearInterval(musicInterval);
+  const notes = [261.63, 329.63, 392.00, 523.25, 392.00, 329.63];
+  let idx = 0;
+  musicInterval = setInterval(() => {
+    if (!musicEnabled || !audioCtx || audioCtx.state !== "running") return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(notes[idx % notes.length], audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.02, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.45);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.46);
+    idx++;
+  }, 600);
+}
+
+function toggleMusic() {
+  ensureAudio();
+  musicEnabled = !musicEnabled;
+  document.getElementById("musicBtn").textContent = `🎵 Musik: ${musicEnabled ? "ON" : "OFF"}`;
+  if (musicEnabled) startMusicLoop();
+}
+
+function toggleSound() {
+  sfxEnabled = !sfxEnabled;
+  document.getElementById("sfxBtn").textContent = `🔊 SFX: ${sfxEnabled ? "ON" : "OFF"}`;
+}
+
+// --- STATE ---
+const params = new URLSearchParams(window.location.search);
+const isStudentLink = params.get("mode") === "student";
+
+function createTenPocongs() {
+  return Array.from({ length: 10 }, (_, i) => ({
+    id: i + 1,
+    x: 240 + ((i * 63) % 560),
+    y: 150 + ((i * 47) % 290),
+    vx: (i % 2 === 0 ? 1 : -1) * (0.65 + (i % 3) * 0.25),
+    vy: (i % 3 === 0 ? 0.8 : -0.75),
+    hopPhase: i * 0.7,
+    hopZ: 0
+  }));
+}
+
+const state = {
+  roomCode: params.get("room") || "MI6C-26",
+  sessionActive: isStudentLink ? true : false,
+  remainingSec: (parseInt(params.get("dur"), 10) || 15) * 60,
+  areaIndex: 0,
+  isNight: false, // false = Siang, true = Malam
+  coins: 50,
+  hp: 100,
+  ownedOutfits: [0],
+  equippedOutfit: 0,
+  onBoat: false,
+  climbing: false,
+  scores: Object.fromEntries(SUBJECTS.map(s => [s, 0])),
+  player: { x: 140, y: 240, w: 28, h: 34, speed: 3.2 },
+  teacher: { x: 220, y: 240, w: 30, h: 36, speed: 3.8, name: "Pak Syukri" },
+  keys: {},
+  touchStudent: { up: false, down: false, left: false, right: false },
+  touchTeacher: { up: false, down: false, left: false, right: false },
+  pocongs: createTenPocongs(),
+  shark: { x: 560, y: 250, vx: -1.3, vy: 1.1 },
+  cars: [
+    { x: 220, y: 120, vx: 2.4, w: 48, h: 24 },
+    { x: 620, y: 360, vx: -2.6, w: 48, h: 24 }
+  ],
+  quests: {
+    grandmaHelped: false,
+    plantWatered: false,
+    litterTrashed: false
+  }
+};
+
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+function showToast(msg) {
+  const el = document.getElementById("toastBox");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove("show"), 2400);
+}
+
+function openModal(id) {
+  if (id === "shopModal") renderShop();
+  document.getElementById(id).classList.add("open");
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove("open");
+}
+
+function applyRoleLayout() {
+  if (isStudentLink) {
+    document.getElementById("teacherPanel").style.display = "none";
+    document.getElementById("teacherDpadGroup").style.display = "none";
+    document.getElementById("mainLayout").classList.add("student-mode");
+    document.getElementById("sessionBanner").textContent = `Mode Siswa • Room: ${state.roomCode}`;
+  } else {
+    document.getElementById("roomCodeInput").value = state.roomCode;
+    updateStudentLinkField();
+  }
+}
+
+function updateStudentLinkField() {
+  const code = encodeURIComponent(document.getElementById("roomCodeInput").value.trim() || "MI6C-26");
+  const dur = parseInt(document.getElementById("durationInput").value, 10) || 15;
+  const base = window.location.href.split("?")[0];
+  document.getElementById("studentLinkOutput").value = `${base}?mode=student&room=${code}&dur=${dur}`;
+}
+
+function copyStudentLink() {
+  updateStudentLinkField();
+  const input = document.getElementById("studentLinkOutput");
+  input.select();
+  navigator.clipboard?.writeText(input.value).catch(() => {});
+  showToast("Link khusus siswa disalin!");
+}
+
+function startTeacherSession() {
+  ensureAudio();
+  startMusicLoop();
+  state.roomCode = document.getElementById("roomCodeInput").value.trim() || "MI6C-26";
+  const mins = Math.max(1, parseInt(document.getElementById("durationInput").value, 10) || 15);
+  state.remainingSec = mins * 60;
+  state.sessionActive = true;
+  updateStudentLinkField();
+  document.getElementById("sessionBanner").textContent = `Mode: Guru • Room ${state.roomCode} AKTIF`;
+  playTone(587, 0.16, "triangle", 0.08);
+  showToast(`Sesi Room ${state.roomCode} dimulai (${mins} menit)!`);
+  renderHUD();
+}
+
+function endTeacherSession() {
+  state.sessionActive = false;
+  document.getElementById("sessionBanner").textContent = `Mode: Guru • Room ${state.roomCode} SELESAI`;
+  playTone(220, 0.25, "sawtooth", 0.07);
+  showToast("Sesi kelas diakhiri.");
+  renderHUD();
+}
+
+function toggleDayNight() {
+  ensureAudio();
+  state.isNight = !state.isNight;
+  document.getElementById("timeLabel").textContent = state.isNight ? "Malam" : "Siang";
+  if (state.isNight) {
+    playPocongCue();
+    showToast("Cuaca berganti ke MALAM! Lampu menyala & 10 Pocong aktif.");
+  } else {
+    playTone(523, 0.12, "triangle", 0.06);
+    showToast("Cuaca berganti ke SIANG! Suasana terang.");
+  }
+}
+
+function getAcademicTotal() {
+  return Object.values(state.scores).reduce((a, b) => a + b, 0);
+}
+
+function renderSubjectGrid() {
+  const box = document.getElementById("subjectGrid");
+  box.innerHTML = SUBJECTS.map(s => `
+    <div class="subj-box">
+      <span>${s}</span>
+      <strong>${state.scores[s]}</strong>
+    </div>
+  `).join("");
+}
+
+function renderLeaderboard() {
+  const lb = document.getElementById("leaderboardBox");
+  if (!lb) return;
+  const name = document.getElementById("studentNameInput")?.value || "Siswa";
+  lb.innerHTML = `
+    <div style="padding:8px; background:var(--panel2); border-radius:8px; border:1px solid var(--border);">
+      <div><b>${name}</b> (Room: ${state.roomCode})</div>
+      <div style="margin-top:4px; color:#34d399;">Total Akademik: <b>${getAcademicTotal()}</b> | Koin: <b>${state.coins}</b></div>
+    </div>
+  `;
+}
+
+function renderHUD() {
+  document.getElementById("areaPill").textContent = `📍 ${AREAS[state.areaIndex]}`;
+  const m = String(Math.floor(state.remainingSec / 60)).padStart(2, "0");
+  const s = String(state.remainingSec % 60).padStart(2, "0");
+  document.getElementById("timerPill").textContent = `⏳ ${m}:${s}`;
+  document.getElementById("statusPill").textContent = state.sessionActive ? "🟢 Berjalan" : "⏸ Menunggu Guru";
+  document.getElementById("pocongCountPill").textContent = `👻 ${state.pocongs.length} Pocong`;
+  document.getElementById("acadTotal").textContent = getAcademicTotal();
+  document.getElementById("coinTotal").textContent = state.coins;
+  document.getElementById("hpPill").textContent = `❤️ HP: ${state.hp}`;
+  renderSubjectGrid();
+  renderLeaderboard();
+}
+
+function renderShop() {
+  document.getElementById("shopCoinLabel").textContent = state.coins;
+  const list = document.getElementById("shopList");
+  list.innerHTML = OUTFITS.map(o => {
+    const owned = state.ownedOutfits.includes(o.id);
+    const equipped = state.equippedOutfit === o.id;
+    return `
+      <div class="outfit-item">
+        <div class="swatch" style="background:${o.color};"></div>
+        <div><b>${o.name}</b></div>
+        <div style="color:#fbbf24; margin:3px 0;">${o.price === 0 ? "Gratis" : "🪙 " + o.price}</div>
+        ${
+          equipped
+            ? `<button disabled style="width:100%; opacity:0.8;">Dipakai</button>`
+            : owned
+              ? `<button class="info" style="width:100%;" onclick="equipOutfit(${o.id})">Pakai</button>`
+              : `<button class="primary" style="width:100%;" onclick="buyOutfit(${o.id})">Beli</button>`
+        }
+      </div>
+    `;
+  }).join("");
+}
+
+function buyOutfit(id) {
+  const item = OUTFITS[id];
+  if (!item || state.ownedOutfits.includes(id)) return;
+  if (state.coins < item.price) {
+    showToast("Koin belum cukup! Kumpulkan koin dari misi & kuis.");
+    return;
+  }
+  state.coins -= item.price;
+  state.ownedOutfits.push(id);
+  state.equippedOutfit = id;
+  playTone(660, 0.14, "triangle", 0.08);
+  showToast(`Membeli & memakai ${item.name}! Nilai akademik aman.`);
+  renderHUD();
+  renderShop();
+}
+
+function equipOutfit(id) {
+  state.equippedOutfit = id;
+  playTone(520, 0.1, "sine", 0.06);
+  renderShop();
+}
+
+function getAreaEntities() {
+  const area = AREAS[state.areaIndex];
+  const walls = [
+    { x: 60, y: 55, w: 130, h: 70, label: "Rumah Sakit" },
+    { x: 690, y: 55, w: 130, h: 70, label: "Gerbang Area" }
+  ];
+  const door = { x: 112, y: 115, w: 26, h: 14 };
+  const poles = [
+    { x: 320, y: 210, w: 18, h: 48, label: "Tiang" },
+    { x: 520, y: 170, w: 18, h: 48, label: "Tiang" }
+  ];
+  const npcs = [
+    { x: 240, y: 310, r: 16, type: "grandma", title: "Nenek", subject: "Akidah Akhlak" },
+    { x: 430, y: 270, r: 16, type: "plant", title: "Tanaman Pagar", subject: "IPAS" },
+    { x: 610, y: 220, r: 16, type: "litter", title: "Sampah & Tong", subject: "PPKn" },
+    { x: 370, y: 120, r: 16, type: "teacherNpc", title: "Guru Mapel", subject: SUBJECTS[state.areaIndex % SUBJECTS.length] }
+  ];
+  const mountain = area === "Pegunungan" ? { x: 460, y: 110, w: 210, h: 150, climbable: true } : null;
+  const water = (area === "Danau" || area === "Lautan")
+    ? { x: 420, y: 140, w: 390, h: 260, bridge: { x: 420, y: 240, w: 90, h: 52 } }
+    : null;
+
+  return { walls, door, poles, npcs, mountain, water };
+}
+
+function rectsOverlap(a, b) {
+  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+}
+
+function respawnAtHospital(reason) {
+  state.hp = 100;
+  state.player.x = 110;
+  state.player.y = 145;
+  state.onBoat = false;
+  state.climbing = false;
+  const subj = SUBJECTS[state.areaIndex % SUBJECTS.length];
+  state.scores[subj] = Math.max(0, state.scores[subj] - 5);
+  playTone(150, 0.28, "sawtooth", 0.09);
+  showToast(`🏥 Dirawat di Rumah Sakit (${reason})! -5 poin ${subj}.`);
+  renderHUD();
+}
+
+function boardVehicle() {
+  const area = AREAS[state.areaIndex];
+  if (area === "Danau" || area === "Lautan") {
+    state.onBoat = !state.onBoat;
+    playTone(state.onBoat ? 480 : 320, 0.12, "sine", 0.06);
+    showToast(state.onBoat ? "⛵ Naik perahu! Aman di atas air." : "🚶 Turun dari perahu.");
+  } else if (area === "Pegunungan") {
+    state.climbing = !state.climbing;
+    playTone(state.climbing ? 550 : 350, 0.12, "triangle", 0.06);
+    showToast(state.climbing ? "🧗 Mode memanjat gunung aktif!" : "🚶 Turun ke jalur datar.");
+  } else {
+    showToast("Gunakan [F] di area Danau/Lautan (perahu) atau Pegunungan (panjat).");
+  }
+}
+
+function interact() {
+  if (!state.sessionActive) {
+    showToast("Sesi belum aktif. Tekan 'Mulai Sesi' terlebih dahulu.");
+    return;
+  }
+  const { door, npcs } = getAreaEntities();
+  const p = state.player;
+
+  if (rectsOverlap({ x: p.x - 8, y: p.y - 8, w: p.w + 16, h: p.h + 16 }, door)) {
+    state.areaIndex = (state.areaIndex + 1) % AREAS.length;
+    p.x = 120;
+    p.y = 240;
+    state.teacher.x = 180;
+    state.teacher.y = 240;
+    state.onBoat = false;
+    state.climbing = false;
+    playTone(620, 0.15, "triangle", 0.07);
+    showToast(`Pindah ke area ${AREAS[state.areaIndex]}!`);
+    renderHUD();
+    return;
+  }
+
+  for (const n of npcs) {
+    const dist = Math.hypot((p.x + p.w / 2) - n.x, (p.y + p.h / 2) - n.y);
+    if (dist < 46) {
+      if (n.type === "grandma" && !state.quests.grandmaHelped) {
+        state.quests.grandmaHelped = true;
+        state.coins += 20;
+        state.scores["Akidah Akhlak"] += 10;
+        playTone(700, 0.16, "triangle", 0.08);
+        showToast("👵 Membantu Nenek! +10 Akidah Akhlak & +20 Koin.");
+        renderHUD();
+        return;
+      }
+      if (n.type === "plant" && !state.quests.plantWatered) {
+        state.quests.plantWatered = true;
+        state.coins += 20;
+        state.scores["IPAS"] += 10;
+        playTone(740, 0.16, "triangle", 0.08);
+        showToast("🌱 Menyiram tanaman berpagar! +10 IPAS & +20 Koin.");
+        renderHUD();
+        return;
+      }
+      if (n.type === "litter" && !state.quests.litterTrashed) {
+        state.quests.litterTrashed = true;
+        state.coins += 20;
+        state.scores["PPKn"] += 10;
+        playTone(780, 0.16, "triangle", 0.08);
+        showToast("🗑️ Membuang sampah ke tempatnya! +10 PPKn & +20 Koin.");
+        renderHUD();
+        return;
+      }
+      openQuiz(n.subject);
+      return;
+    }
+  }
+
+  openQuiz(SUBJECTS[(state.areaIndex * 2) % SUBJECTS.length]);
+}
+
+function openQuiz(subject) {
+  const pool = QUESTIONS[subject] || QUESTIONS["IPAS"];
+  const item = pool[Math.floor(Math.random() * pool.length)];
+  document.getElementById("quizSubjectTitle").textContent = `📘 Kuis ${subject}`;
+  document.getElementById("quizQuestionText").textContent = item.q;
+  const optBox = document.getElementById("quizOptions");
+  optBox.innerHTML = "";
+  item.opts.forEach((opt, idx) => {
+    const btn = document.createElement("button");
+    btn.textContent = opt;
+    btn.onclick = () => {
+      closeModal("quizModal");
+      if (idx === item.ans) {
+        state.scores[subject] += 15;
+        state.coins += 15;
+        playTone(820, 0.18, "triangle", 0.09);
+        showToast(`Benar! +15 poin ${subject} & +15 Koin.`);
+      } else {
+        playTone(210, 0.2, "sawtooth", 0.07);
+        showToast("Belum tepat. Ayo coba lagi di pos berikutnya!");
+      }
+      renderHUD();
+    };
+    optBox.appendChild(btn);
+  });
+  openModal("quizModal");
+}
+
+function setDir(role, dir, active) {
+  ensureAudio();
+  if (role === "student") state.touchStudent[dir] = active;
+  if (role === "teacher") state.touchTeacher[dir] = active;
+}
+
+window.addEventListener("keydown", (e) => {
+  ensureAudio();
+  const k = e.key.toLowerCase();
+  state.keys[k] = true;
+  if (k === "e") interact();
+  if (k === "f") boardVehicle();
+});
+window.addEventListener("keyup", (e) => {
+  state.keys[e.key.toLowerCase()] = false;
+});
+
+function isStudentProtectedByTeacher() {
+  const p = state.player;
+  const t = state.teacher;
+  const dist = Math.hypot((p.x + p.w / 2) - (t.x + t.w / 2), (p.y + p.h / 2) - (t.y + t.h / 2));
+  return dist <= GUARD_RADIUS;
+}
+
+function updateGame() {
+  const p = state.player;
+  const t = state.teacher;
+  const speed = state.climbing ? p.speed * 0.8 : p.speed;
+
+  // Gerak Siswa (WASD / Panah / Touch Siswa)
+  let dx = 0, dy = 0;
+  if (state.keys["arrowleft"] || state.keys["a"] || state.touchStudent.left) dx -= speed;
+  if (state.keys["arrowright"] || state.keys["d"] || state.touchStudent.right) dx += speed;
+  if (state.keys["arrowup"] || state.keys["w"] || state.touchStudent.up) dy -= speed;
+  if (state.keys["arrowdown"] || state.keys["s"] || state.touchStudent.down) dy += speed;
+
+  // Gerak Guru Pak Syukri (IJKL / Touch Guru)
+  let tdx = 0, tdy = 0;
+  if (!isStudentLink) {
+    if (state.keys["j"] || state.touchTeacher.left) tdx -= t.speed;
+    if (state.keys["l"] || state.touchTeacher.right) tdx += t.speed;
+    if (state.keys["i"] || state.touchTeacher.up) tdy -= t.speed;
+    if (state.keys["k"] || state.touchTeacher.down) tdy += t.speed;
+  }
+
+  t.x = Math.max(10, Math.min(canvas.width - t.w - 10, t.x + tdx));
+  t.y = Math.max(10, Math.min(canvas.height - t.h - 10, t.y + tdy));
+
+  const { walls, poles, mountain, water } = getAreaEntities();
+
+  const nextX = Math.max(8, Math.min(canvas.width - p.w - 8, p.x + dx));
+  const testBoxX = { x: nextX, y: p.y, w: p.w, h: p.h };
+  if (!walls.some(w => rectsOverlap(testBoxX, w)) && !poles.some(pl => rectsOverlap(testBoxX, pl))) {
+    p.x = nextX;
+  }
+
+  const nextY = Math.max(8, Math.min(canvas.height - p.h - 8, p.y + dy));
+  const testBoxY = { x: p.x, y: nextY, w: p.w, h: p.h };
+  if (!walls.some(w => rectsOverlap(testBoxY, w)) && !poles.some(pl => rectsOverlap(testBoxY, pl))) {
+    p.y = nextY;
+  }
+
+  if (mountain && !state.climbing && rectsOverlap({ x: p.x, y: p.y, w: p.w, h: p.h }, mountain)) {
+    p.x -= dx;
+    p.y -= dy;
+  }
+
+  if (water) {
+    const onBridge = rectsOverlap({ x: p.x, y: p.y, w: p.w, h: p.h }, water.bridge);
+    const inWater = rectsOverlap({ x: p.x, y: p.y, w: p.w, h: p.h }, water) && !onBridge;
+    if (inWater && !state.onBoat) {
+      respawnAtHospital("jatuh ke air tanpa perahu");
+    }
+  }
+
+  if (AREAS[state.areaIndex] === "Perkotaan") {
+    for (const car of state.cars) {
+      car.x += car.vx;
+      if (car.x > canvas.width + 60) car.x = -60;
+      if (car.x < -60) car.x = canvas.width + 60;
+      if (rectsOverlap({ x: p.x, y: p.y, w: p.w, h: p.h }, car)) {
+        respawnAtHospital("tertabrak kendaraan");
+      }
+    }
+  }
+
+  if (AREAS[state.areaIndex] === "Danau") {
+    const croc = { x: 580, y: 230, w: 46, h: 22 };
+    if (rectsOverlap({ x: p.x, y: p.y, w: p.w, h: p.h }, croc)) {
+      respawnAtHospital("disergap buaya danau");
+    }
+  }
+
+  if (AREAS[state.areaIndex] === "Lautan") {
+    const sh = state.shark;
+    const angle = Math.atan2((p.y + 16) - sh.y, (p.x + 14) - sh.x);
+    sh.x += Math.cos(angle) * 1.35;
+    sh.y += Math.sin(angle) * 1.35;
+    if (Math.hypot((p.x + 14) - sh.x, (p.y + 16) - sh.y) < 26 && !state.onBoat) {
+      respawnAtHospital("dikejar hiu laut");
+    }
+  }
+
+  // Update 10 Pocong: tidak berani mengganggu siswa saat siswa dekat dengan guru
+  const protectedNow = isStudentProtectedByTeacher();
+  const tCenterX = t.x + t.w / 2;
+  const tCenterY = t.y + t.h / 2;
+
+  for (let i = 0; i < state.pocongs.length; i++) {
+    const pc = state.pocongs[i];
+    pc.hopPhase += 0.08;
+    pc.hopZ = Math.abs(Math.sin(pc.hopPhase)) * 16;
+
+    // Jika malam & siswa tidak sedang dekat guru, beberapa pocong mendekati siswa
+    if (state.isNight && !protectedNow && i < 4) {
+      const ang = Math.atan2((p.y + 16) - pc.y, (p.x + 14) - pc.x);
+      pc.x += Math.cos(ang) * 0.85;
+      pc.y += Math.sin(ang) * 0.85;
+    } else {
+      pc.x += pc.vx;
+      pc.y += pc.vy;
+      if (pc.x < 30 || pc.x > canvas.width - 30) pc.vx *= -1;
+      if (pc.y < 40 || pc.y > canvas.height - 30) pc.vy *= -1;
+    }
+
+    // Pocong mundur / tidak berani masuk zona aman di dekat guru
+    const distToTeacher = Math.hypot(pc.x - tCenterX, pc.y - tCenterY);
+    if (distToTeacher < GUARD_RADIUS + 18) {
+      const awayAng = Math.atan2(pc.y - tCenterY, pc.x - tCenterX);
+      pc.x += Math.cos(awayAng) * 2.4;
+      pc.y += Math.sin(awayAng) * 2.4;
+    }
+
+    // Jika siswa dekat guru, pocong tidak mengganggu siswa
+    if (!protectedNow && Math.hypot((p.x + 14) - pc.x, (p.y + 17) - pc.y) < 26) {
+      if (state.isNight) playPocongCue();
+      respawnAtHospital(`diganggu Pocong #${pc.id}`);
+      break;
+    }
+  }
+}
+
+function drawGame() {
+  const area = AREAS[state.areaIndex];
+  const { walls, door, poles, npcs, mountain, water } = getAreaEntities();
+
+  const bgMap = {
+    "Perkotaan": "#1e293b",
+    "Perdesaan": "#14532d",
+    "Pegunungan": "#334155",
+    "Danau": "#0f766e",
+    "Lautan": "#0369a1"
+  };
+  ctx.fillStyle = bgMap[area] || "#1e293b";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  if (area === "Perkotaan") {
+    ctx.fillStyle = "#475569";
+    ctx.fillRect(0, 112, canvas.width, 40);
+    ctx.fillRect(0, 352, canvas.width, 40);
+  }
+
+  if (mountain) {
+    ctx.fillStyle = state.climbing ? "#64748b" : "#475569";
+    ctx.fillRect(mountain.x, mountain.y, mountain.w, mountain.h);
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "bold 13px sans-serif";
+    ctx.fillText("⛰️ Gunung (Tekan F Panjat)", mountain.x + 14, mountain.y + 24);
+  }
+
+  if (water) {
+    ctx.fillStyle = area === "Danau" ? "#0284c7" : "#075985";
+    ctx.fillRect(water.x, water.y, water.w, water.h);
+    ctx.fillStyle = "#b45309";
+    ctx.fillRect(water.bridge.x, water.bridge.y, water.bridge.w, water.bridge.h);
+
+    if (area === "Danau") {
+      ctx.fillStyle = "#15803d";
+      ctx.fillRect(580, 230, 46, 22);
+      ctx.fillStyle = "#fff";
+      ctx.font = "11px sans-serif";
+      ctx.fillText("🐊 Buaya", 580, 224);
+    }
+    if (area === "Lautan") {
+      ctx.fillStyle = "#cbd5e1";
+      ctx.beginPath();
+      ctx.arc(state.shark.x, state.shark.y, 14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.font = "11px sans-serif";
+      ctx.fillText("🦈 Hiu", state.shark.x - 14, state.shark.y - 18);
+    }
+  }
+
+  for (const w of walls) {
+    ctx.fillStyle = "#64748b";
+    ctx.fillRect(w.x, w.y, w.w, w.h);
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.strokeRect(w.x, w.y, w.w, w.h);
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 12px sans-serif";
+    ctx.fillText(w.label, w.x + 12, w.y + 34);
+  }
+  ctx.fillStyle = "#fbbf24";
+  ctx.fillRect(door.x, door.y, door.w, door.h);
+
+  for (const pl of poles) {
+    ctx.fillStyle = "#94a3b8";
+    ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
+  }
+
+  if (area === "Perkotaan") {
+    for (const car of state.cars) {
+      ctx.fillStyle = "#f97316";
+      ctx.fillRect(car.x, car.y, car.w, car.h);
+    }
+  }
+
+  for (const n of npcs) {
+    ctx.fillStyle = n.type === "grandma" ? "#f472b6" : n.type === "plant" ? "#4ade80" : n.type === "litter" ? "#facc15" : "#38bdf8";
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "11px sans-serif";
+    ctx.fillText(`${n.title} [${n.subject}]`, n.x - 36, n.y - 22);
+  }
+
+  // Gambar 10 Pocong
+  for (const pc of state.pocongs) {
+    ctx.fillStyle = "#f1f5f9";
+    ctx.fillRect(pc.x - 9, pc.y - 20 - pc.hopZ, 18, 22);
+    ctx.fillStyle = "#0f172a";
+    ctx.fillRect(pc.x - 5, pc.y - 15 - pc.hopZ, 3, 3);
+    ctx.fillRect(pc.x + 2, pc.y - 15 - pc.hopZ, 3, 3);
+    ctx.fillStyle = "#fca5a5";
+    ctx.font = "10px sans-serif";
+    ctx.fillText(`👻#${pc.id}`, pc.x - 13, pc.y - 25 - pc.hopZ);
+  }
+
+  // Zona aman & karakter Guru (Pak Syukri)
+  const t = state.teacher;
+  ctx.save();
+  ctx.strokeStyle = "rgba(52, 211, 153, 0.55)";
+  ctx.setLineDash([6, 6]);
+  ctx.beginPath();
+  ctx.arc(t.x + t.w / 2, t.y + t.h / 2, GUARD_RADIUS, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.fillStyle = "#059669";
+  ctx.fillRect(t.x, t.y, t.w, t.h);
+  ctx.fillStyle = "#fde68a";
+  ctx.fillRect(t.x + 6, t.y + 3, 18, 12);
+  ctx.fillStyle = "#a7f3d0";
+  ctx.font = "bold 11px sans-serif";
+  ctx.fillText("👨‍🏫 Pak Syukri", t.x - 18, t.y - 6);
+
+  // Karakter Siswa + kostum
+  const p = state.player;
+  const outfit = OUTFITS[state.equippedOutfit] || OUTFITS[0];
+  if (state.onBoat) {
+    ctx.fillStyle = "#92400e";
+    ctx.fillRect(p.x - 6, p.y + p.h - 6, p.w + 12, 10);
+  }
+  ctx.fillStyle = outfit.color;
+  ctx.fillRect(p.x, p.y, p.w, p.h);
+  ctx.fillStyle = "#fde68a";
+  ctx.fillRect(p.x + 5, p.y + 3, 18, 12);
+  ctx.fillStyle = "#fff";
+  ctx.font = "11px sans-serif";
+  ctx.fillText(isStudentProtectedByTeacher() ? "🛡️ Aman (Dekat Guru)" : "Siswa", p.x - 16, p.y - 6);
+
+  // Efek Malam & lampu karakter
+  if (state.isNight) {
+    ctx.save();
+    ctx.fillStyle = "rgba(2, 6, 23, 0.7)";
+    ctx.beginPath();
+    ctx.rect(0, 0, canvas.width, canvas.height);
+    ctx.arc(p.x + p.w / 2, p.y + p.h / 2, 115, 0, Math.PI * 2, true);
+    ctx.arc(t.x + t.w / 2, t.y + t.h / 2, 130, 0, Math.PI * 2, true);
+    ctx.fill("evenodd");
+    ctx.restore();
+  }
+}
+
+setInterval(() => {
+  if (state.sessionActive && state.remainingSec > 0) {
+    state.remainingSec--;
+    if (state.remainingSec === 0) {
+      state.sessionActive = false;
+      showToast("Waktu sesi permainan telah habis!");
+    }
+    renderHUD();
+  }
+}, 1000);
+
+function loop() {
+  updateGame();
+  drawGame();
+  requestAnimationFrame(loop);
+}
+
+applyRoleLayout();
+renderHUD();
+startMusicLoop();
+loop();
+</script>
+</body>
+</html>
