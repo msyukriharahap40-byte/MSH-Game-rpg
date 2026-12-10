@@ -6,1163 +6,1363 @@
 <title>Web M Syukri Harahap - RPG Edukasi 2D Kelas 6 MI</title>
 <style>
   :root {
-    --bg: #0f172a;
-    --panel: #1e293b;
-    --panel2: #0b1220;
-    --accent: #10b981;
-    --accent2: #38bdf8;
-    --warn: #f59e0b;
-    --danger: #ef4444;
+    --bg: #070d19;
+    --card: #111b2e;
+    --card2: #0a1220;
+    --border: rgba(148, 163, 184, 0.22);
     --text: #f8fafc;
     --muted: #94a3b8;
-    --border: rgba(255,255,255,0.12);
+    --orange: #f59e0b;
+    --orange-dark: #d97706;
+    --green: #10b981;
+    --blue: #38bdf8;
+    --red: #ef4444;
+    --purple: #a855f7;
   }
   * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
   body {
     margin: 0;
-    background: var(--bg);
+    background: radial-gradient(circle at 20% 0%, #10243e 0%, var(--bg) 60%);
     color: var(--text);
     font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-    overflow-x: hidden;
+    min-height: 100vh;
   }
-  header {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 16px;
-    background: var(--panel);
-    border-bottom: 1px solid var(--border);
-  }
-  .brand { font-weight: 800; font-size: 1rem; color: var(--accent2); }
-  .sub { font-size: 0.78rem; color: var(--muted); }
-  .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  button, select, input {
-    background: var(--panel2);
+  .hidden { display: none !important; }
+  button, input, select, textarea {
+    font-family: inherit;
     color: var(--text);
+    background: var(--card2);
     border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 7px 11px;
-    font-size: 0.85rem;
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 0.86rem;
   }
-  button {
-    cursor: pointer;
-    font-weight: 600;
-    transition: transform 0.08s ease, opacity 0.15s ease;
-  }
+  button { cursor: pointer; font-weight: 700; transition: transform 0.08s ease, opacity 0.15s ease; }
   button:active { transform: scale(0.97); }
-  button.primary { background: var(--accent); color: #052e16; border: none; }
-  button.info { background: var(--accent2); color: #082f49; border: none; }
-  button.warn { background: var(--warn); color: #271500; border: none; }
-  button.danger { background: var(--danger); color: #fff; border: none; }
+  .btn-orange { background: linear-gradient(180deg, #fbbf24, var(--orange-dark)); color: #1e1202; border: none; }
+  .btn-green { background: var(--green); color: #052e16; border: none; }
+  .btn-blue { background: var(--blue); color: #082f49; border: none; }
+  .btn-red { background: var(--red); color: #fff; border: none; }
+  .btn-purple { background: var(--purple); color: #fff; border: none; }
+  .btn-ghost { background: #172338; color: var(--text); border: 1px solid var(--border); }
 
-  .layout {
-    display: grid;
-    grid-template-columns: 330px 1fr;
-    gap: 12px;
-    padding: 12px;
-    max-width: 1400px;
-    margin: 0 auto;
+  .login-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .login-box {
+    width: 100%; max-width: 470px;
+    background: rgba(15, 23, 42, 0.95);
+    border: 1px solid var(--border); border-radius: 18px; padding: 22px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.6);
   }
-  .layout.student-mode { grid-template-columns: 1fr; max-width: 1060px; }
+  .badge-top {
+    display: inline-block; background: rgba(245, 158, 11, 0.16);
+    border: 1px solid rgba(245, 158, 11, 0.45); color: #fbbf24;
+    padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; margin-bottom: 10px;
+  }
+  .login-box h1 { margin: 0 0 8px; font-size: 1.48rem; }
+  .login-desc { margin: 0 0 16px; font-size: 0.82rem; color: var(--muted); line-height: 1.45; }
+  .role-switch {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    background: var(--card2); padding: 5px; border-radius: 12px;
+    border: 1px solid var(--border); margin-bottom: 14px;
+  }
+  .role-switch button { background: transparent; border: none; color: var(--muted); padding: 8px; }
+  .role-switch button.active { background: var(--orange); color: #1f1302; border-radius: 8px; }
+  .form-group { margin-bottom: 12px; }
+  .form-group label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 5px; }
+  .form-group input, .form-group select, .form-group textarea { width: 100%; }
 
+  .app-shell { max-width: 1040px; margin: 0 auto; padding: 12px; }
   .card {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 12px;
-    margin-bottom: 12px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 14px; margin-bottom: 14px;
   }
-  .card h3 { margin: 0 0 8px 0; font-size: 0.95rem; color: var(--accent2); }
+  .card-title { margin: 0 0 6px; font-size: 1.05rem; font-weight: 800; }
+  .card-sub { margin: 0 0 12px; font-size: 0.78rem; color: var(--muted); line-height: 1.4; }
+  .row-btns { display: flex; flex-wrap: wrap; gap: 8px; }
 
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .field label { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 3px; }
-  .field input, .field select { width: 100%; }
-
-  .hud-bar {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 8px 12px;
-    margin-bottom: 8px;
+  .student-link-box {
+    background: linear-gradient(135deg, rgba(16,185,129,0.14), rgba(245,158,11,0.14));
+    border: 1px solid rgba(16,185,129,0.38); border-radius: 14px; padding: 14px; margin-bottom: 14px;
   }
-  .pill {
-    background: var(--panel2);
-    border: 1px solid var(--border);
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-size: 0.8rem;
-    font-weight: 600;
+  .code-pill {
+    display: inline-block; background: rgba(56,189,248,0.18);
+    border: 1px solid rgba(56,189,248,0.45); color: #7dd3fc;
+    font-size: 0.74rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; margin: 6px 0;
   }
-  .pill.gold { color: #fbbf24; }
-  .pill.acad { color: #34d399; }
-  .pill.time { color: #7dd3fc; }
+  .link-copy-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .link-copy-row input { flex: 1; min-width: 200px; font-size: 0.78rem; }
 
-  .canvas-wrap {
-    position: relative;
-    border-radius: 14px;
-    overflow: hidden;
-    border: 2px solid var(--border);
-    background: #020617;
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mapel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mapel-btn {
+    text-align: left; background: var(--card2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 12px;
+  }
+  .mapel-btn.active {
+    background: linear-gradient(180deg, #fbbf24, var(--orange-dark));
+    color: #1f1302; border-color: #fde68a;
+  }
+  .mapel-btn strong { display: block; font-size: 0.85rem; }
+  .mapel-btn small { display: block; font-size: 0.7rem; opacity: 0.85; margin-top: 2px; }
+
+  .table-wrap { overflow-x: auto; margin-top: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+  th, td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: left; }
+  th { color: var(--muted); font-size: 0.7rem; text-transform: uppercase; }
+  .tag-kostum {
+    display: inline-block; padding: 3px 7px; border-radius: 8px; font-size: 0.68rem; font-weight: 700;
+    background: rgba(168, 85, 247, 0.25); color: #e9d5ff; border: 1px solid rgba(168, 85, 247, 0.45);
+  }
+  .status-proses {
+    display: inline-block; background: rgba(245, 158, 11, 0.22); color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.45); border-radius: 8px; padding: 3px 7px; font-size: 0.68rem; font-weight: 700;
+  }
+  .status-lulus {
+    display: inline-block; background: rgba(16, 185, 129, 0.22); color: #6ee7b7;
+    border: 1px solid rgba(16, 185, 129, 0.45); border-radius: 8px; padding: 3px 7px; font-size: 0.68rem; font-weight: 700;
+  }
+
+  .bank-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .soal-item { background: var(--card2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+  .soal-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .mapel-chip {
+    font-size: 0.68rem; font-weight: 700; background: rgba(56, 189, 248, 0.16);
+    color: #7dd3fc; padding: 2px 8px; border-radius: 999px;
+  }
+  .opts-mini { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; font-size: 0.74rem; color: var(--muted); margin-top: 6px; }
+  .opt-right { color: #34d399; font-weight: 700; }
+
+  .hud-top {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    background: rgba(10, 18, 32, 0.95); border: 1px solid var(--border);
+    border-radius: 12px; padding: 8px 10px; margin-bottom: 8px;
+  }
+  .hud-pill {
+    background: #132038; border: 1px solid var(--border);
+    border-radius: 999px; padding: 4px 9px; font-size: 0.72rem; font-weight: 700;
+  }
+  .hud-subbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; }
+  .world-canvas-wrap {
+    position: relative; border-radius: 14px; overflow: hidden;
+    border: 2px solid var(--border); background: #166534;
   }
   canvas { display: block; width: 100%; height: auto; }
 
-  .subj-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
-    margin-top: 8px;
+  .speech-bubble {
+    position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.96); border: 1px solid var(--orange);
+    border-radius: 12px; padding: 8px 12px; display: flex; align-items: center; gap: 10px; z-index: 15;
   }
-  .subj-box {
-    background: var(--panel2);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 6px 8px;
-    font-size: 0.76rem;
-  }
-  .subj-box span { display: block; color: var(--muted); font-size: 0.7rem; }
-  .subj-box strong { font-size: 0.92rem; color: #6ee7b7; }
+  .speech-bubble span { font-size: 0.8rem; font-weight: 700; }
 
-  .mobile-controls {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    margin-top: 10px;
-  }
-  .dpad-group { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-  .dpad-label { font-size: 0.72rem; color: var(--muted); }
-  .dpad {
-    display: grid;
-    grid-template-columns: repeat(3, 46px);
-    grid-template-rows: repeat(3, 46px);
-    gap: 5px;
-  }
-  .dpad button { font-size: 1rem; padding: 0; }
-  .action-btns { display: flex; flex-direction: column; gap: 8px; }
-  .action-btns button { min-width: 130px; padding: 10px; }
+  .controls-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-top: 10px; }
+  .pad-group { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .pad { display: grid; grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(3, 44px); gap: 4px; }
+  .pad button { padding: 0; font-size: 0.92rem; }
 
-  .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(2,6,23,0.78);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    z-index: 50;
+  .boutique-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .kostum-card {
+    background: var(--card2); border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 5px;
   }
-  .modal-backdrop.open { display: flex; }
-  .modal {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    max-width: 540px;
-    width: 100%;
-    max-height: 85vh;
-    overflow-y: auto;
-    padding: 16px;
+  .kostum-desc { font-size: 0.68rem; color: var(--muted); line-height: 1.25; min-height: 28px; }
+
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(2, 6, 23, 0.84);
+    display: none; align-items: center; justify-content: center; padding: 14px; z-index: 60;
   }
-  .shop-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 8px; }
-  .outfit-item {
-    background: var(--panel2);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 8px;
-    text-align: center;
-    font-size: 0.8rem;
-  }
-  .swatch {
-    width: 28px; height: 28px; border-radius: 50%;
-    margin: 4px auto; border: 2px solid #fff;
+  .modal-bg.open { display: flex; }
+  .modal-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    width: 100%; max-width: 600px; max-height: 86vh; overflow-y: auto; padding: 16px;
   }
   .toast {
-    position: fixed;
-    bottom: 18px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: #0f172a;
-    border: 1px solid var(--accent2);
-    color: var(--text);
-    padding: 8px 16px;
-    border-radius: 999px;
-    font-size: 0.85rem;
-    z-index: 60;
-    display: none;
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+    background: #0f172a; border: 1px solid var(--orange); color: var(--text);
+    padding: 8px 14px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; z-index: 80; display: none;
   }
   .toast.show { display: block; }
 
-  @media (max-width: 900px) {
-    .layout { grid-template-columns: 1fr; }
-    .subj-grid { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 640px) {
+    .grid-2, .mapel-grid, .opts-mini { grid-template-columns: 1fr; }
   }
 </style>
 </head>
 <body>
 
-<header>
-  <div>
-    <div class="brand">Web M Syukri Harahap — RPG Edukasi 2D Kelas 6 MI</div>
-    <div class="sub" id="sessionBanner">Mode: Guru • Room belum aktif • Siswa: WASD/Panah | Guru: IJKL</div>
+<section id="loginScreen" class="login-screen">
+  <div class="login-box">
+    <div class="badge-top">MIS Cendikia Bunayya • Kelas 6 MI (Kurikulum Merdeka)</div>
+    <h1>Web M Syukri Harahap</h1>
+    <p class="login-desc">
+      Petualangan RPG Edukasi 2D • 5 Wilayah Terhubung Nyata, Lalu Lintas Mobil &amp; Motor, Misi Akhlak &amp; Kebersihan, Danau Buaya &amp; Laut Hiu, 20 Kostum Karakter Detail, 10 Pocong, serta Evaluasi Interaktif
+    </p>
+
+    <div class="role-switch">
+      <button id="tabRoleStudent" class="active" onclick="switchLoginRole('student')">🎒 Masuk Siswa</button>
+      <button id="tabRoleTeacher" onclick="switchLoginRole('teacher')">👨‍🏫 Dasbor Guru</button>
+    </div>
+
+    <div id="studentLoginForm">
+      <div class="form-group">
+        <label>Nama Lengkap Siswa (Kelas 6 MI)</label>
+        <input type="text" id="loginStudentName" placeholder="Contoh: Aisha Putri / Kenzie Pratama" />
+      </div>
+      <div class="form-group">
+        <label>Kode Ruang Kelas dari Guru</label>
+        <input type="text" id="loginRoomCode" value="MI6C26" />
+      </div>
+      <button class="btn-orange" style="width:100%; margin-bottom:8px;" onclick="enterWorldAsStudent(false)">🚀 Masuk ke Dunia 2D</button>
+      <button class="btn-ghost" style="width:100%;" onclick="enterWorldAsStudent(true)">⚡ Mode Demo Cepat Siswa (1 Klik)</button>
+    </div>
+
+    <div id="teacherLoginForm" class="hidden">
+      <div class="form-group">
+        <label>Nama Guru / Wali Kelas</label>
+        <input type="text" id="loginTeacherName" value="M. Syukri Harahap, S.Pd." />
+      </div>
+      <div class="form-group">
+        <label>PIN Akses Dasbor Guru (Default: 123456)</label>
+        <input type="password" id="loginTeacherPin" value="123456" />
+      </div>
+      <button class="btn-orange" style="width:100%; margin-bottom:8px;" onclick="openTeacherDashboard(false)">🔓 Buka Dasbor Kontrol Guru</button>
+      <button class="btn-ghost" style="width:100%;" onclick="openTeacherDashboard(true)">⚡ Demo Guru (1 Klik)</button>
+    </div>
   </div>
-  <div class="top-actions">
-    <button class="info" onclick="toggleDayNight()">🌗 Cuaca: <span id="timeLabel">Siang</span></button>
-    <button onclick="openModal('shopModal')">👕 Kostum (20)</button>
-    <button onclick="toggleMusic()" id="musicBtn">🎵 Musik: ON</button>
-    <button onclick="toggleSound()" id="sfxBtn">🔊 SFX: ON</button>
+</section>
+
+<section id="teacherDashboard" class="app-shell hidden">
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px;">
+      <div>
+        <div class="card-title">👨‍🏫 Dasbor Guru – <span id="dashTeacherName">M. Syukri Harahap, S.Pd.</span> (MIS Cendikia Bunayya)</div>
+        <div class="card-sub">Kendali Kelas 6 MI • Kurikulum Merdeka • Rekap Nilai &amp; Koleksi 20 Kostum</div>
+      </div>
+      <div class="row-btns">
+        <button class="btn-green" onclick="enterWorldAsTeacher()">🎮 Masuk ke Dunia 2D</button>
+        <button class="btn-ghost" onclick="backToLogin()">← Halaman Utama</button>
+      </div>
+    </div>
   </div>
-</header>
 
-<div class="layout" id="mainLayout">
-  <!-- PANEL GURU (TERSEMBUNYI PADA LINK SISWA) -->
-  <aside id="teacherPanel">
-    <div class="card">
-      <h3>🎛️ Kontrol Kelas Guru</h3>
-      <div class="grid2">
-        <div class="field">
-          <label>Kode Room</label>
-          <input type="text" id="roomCodeInput" value="MI6C-26" />
-        </div>
-        <div class="field">
-          <label>Durasi (Menit)</label>
-          <input type="number" id="durationInput" value="15" min="1" max="120" />
-        </div>
-      </div>
-      <div class="grid2" style="margin-top:8px;">
-        <button class="primary" onclick="startTeacherSession()">▶ Mulai Sesi</button>
-        <button class="danger" onclick="endTeacherSession()">■ Akhiri Sesi</button>
-      </div>
-      <div class="field" style="margin-top:10px;">
-        <label>Link Khusus Siswa (Tanpa Panel Guru)</label>
-        <div style="display:flex; gap:6px;">
-          <input type="text" id="studentLinkOutput" readonly />
-          <button class="info" onclick="copyStudentLink()">Salin</button>
-        </div>
-      </div>
-      <p class="sub" style="margin:8px 0 0;">
-        Gerakkan karakter <b>Pak Syukri</b> dengan tombol <b>I / J / K / L</b> atau D-Pad Guru untuk melindungi siswa di sekitar Anda dari <b>10 Pocong</b>.
-      </p>
+  <div class="student-link-box">
+    <div style="font-weight:800; font-size:0.95rem;">🔗 Link Akses Khusus Siswa (Mode Terkunci Tanpa Dasbor Guru)</div>
+    <div class="card-sub" style="margin-bottom:6px;">
+      Salin tautan ini untuk dibagikan ke siswa. Saat siswa mengklik link ini, kode kelas terisi otomatis dan seluruh menu/tombol/dasbor guru disembunyikan.
     </div>
-
-    <div class="card">
-      <h3>📊 Skor Langsung Siswa (Per Mapel)</h3>
-      <div class="field">
-        <label>Nama Siswa Aktif</label>
-        <input type="text" id="studentNameInput" value="Ananda Kelas 6C" onchange="renderLeaderboard()" />
-      </div>
-      <div id="leaderboardBox" style="margin-top:8px; font-size:0.82rem;"></div>
+    <div class="code-pill">Kode: <span id="badgeRoomCode">MI6C26</span></div>
+    <div class="link-copy-row">
+      <input type="text" id="studentShareLink" readonly />
+      <button class="btn-orange" onclick="copyShareLink()">📋 Salin Link Siswa</button>
+      <button class="btn-green" onclick="shareWhatsApp()">📲 Bagikan WA</button>
     </div>
-  </aside>
-
-  <!-- AREA UTAMA GAME -->
-  <main>
-    <div class="hud-bar">
-      <div style="display:flex; flex-wrap:wrap; gap:6px;">
-        <span class="pill time" id="areaPill">📍 Perkotaan</span>
-        <span class="pill" id="timerPill">⏳ 15:00</span>
-        <span class="pill" id="statusPill">⏸ Menunggu Guru</span>
-        <span class="pill" id="pocongCountPill">👻 10 Pocong Aktif</span>
-      </div>
-      <div style="display:flex; flex-wrap:wrap; gap:6px;">
-        <span class="pill acad">📚 Nilai Akademik: <b id="acadTotal">0</b></span>
-        <span class="pill gold">🪙 Koin Kostum: <b id="coinTotal">50</b></span>
-        <span class="pill" id="hpPill">❤️ HP: 100</span>
-      </div>
-    </div>
-
-    <div class="canvas-wrap">
-      <canvas id="gameCanvas" width="880" height="500"></canvas>
-    </div>
-
-    <div class="subj-grid" id="subjectGrid"></div>
-
-    <div class="mobile-controls">
-      <div class="dpad-group">
-        <div class="dpad-label">Kontrol Siswa</div>
-        <div class="dpad">
-          <div></div>
-          <button ontouchstart="setDir('student','up',true)" ontouchend="setDir('student','up',false)" onmousedown="setDir('student','up',true)" onmouseup="setDir('student','up',false)">▲</button>
-          <div></div>
-          <button ontouchstart="setDir('student','left',true)" ontouchend="setDir('student','left',false)" onmousedown="setDir('student','left',true)" onmouseup="setDir('student','left',false)">◀</button>
-          <button onclick="interact()">⚡</button>
-          <button ontouchstart="setDir('student','right',true)" ontouchend="setDir('student','right',false)" onmousedown="setDir('student','right',true)" onmouseup="setDir('student','right',false)">▶</button>
-          <div></div>
-          <button ontouchstart="setDir('student','down',true)" ontouchend="setDir('student','down',false)" onmousedown="setDir('student','down',true)" onmouseup="setDir('student','down',false)">▼</button>
-          <div></div>
-        </div>
-      </div>
-
-      <div class="dpad-group" id="teacherDpadGroup">
-        <div class="dpad-label">Keliling Guru (Pak Syukri)</div>
-        <div class="dpad">
-          <div></div>
-          <button ontouchstart="setDir('teacher','up',true)" ontouchend="setDir('teacher','up',false)" onmousedown="setDir('teacher','up',true)" onmouseup="setDir('teacher','up',false)">I</button>
-          <div></div>
-          <button ontouchstart="setDir('teacher','left',true)" ontouchend="setDir('teacher','left',false)" onmousedown="setDir('teacher','left',true)" onmouseup="setDir('teacher','left',false)">J</button>
-          <button onclick="toggleDayNight()">🌗</button>
-          <button ontouchstart="setDir('teacher','right',true)" ontouchend="setDir('teacher','right',false)" onmousedown="setDir('teacher','right',true)" onmouseup="setDir('teacher','right',false)">L</button>
-          <div></div>
-          <button ontouchstart="setDir('teacher','down',true)" ontouchend="setDir('teacher','down',false)" onmousedown="setDir('teacher','down',true)" onmouseup="setDir('teacher','down',false)">K</button>
-          <div></div>
-        </div>
-      </div>
-
-      <div class="action-btns">
-        <button class="primary" onclick="interact()">Aksi / Jawab Soal [E]</button>
-        <button class="warn" onclick="boardVehicle()">Perahu / Panjat [F]</button>
-      </div>
-    </div>
-  </main>
-</div>
-
-<!-- MODAL KUIS MAPEL -->
-<div class="modal-backdrop" id="quizModal">
-  <div class="modal">
-    <h3 id="quizSubjectTitle" style="margin-top:0; color:var(--accent2);">Kuis Mata Pelajaran</h3>
-    <p id="quizQuestionText" style="font-size:0.95rem; line-height:1.45;"></p>
-    <div id="quizOptions" style="display:flex; flex-direction:column; gap:8px; margin:12px 0;"></div>
-    <button onclick="closeModal('quizModal')">Tutup</button>
   </div>
-</div>
 
-<!-- MODAL TOKO 20 KOSTUM -->
-<div class="modal-backdrop" id="shopModal">
-  <div class="modal">
+  <div class="card">
+    <div class="card-title">⚙️ Pengaturan Ruang Kelas, Target Skor &amp; Waktu Dunia 2D</div>
+    <div class="card-sub">Atur kode ruang, target nilai lulus, poin per soal benar, dan suasana Siang / Malam (guru juga bisa mengubah Siang/Malam langsung di dalam game).</div>
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Kode Ruang Kelas</label>
+        <input type="text" id="cfgRoomCode" value="MI6C26" onchange="syncRoomSettings()" />
+      </div>
+      <div class="form-group">
+        <label>Target Skor Lulus</label>
+        <input type="number" id="cfgTargetScore" value="100" min="20" max="1000" onchange="syncRoomSettings()" />
+      </div>
+      <div class="form-group">
+        <label>Poin &amp; Koin per Jawaban Benar</label>
+        <input type="number" id="cfgPointsPerRight" value="20" min="5" max="100" onchange="syncRoomSettings()" />
+      </div>
+      <div class="form-group">
+        <label>Waktu Dunia 2D</label>
+        <select id="cfgWorldTime" onchange="syncWorldTimeSelect()">
+          <option value="day">☀️ Siang Hari (Cerah &amp; Ramai)</option>
+          <option value="night">🌙 Malam Hari (Lampu &amp; 10 Pocong)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🎯 Mapel Pemberi Poin Saat Ini: <span id="activeMapelTitle" style="color:#fbbf24;">Semua Mapel</span></div>
+    <div class="card-sub">Klik salah satu mata pelajaran jika ingin siswa mencari lokasi mapel tersebut. Poin hanya bertambah jika siswa menjawab soal dari mapel yang dipilih.</div>
+    <div class="mapel-grid" id="mapelSelectorGrid"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🏆 Papan Skor Akademik &amp; Koleksi Kostum Siswa (Real-Time)</div>
+    <div class="card-sub">Catatan: Skor Nilai tidak pernah berkurang meskipun siswa membelanjakan Koin Kostum di Butik.</div>
+    <div class="row-btns">
+      <button class="btn-blue" onclick="addSimulatedStudent()">➕ Tambah Simulasi Siswa</button>
+      <button class="btn-green" onclick="exportScoreCSV()">📥 Ekspor CSV</button>
+      <button class="btn-red" onclick="resetStudentBoard()">🗑️ Reset Data</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Peringkat</th>
+            <th>Nama Siswa</th>
+            <th>Lokasi Terakhir</th>
+            <th>Kostum Dipakai</th>
+            <th>Koleksi Kostum</th>
+            <th>Sisa Koin</th>
+            <th>Skor Nilai (Utuh)</th>
+            <th>Status Target</th>
+          </tr>
+        </thead>
+        <tbody id="scoreboardBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="bank-header">
+      <div>
+        <div class="card-title">📚 Bank Soal Kelas 6 MI (Kurikulum Merdeka)</div>
+        <div class="card-sub" style="margin-bottom:0;">Tambah soal baru, edit materi/opsi jawaban, atau hapus soal berdasarkan mata pelajaran.</div>
+      </div>
+      <div class="row-btns">
+        <select id="bankFilterSelect" onchange="renderQuestionBank()">
+          <option value="ALL">Semua Mata Pelajaran</option>
+        </select>
+        <button class="btn-orange" onclick="openQuestionEditor(null)">+ Tambah Soal Baru</button>
+      </div>
+    </div>
+    <div id="questionBankList"></div>
+  </div>
+</section>
+
+<section id="worldScreen" class="app-shell hidden">
+  <div class="hud-top">
+    <span class="hud-pill" id="hudUserPill">👤 Siswa</span>
+    <span class="hud-pill" id="hudScorePill" style="color:#34d399;">🏆 Skor Nilai: 0 / 100</span>
+    <span class="hud-pill" id="hudCoinPill" style="color:#fbbf24;">🪙 Koin Kostum: 60</span>
+    <span class="hud-pill" id="hudBagPill">🎒 Tas: Kosong</span>
+    <span class="hud-pill" id="hudAreaPill" style="color:#7dd3fc;">📍 Kompleks Masjid Raya</span>
+    <span class="hud-pill" id="hudTimePill">☀️ Siang</span>
+    <span class="hud-pill" id="hudPocongPill">👻 10 Pocong</span>
+  </div>
+
+  <div class="hud-subbar">
+    <span class="code-pill" style="margin:0;">🎯 Mapel: <b id="hudActiveMapel">Semua Mapel</b> • Kostum: <b id="hudKostumName">Seragam Siswa MI</b></span>
+    <div class="row-btns">
+      <button class="btn-purple" onclick="openBoutiqueModal()">👗 Butik Kostum (20)</button>
+      <button class="btn-blue" onclick="toggleAudioMute()" id="hudAudioBtn">🔊 Audio: ON</button>
+      <button class="btn-orange" onclick="toggleWorldDayNight()" id="hudDayNightBtn">🌙 Ubah ke Malam</button>
+      <button id="hudTeacherBtn" class="btn-ghost" onclick="quickOpenTeacherFromGame()">👨‍🏫 Dasbor Guru</button>
+      <button class="btn-red" onclick="exitWorld()">🚪 Keluar</button>
+    </div>
+  </div>
+
+  <div class="world-canvas-wrap">
+    <div id="npcBubble" class="speech-bubble hidden">
+      <span id="npcBubbleText">Ustadz Ahmad (Akidah)</span>
+      <button class="btn-orange" style="padding:5px 10px; font-size:0.74rem;" id="npcBubbleAction" onclick="triggerNpcAction()">Kuis</button>
+    </div>
+    <canvas id="worldCanvas" width="880" height="540"></canvas>
+  </div>
+
+  <div class="controls-bar">
+    <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:center;">
+      <div class="pad-group">
+        <div style="font-size:0.7rem; color:var(--muted);">Gerak Siswa (WASD / Panah)</div>
+        <div class="pad">
+          <div></div>
+          <button ontouchstart="setMove('up',true)" ontouchend="setMove('up',false)" onmousedown="setMove('up',true)" onmouseup="setMove('up',false)">▲</button>
+          <div></div>
+          <button ontouchstart="setMove('left',true)" ontouchend="setMove('left',false)" onmousedown="setMove('left',true)" onmouseup="setMove('left',false)">◀</button>
+          <button class="btn-orange" onclick="interactNearest()">⚡</button>
+          <button ontouchstart="setMove('right',true)" ontouchend="setMove('right',false)" onmousedown="setMove('right',true)" onmouseup="setMove('right',false)">▶</button>
+          <div></div>
+          <button ontouchstart="setMove('down',true)" ontouchend="setMove('down',false)" onmousedown="setMove('down',true)" onmouseup="setMove('down',false)">▼</button>
+          <div></div>
+        </div>
+      </div>
+
+      <div class="pad-group" id="guruPadGroup">
+        <div style="font-size:0.7rem; color:#6ee7b7;">Mengecek Guru Pak Syukri (IJKL)</div>
+        <div class="pad">
+          <div></div>
+          <button ontouchstart="setGuruMove('up',true)" ontouchend="setGuruMove('up',false)" onmousedown="setGuruMove('up',true)" onmouseup="setGuruMove('up',false)">I</button>
+          <div></div>
+          <button ontouchstart="setGuruMove('left',true)" ontouchend="setGuruMove('left',false)" onmousedown="setGuruMove('left',true)" onmouseup="setGuruMove('left',false)">J</button>
+          <button class="btn-green" onclick="toggleWorldDayNight()">🌗</button>
+          <button ontouchstart="setGuruMove('right',true)" ontouchend="setGuruMove('right',false)" onmousedown="setGuruMove('right',true)" onmouseup="setGuruMove('right',false)">L</button>
+          <div></div>
+          <button ontouchstart="setGuruMove('down',true)" ontouchend="setGuruMove('down',false)" onmousedown="setGuruMove('down',true)" onmouseup="setGuruMove('down',false)">K</button>
+          <div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row-btns">
+      <button class="btn-green" onclick="interactNearest()">💬 Interaksi / Jawab Soal [E]</button>
+      <button class="btn-blue" onclick="cycleWorldArea()">🗺️ Pindah Wilayah [F]</button>
+    </div>
+  </div>
+</section>
+
+<div id="quizModal" class="modal-bg">
+  <div class="modal-card">
     <div style="display:flex; justify-content:space-between; align-items:center;">
-      <h3 style="margin:0; color:#fbbf24;">👕 Toko 20 Kostum Karakter</h3>
-      <span class="pill gold">🪙 Koin: <b id="shopCoinLabel">50</b></span>
+      <span class="mapel-chip" id="qModalMapel">Akidah Akhlak</span>
+      <button class="btn-ghost" style="padding:4px 8px;" onclick="closeModal('quizModal')">✕</button>
     </div>
-    <p class="sub" style="margin:6px 0 12px;">Membeli kostum hanya memakai Koin dan tidak mengurangi Nilai Akademik mata pelajaran.</p>
-    <div class="shop-list" id="shopList"></div>
+    <h3 id="qModalTitle" style="margin:10px 0 6px;">Pertanyaan Evaluasi</h3>
+    <p id="qModalText" style="font-size:0.9rem; line-height:1.45;"></p>
+    <div id="qModalOptions" style="display:flex; flex-direction:column; gap:8px; margin-top:12px;"></div>
+  </div>
+</div>
+
+<div id="boutiqueModal" class="modal-bg">
+  <div class="modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h3 style="margin:0;">👗 Butik Kostum 2D Detail (20 Pilihan)</h3>
+      <span class="hud-pill" style="color:#fbbf24;">🪙 Koin: <b id="boutiqueCoinVal">60</b></span>
+    </div>
+    <p class="card-sub" style="margin-top:6px;">Setiap kostum digambar dengan ciri khas 2D tersendiri. Membeli kostum hanya memakai Koin dan tidak mengurangi Skor Nilai Akademik.</p>
+    <div id="boutiqueGrid" class="boutique-grid"></div>
     <div style="margin-top:12px; text-align:right;">
-      <button onclick="closeModal('shopModal')">Selesai</button>
+      <button class="btn-ghost" onclick="closeModal('boutiqueModal')">Tutup</button>
     </div>
   </div>
 </div>
 
-<div class="toast" id="toastBox"></div>
+<div id="questionEditorModal" class="modal-bg">
+  <div class="modal-card">
+    <h3 id="editorTitle" style="margin-top:0;">Tambah Soal Baru</h3>
+    <div class="form-group">
+      <label>Mata Pelajaran</label>
+      <select id="edMapel"></select>
+    </div>
+    <div class="form-group">
+      <label>Pertanyaan</label>
+      <textarea id="edQuestion" rows="2"></textarea>
+    </div>
+    <div class="grid-2">
+      <div class="form-group"><label>Opsi A</label><input type="text" id="edOptA" /></div>
+      <div class="form-group"><label>Opsi B</label><input type="text" id="edOptB" /></div>
+      <div class="form-group"><label>Opsi C</label><input type="text" id="edOptC" /></div>
+      <div class="form-group"><label>Opsi D</label><input type="text" id="edOptD" /></div>
+    </div>
+    <div class="form-group">
+      <label>Jawaban Benar</label>
+      <select id="edAnswer">
+        <option value="0">A</option>
+        <option value="1">B</option>
+        <option value="2">C</option>
+        <option value="3">D</option>
+      </select>
+    </div>
+    <div class="row-btns" style="justify-content:flex-end;">
+      <button class="btn-ghost" onclick="closeModal('questionEditorModal')">Batal</button>
+      <button class="btn-orange" onclick="saveQuestionFromEditor()">Simpan Soal</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
 
 <script>
-const SUBJECTS = [
-  "Akidah Akhlak", "Fiqih", "Al-Qur'an Hadis", "SKI",
-  "IPAS", "PPKn", "Bahasa Indonesia", "SBK"
+const MAPEL_LIST = [
+  { id: "ALL", name: "Semua Mapel", loc: "Seluruh Wilayah Dunia 2D" },
+  { id: "Akidah Akhlak", name: "Akidah Akhlak", loc: "Interior Masjid & Serambi" },
+  { id: "Fiqih", name: "Fiqih", loc: "Interior Masjid & Aula Muamalah" },
+  { id: "Al-Qur'an Hadis", name: "Al-Qur'an Hadis", loc: "Mihrab & Ruang Tahfiz Masjid" },
+  { id: "SKI", name: "SKI", loc: "Galeri Sejarah Islam Masjid" },
+  { id: "IPAS", name: "IPAS", loc: "Puncak Gunung, Hutan, Pulau Tengah Danau & Laut" },
+  { id: "PPKn", name: "PPKn / Pendidikan Pancasila", loc: "Balai Kota & Pos Ronda" },
+  { id: "Bahasa Indonesia", name: "Bahasa Indonesia", loc: "Perpustakaan Kota & Taman Baca" },
+  { id: "SBK", name: "SBK / Seni Budaya", loc: "Sanggar Seni Perdesaan" }
 ];
 
-const QUESTIONS = {
-  "Akidah Akhlak": [
-    { q: "Sikap tawadhu berarti...", opts: ["Rendah hati dan tidak sombong", "Suka memamerkan kelebihan", "Cepat marah"], ans: 0 },
-    { q: "Kalimat thayyibah saat melihat ciptaan Allah yang indah adalah...", opts: ["Masya Allah", "Astaghfirullah", "Innalillahi"], ans: 0 }
-  ],
-  "Fiqih": [
-    { q: "Zakat fitrah ditunaikan menjelang hari raya...", opts: ["Idul Fitri", "Idul Adha", "Tahun Baru Hijriah"], ans: 0 },
-    { q: "Hukum melaksanakan salat lima waktu bagi muslim yang mukallaf adalah...", opts: ["Wajib 'ain", "Sunnah muakkad", "Mubah"], ans: 0 }
-  ],
-  "Al-Qur'an Hadis": [
-    { q: "Surah Ad-Duha mengajarkan kita untuk menyayangi...", opts: ["Anak yatim dan peminta-minta", "Orang yang sombong saja", "Hanya tetangga dekat"], ans: 0 },
-    { q: "Idgham bighunnah artinya meleburkan nun mati/tanwin dengan...", opts: ["Berdengung", "Jelas tanpa dengung", "Memantul"], ans: 0 }
-  ],
-  "SKI": [
-    { q: "Walisongo menyebarkan Islam di Pulau Jawa dengan cara...", opts: ["Damai, budaya, dan dakwah bijak", "Paksaan senjata", "Menutup jalur perdagangan"], ans: 0 },
-    { q: "Sunan Kalijaga dikenal menggunakan media seni...", opts: ["Wayang kulit dan tembang", "Kapal perang", "Bendera kerajaan"], ans: 0 }
-  ],
-  "IPAS": [
-    { q: "Perubahan wujud benda padat menjadi cair disebut...", opts: ["Mencair", "Membeku", "Mengembun"], ans: 0 },
-    { q: "Energi matahari dimanfaatkan panel surya menjadi energi...", opts: ["Listrik", "Bunyi", "Pegas"], ans: 0 }
-  ],
-  "PPKn": [
-    { q: "Musyawarah untuk mufakat mencerminkan nilai Pancasila sila ke-...", opts: ["Empat", "Satu", "Dua"], ans: 0 },
-    { q: "Menjaga kebersihan lingkungan sekolah merupakan...", opts: ["Kewajiban seluruh warga sekolah", "Tugas petugas saja", "Hak kepala sekolah"], ans: 0 }
-  ],
-  "Bahasa Indonesia": [
-    { q: "Kalimat yang berisi sudut pandang atau penilaian seseorang disebut...", opts: ["Opini", "Fakta", "Data statistik"], ans: 0 },
-    { q: "Surat resmi menggunakan bahasa yang...", opts: ["Baku dan santun", "Bahasa daerah saja", "Singkatan tidak resmi"], ans: 0 }
-  ],
-  "SBK": [
-    { q: "Unsur rupa yang terbentuk dari gabungan titik-titik memanjang adalah...", opts: ["Garis", "Tempo", "Birama"], ans: 0 },
-    { q: "Poster yang baik memiliki tulisan yang...", opts: ["Singkat, jelas, dan menarik perhatian", "Panjang tanpa gambar", "Sulit dibaca dari jauh"], ans: 0 }
-  ]
-};
+// 20 Kostum dengan detail visual 2D khusus menyerupai ciri khas masing-masing
+const KOSTUM_LIST = [
+  { id: 0, name: "Seragam Siswa MI", style: "seragam_mi", desc: "Kemeja putih, dasi biru, celana gelap rapi", cost: 0 },
+  { id: 1, name: "Ustadzah Anggun", style: "ustadzah", desc: "Gamis anggun & kerudung rapi bernuansa pastel", cost: 25 },
+  { id: 2, name: "Itachi (Akatsuki)", style: "itachi", desc: "Jubah hitam berawan merah & ikat kepala tergores", cost: 35 },
+  { id: 3, name: "Naruto Uzumaki", style: "naruto", desc: "Jaket oranye-hitam, rambut kuning & tanda kumis", cost: 35 },
+  { id: 4, name: "Penjelajah Hutan", style: "ranger_hijau", desc: "Rompi hijau rimba, topi rimbawan & saku misi", cost: 40 },
+  { id: 5, name: "Ksatria Merah", style: "ksatria_merah", desc: "Zirah merah beraksen emas & selempang heroik", cost: 45 },
+  { id: 6, name: "Penjaga Masjid", style: "penjaga_masjid", desc: "Baju koko putih bersih, peci/kopiah & sarung/celana", cost: 45 },
+  { id: 7, name: "Peneliti IPAS", style: "peneliti_ipas", desc: "Jas lab biru muda, kacamata peneliti & lencana sains", cost: 50 },
+  { id: 8, name: "Pustakawan Kota", style: "pustakawan", desc: "Kemeja biru langit, rompi cokelat & kacamata baca", cost: 50 },
+  { id: 9, name: "Seniman Desa", style: "seniman_sbk", desc: "Baju seni magenta-kuning & syal kreatif", cost: 55 },
+  { id: 10, name: "Ronda Malam", style: "ronda_malam", desc: "Jaket gelap berstripet reflektif & senter jaga", cost: 60 },
+  { id: 11, name: "Petualang Danau", style: "petualang_danau", desc: "Kaus toska & pelampung/selempang danau", cost: 65 },
+  { id: 12, name: "Pelaut Samudra", style: "pelaut", desc: "Seragam pelaut biru laut & kerah garis putih", cost: 70 },
+  { id: 13, name: "Pendaki Puncak", style: "pendaki", desc: "Jaket gunung jingga-abu & tali/ransel pendaki", cost: 75 },
+  { id: 14, name: "Santri Teladan", style: "santri_teladan", desc: "Baju muslim hijau zaitun & sorban/selendang bahu", cost: 80 },
+  { id: 15, name: "Kader Pancasila", style: "kader_pancasila", desc: "Kemeja putih-merah & pin garuda/perisai", cost: 85 },
+  { id: 16, name: "Penghafal Qur'an", style: "penghafal_quran", desc: "Jubah/koko krem-emas & peci putih bercahaya", cost: 90 },
+  { id: 17, name: "Sejarawan SKI", style: "sejarawan_ski", desc: "Busana klasik ungu-emas bernuansa sejarah Islam", cost: 95 },
+  { id: 18, name: "Kreator SBK", style: "kreator_sbk", desc: "Jaket artistik warna-warni & beret kreator", cost: 100 },
+  { id: 19, name: "Juara Kelas 6", style: "juara_kelas6", desc: "Jubah/blazer emas-biru dengan medali & mahkota bintang", cost: 120 }
+];
 
-const OUTFITS = Array.from({ length: 20 }, (_, i) => {
-  const colors = [
-    "#38bdf8","#f43f5e","#10b981","#f59e0b","#a855f7",
-    "#ec4899","#14b8a6","#eab308","#6366f1","#ef4444",
-    "#22c55e","#06b6d4","#d946ef","#f97316","#84cc16",
-    "#3b82f6","#e11d48","#0ea5e9","#64748b","#facc15"
-  ];
-  const names = [
-    "Seragam MI Biru","Ksatria Merah","Penjelajah Hijau","Petualang Emas","Penjaga Ungu",
-    "Peneliti Pink","Rimba Toska","Pemandu Surya","Cendekia Indigo","Pahlawan Bara",
-    "Alam Lestari","Samudra Biru","Aksara Magenta","Gunung Jingga","Tunas Zaitun",
-    "Angkasa Kobalt","Harmoni Delima","Lembah Langit","Pendaki Baja","Bintang Pagi"
-  ];
-  return {
-    id: i,
-    name: names[i] || `Kostum #${i+1}`,
-    color: colors[i % colors.length],
-    price: i === 0 ? 0 : 20 + i * 10
-  };
-});
+let questionsBank = [
+  { id: 1, mapel: "Akidah Akhlak", q: "Mengucapkan kalimat 'Astaghfirullahal 'azhim' saat melakukan kekhilafan merupakan wujud pengamalan kalimat thayyibah...", opts: ["Tahmid", "Istighfar", "Tahlil", "Takbir"], ans: 1 },
+  { id: 2, mapel: "Akidah Akhlak", q: "Asmaul Husna 'Al-Ghaffar' artinya Allah Maha...", opts: ["Pengampun", "Pemberi Rezeki", "Melihat", "Mendengar"], ans: 0 },
+  { id: 3, mapel: "Akidah Akhlak", q: "Menghindari sifat pemarah dan selalu bersikap pemaaf merupakan cerminan akhlak terpuji yang disebut...", opts: ["Takabur", "Hilm (Santun & Sabar)", "Riya", "Hasad"], ans: 1 },
+  { id: 4, mapel: "Fiqih", q: "Makanan atau minuman yang diperoleh dari hasil mencuri hukumnya adalah...", opts: ["Halal zatnya dan halal cara memperolehnya", "Haram sababiyah (haram karena cara memperolehnya)", "Makruh", "Mubah"], ans: 1 },
+  { id: 5, mapel: "Fiqih", q: "Dalam jual beli Islam, transaksi yang mengandung unsur penipuan dan ketidakjelasan disebut...", opts: ["Khiyar", "Gharar", "Sedekah", "Waqaf"], ans: 1 },
+  { id: 6, mapel: "Al-Qur'an Hadis", q: "Surah Al-'Alaq ayat 1-5 merupakan wahyu pertama yang memerintahkan umat Islam untuk...", opts: ["Berdagang", "Membaca (iqra) dan menuntut ilmu", "Berperang", "Berpuasa"], ans: 1 },
+  { id: 7, mapel: "SKI", q: "Sunan Kalijaga berdakwah menggunakan pendekatan budaya lokal seperti...", opts: ["Wayang kulit dan tembang", "Kapal perang", "Benteng batu", "Uang logam"], ans: 0 },
+  { id: 8, mapel: "IPAS", q: "Planet terbesar dalam tata surya kita yang memiliki cincin tipis dan banyak satelit adalah...", opts: ["Mars", "Jupiter", "Venus", "Merkurius"], ans: 1 },
+  { id: 9, mapel: "IPAS", q: "Gerak rotasi Bumi pada porosnya mengakibatkan terjadinya...", opts: ["Pergantian musim", "Pergantian siang dan malam", "Gerhana bulan", "Perubahan rasi bintang"], ans: 1 },
+  { id: 10, mapel: "IPAS", q: "Panel surya yang dipasang di atap gedung perkotaan mengubah energi cahaya matahari menjadi energi...", opts: ["Gerak", "Listrik", "Bunyi", "Kimia"], ans: 1 },
+  { id: 11, mapel: "PPKn", q: "Mengutamakan musyawarah untuk mufakat dalam mengambil keputusan bersama di kelas merupakan pengamalan Pancasila sila ke-...", opts: ["Kedua", "Ketiga", "Keempat", "Kelima"], ans: 2 },
+  { id: 12, mapel: "Bahasa Indonesia", q: "Kalimat utama yang menjadi inti pembahasan dalam sebuah paragraf disebut...", opts: ["Ide pokok / Gagasan utama", "Kalimat penjelas", "Kata hubung", "Tanda baca"], ans: 0 },
+  { id: 13, mapel: "SBK", q: "Alat musik tradisional yang dimainkan dengan cara digoyangkan dan berasal dari Jawa Barat adalah...", opts: ["Sasando", "Angklung", "Tifa", "Gamelan"], ans: 1 }
+];
 
-const AREAS = ["Perkotaan", "Perdesaan", "Pegunungan", "Danau", "Lautan"];
-const GUARD_RADIUS = 115;
-
-// --- AUDIO ENGINE ---
-let audioCtx = null;
-let musicEnabled = true;
-let sfxEnabled = true;
-let musicInterval = null;
-
-function ensureAudio() {
-  if (!audioCtx) {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (Ctx) audioCtx = new Ctx();
-  }
-  if (audioCtx && audioCtx.state === "suspended") {
-    audioCtx.resume().catch(() => {});
-  }
-}
-
-function playTone(freq, dur, type = "sine", vol = 0.06) {
-  if (!sfxEnabled) return;
-  ensureAudio();
-  if (!audioCtx) return;
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  osc.type = type;
-  osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-  gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-  osc.connect(gain);
-  gain.connect(audioCtx.destination);
-  osc.start();
-  osc.stop(audioCtx.currentTime + dur);
-}
-
-function playPocongCue() {
-  if (!sfxEnabled) return;
-  ensureAudio();
-  if (!audioCtx) return;
-  const now = audioCtx.currentTime;
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  osc.type = "triangle";
-  osc.frequency.setValueAtTime(220, now);
-  osc.frequency.exponentialRampToValueAtTime(420, now + 0.14);
-  osc.frequency.exponentialRampToValueAtTime(160, now + 0.32);
-  gain.gain.setValueAtTime(0.08, now);
-  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
-  osc.connect(gain);
-  gain.connect(audioCtx.destination);
-  osc.start(now);
-  osc.stop(now + 0.35);
-}
-
-function startMusicLoop() {
-  if (musicInterval) clearInterval(musicInterval);
-  const notes = [261.63, 329.63, 392.00, 523.25, 392.00, 329.63];
-  let idx = 0;
-  musicInterval = setInterval(() => {
-    if (!musicEnabled || !audioCtx || audioCtx.state !== "running") return;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(notes[idx % notes.length], audioCtx.currentTime);
-    gain.gain.setValueAtTime(0.02, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.45);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start();
-    osc.stop(audioCtx.currentTime + 0.46);
-    idx++;
-  }, 600);
-}
-
-function toggleMusic() {
-  ensureAudio();
-  musicEnabled = !musicEnabled;
-  document.getElementById("musicBtn").textContent = `🎵 Musik: ${musicEnabled ? "ON" : "OFF"}`;
-  if (musicEnabled) startMusicLoop();
-}
-
-function toggleSound() {
-  sfxEnabled = !sfxEnabled;
-  document.getElementById("sfxBtn").textContent = `🔊 SFX: ${sfxEnabled ? "ON" : "OFF"}`;
-}
-
-// --- STATE ---
-const params = new URLSearchParams(window.location.search);
-const isStudentLink = params.get("mode") === "student";
-
-function createTenPocongs() {
-  return Array.from({ length: 10 }, (_, i) => ({
-    id: i + 1,
-    x: 240 + ((i * 63) % 560),
-    y: 150 + ((i * 47) % 290),
-    vx: (i % 2 === 0 ? 1 : -1) * (0.65 + (i % 3) * 0.25),
-    vy: (i % 3 === 0 ? 0.8 : -0.75),
-    hopPhase: i * 0.7,
-    hopZ: 0
-  }));
-}
-
-const state = {
-  roomCode: params.get("room") || "MI6C-26",
-  sessionActive: isStudentLink ? true : false,
-  remainingSec: (parseInt(params.get("dur"), 10) || 15) * 60,
+const appState = {
+  isStudentLockMode: new URLSearchParams(location.search).get("lock") === "student",
+  teacherName: "M. Syukri Harahap, S.Pd.",
+  teacherPin: "123456",
+  roomCode: new URLSearchParams(location.search).get("room") || "MI6C26",
+  targetScore: 100,
+  pointsPerRight: 20,
+  worldTime: "day",
+  activeMapel: "ALL",
   areaIndex: 0,
-  isNight: false, // false = Siang, true = Malam
-  coins: 50,
-  hp: 100,
-  ownedOutfits: [0],
-  equippedOutfit: 0,
-  onBoat: false,
-  climbing: false,
-  scores: Object.fromEntries(SUBJECTS.map(s => [s, 0])),
-  player: { x: 140, y: 240, w: 28, h: 34, speed: 3.2 },
-  teacher: { x: 220, y: 240, w: 30, h: 36, speed: 3.8, name: "Pak Syukri" },
-  keys: {},
-  touchStudent: { up: false, down: false, left: false, right: false },
-  touchTeacher: { up: false, down: false, left: false, right: false },
-  pocongs: createTenPocongs(),
-  shark: { x: 560, y: 250, vx: -1.3, vy: 1.1 },
-  cars: [
-    { x: 220, y: 120, vx: 2.4, w: 48, h: 24 },
-    { x: 620, y: 360, vx: -2.6, w: 48, h: 24 }
+  audioOn: true,
+  currentUser: { name: "Aisha Putri", role: "student", score: 0, coins: 150, outfitId: 0, ownedOutfits: [0], bag: "Kosong", location: "Kompleks Masjid Raya" },
+  studentsBoard: [
+    { name: "Aisha Putri", room: "MI6C26", loc: "Pulau Tengah Laut IPAS", outfitId: 1, ownedCount: 2, coins: 40, score: 80 },
+    { name: "Kenzie Pratama", room: "MI6C26", loc: "Dalam Masjid Raya", outfitId: 2, ownedCount: 2, coins: 20, score: 60 },
+    { name: "Alif Ramadhan", room: "MI6C26", loc: "Butik Kostum", outfitId: 3, ownedCount: 2, coins: 0, score: 40 }
   ],
-  quests: {
-    grandmaHelped: false,
-    plantWatered: false,
-    litterTrashed: false
-  }
+  player: { x: 430, y: 215, w: 24, h: 30, speed: 3.2 },
+  teacherPos: { x: 470, y: 215, w: 26, h: 32, speed: 3.9 },
+  keys: {},
+  moveTouch: { up: false, down: false, left: false, right: false },
+  guruTouch: { up: false, down: false, left: false, right: false },
+  pocongs: Array.from({ length: 10 }, (_, i) => ({
+    id: i + 1,
+    x: 150 + ((i * 71) % 620),
+    y: 120 + ((i * 53) % 360),
+    vx: (i % 2 === 0 ? 1 : -1) * 0.85,
+    vy: (i % 3 === 0 ? 0.75 : -0.7),
+    hop: i * 0.6
+  })),
+  editingQuestionId: null,
+  activeNpc: null
 };
 
-const canvas = document.getElementById("gameCanvas");
-const ctx = canvas.getContext("2d");
+const AREAS_NAME = ["Kompleks Masjid Raya", "Jalan & Taman Kota", "Sanggar Seni Perdesaan", "Danau Buaya & Pulau IPAS", "Laut Hiu & Pelabuhan"];
+
+let audioCtx = null;
+function ensureAudio() {
+  if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+}
+function playBeep(freq, dur = 0.12, type = "sine", vol = 0.05) {
+  if (!appState.audioOn) return;
+  ensureAudio();
+  if (!audioCtx) return;
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+  g.gain.setValueAtTime(vol, audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(); o.stop(audioCtx.currentTime + dur);
+}
+function toggleAudioMute() {
+  appState.audioOn = !appState.audioOn;
+  document.getElementById("hudAudioBtn").textContent = appState.audioOn ? "🔊 Audio: ON" : "🔇 Audio: OFF";
+}
 
 function showToast(msg) {
-  const el = document.getElementById("toastBox");
-  el.textContent = msg;
-  el.classList.add("show");
-  clearTimeout(el._t);
-  el._t = setTimeout(() => el.classList.remove("show"), 2400);
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove("show"), 2400);
+}
+function openModal(id) { document.getElementById(id).classList.add("open"); }
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+function switchLoginRole(role) {
+  document.getElementById("tabRoleStudent").classList.toggle("active", role === "student");
+  document.getElementById("tabRoleTeacher").classList.toggle("active", role === "teacher");
+  document.getElementById("studentLoginForm").classList.toggle("hidden", role !== "student");
+  document.getElementById("teacherLoginForm").classList.toggle("hidden", role !== "teacher");
 }
 
-function openModal(id) {
-  if (id === "shopModal") renderShop();
-  document.getElementById(id).classList.add("open");
+function enterWorldAsStudent(isDemo) {
+  ensureAudio();
+  const nameInput = document.getElementById("loginStudentName").value.trim();
+  const roomInput = document.getElementById("loginRoomCode").value.trim();
+  appState.roomCode = roomInput || appState.roomCode;
+  appState.currentUser = {
+    name: isDemo ? "Ananda Demo (Kelas 6C)" : (nameInput || "Siswa Kelas 6 MI"),
+    role: "student",
+    score: 0,
+    coins: 150,
+    outfitId: 0,
+    ownedOutfits: [0],
+    bag: "Kosong",
+    location: AREAS_NAME[appState.areaIndex]
+  };
+  showScreen("world");
+  syncHud();
 }
 
-function closeModal(id) {
-  document.getElementById(id).classList.remove("open");
+function openTeacherDashboard(isDemo) {
+  ensureAudio();
+  const pin = document.getElementById("loginTeacherPin").value.trim();
+  if (!isDemo && pin !== appState.teacherPin) {
+    showToast("PIN salah! Default PIN: 123456");
+    return;
+  }
+  appState.teacherName = document.getElementById("loginTeacherName").value.trim() || "M. Syukri Harahap, S.Pd.";
+  document.getElementById("dashTeacherName").textContent = appState.teacherName;
+  renderTeacherDashboard();
+  showScreen("teacher");
 }
 
-function applyRoleLayout() {
-  if (isStudentLink) {
-    document.getElementById("teacherPanel").style.display = "none";
-    document.getElementById("teacherDpadGroup").style.display = "none";
-    document.getElementById("mainLayout").classList.add("student-mode");
-    document.getElementById("sessionBanner").textContent = `Mode Siswa • Room: ${state.roomCode}`;
+function enterWorldAsTeacher() {
+  appState.currentUser.role = "teacher";
+  appState.currentUser.name = `Pak Guru ${appState.teacherName}`;
+  showScreen("world");
+  syncHud();
+}
+
+function quickOpenTeacherFromGame() {
+  if (appState.isStudentLockMode) {
+    showToast("Mode terkunci siswa: Dasbor Guru disembunyikan.");
+    return;
+  }
+  renderTeacherDashboard();
+  showScreen("teacher");
+}
+
+function backToLogin() { showScreen("login"); }
+function exitWorld() { showScreen("login"); }
+
+function showScreen(target) {
+  document.getElementById("loginScreen").classList.toggle("hidden", target !== "login");
+  document.getElementById("teacherDashboard").classList.toggle("hidden", target !== "teacher");
+  document.getElementById("worldScreen").classList.toggle("hidden", target !== "world");
+}
+
+function syncRoomSettings() {
+  appState.roomCode = document.getElementById("cfgRoomCode").value.trim() || "MI6C26";
+  appState.targetScore = Math.max(20, parseInt(document.getElementById("cfgTargetScore").value, 10) || 100);
+  appState.pointsPerRight = Math.max(5, parseInt(document.getElementById("cfgPointsPerRight").value, 10) || 20);
+  document.getElementById("badgeRoomCode").textContent = appState.roomCode;
+  document.getElementById("loginRoomCode").value = appState.roomCode;
+  updateShareLinkField();
+  renderScoreboard();
+}
+
+function syncWorldTimeSelect() {
+  appState.worldTime = document.getElementById("cfgWorldTime").value;
+  syncHud();
+  if (appState.worldTime === "night") playBeep(240, 0.2, "triangle", 0.06);
+}
+
+function toggleWorldDayNight() {
+  appState.worldTime = appState.worldTime === "day" ? "night" : "day";
+  const sel = document.getElementById("cfgWorldTime");
+  if (sel) sel.value = appState.worldTime;
+  syncHud();
+  if (appState.worldTime === "night") {
+    playBeep(240, 0.2, "triangle", 0.06);
+    showToast("🌙 Malam Hari: Lampu menyala & 10 Pocong aktif!");
   } else {
-    document.getElementById("roomCodeInput").value = state.roomCode;
-    updateStudentLinkField();
+    playBeep(520, 0.12, "sine", 0.05);
+    showToast("☀️ Siang Hari: Suasana terang.");
   }
 }
 
-function updateStudentLinkField() {
-  const code = encodeURIComponent(document.getElementById("roomCodeInput").value.trim() || "MI6C-26");
-  const dur = parseInt(document.getElementById("durationInput").value, 10) || 15;
-  const base = window.location.href.split("?")[0];
-  document.getElementById("studentLinkOutput").value = `${base}?mode=student&room=${code}&dur=${dur}`;
+function updateShareLinkField() {
+  const base = location.href.split("?")[0];
+  document.getElementById("studentShareLink").value = `${base}?lock=student&room=${encodeURIComponent(appState.roomCode)}`;
 }
-
-function copyStudentLink() {
-  updateStudentLinkField();
-  const input = document.getElementById("studentLinkOutput");
-  input.select();
-  navigator.clipboard?.writeText(input.value).catch(() => {});
+function copyShareLink() {
+  updateShareLinkField();
+  const inp = document.getElementById("studentShareLink");
+  inp.select();
+  navigator.clipboard?.writeText(inp.value).catch(() => {});
   showToast("Link khusus siswa disalin!");
 }
-
-function startTeacherSession() {
-  ensureAudio();
-  startMusicLoop();
-  state.roomCode = document.getElementById("roomCodeInput").value.trim() || "MI6C-26";
-  const mins = Math.max(1, parseInt(document.getElementById("durationInput").value, 10) || 15);
-  state.remainingSec = mins * 60;
-  state.sessionActive = true;
-  updateStudentLinkField();
-  document.getElementById("sessionBanner").textContent = `Mode: Guru • Room ${state.roomCode} AKTIF`;
-  playTone(587, 0.16, "triangle", 0.08);
-  showToast(`Sesi Room ${state.roomCode} dimulai (${mins} menit)!`);
-  renderHUD();
+function shareWhatsApp() {
+  updateShareLinkField();
+  const link = document.getElementById("studentShareLink").value;
+  const txt = encodeURIComponent(`Assalamu'alaikum Ananda Kelas 6 MI, silakan masuk ke RPG Edukasi 2D (Kode Ruang: ${appState.roomCode}) melalui tautan:\n${link}`);
+  window.open(`https://wa.me/?text=${txt}`, "_blank");
 }
 
-function endTeacherSession() {
-  state.sessionActive = false;
-  document.getElementById("sessionBanner").textContent = `Mode: Guru • Room ${state.roomCode} SELESAI`;
-  playTone(220, 0.25, "sawtooth", 0.07);
-  showToast("Sesi kelas diakhiri.");
-  renderHUD();
-}
-
-function toggleDayNight() {
-  ensureAudio();
-  state.isNight = !state.isNight;
-  document.getElementById("timeLabel").textContent = state.isNight ? "Malam" : "Siang";
-  if (state.isNight) {
-    playPocongCue();
-    showToast("Cuaca berganti ke MALAM! Lampu menyala & 10 Pocong aktif.");
-  } else {
-    playTone(523, 0.12, "triangle", 0.06);
-    showToast("Cuaca berganti ke SIANG! Suasana terang.");
-  }
-}
-
-function getAcademicTotal() {
-  return Object.values(state.scores).reduce((a, b) => a + b, 0);
-}
-
-function renderSubjectGrid() {
-  const box = document.getElementById("subjectGrid");
-  box.innerHTML = SUBJECTS.map(s => `
-    <div class="subj-box">
-      <span>${s}</span>
-      <strong>${state.scores[s]}</strong>
-    </div>
+function renderMapelGrid() {
+  const grid = document.getElementById("mapelSelectorGrid");
+  grid.innerHTML = MAPEL_LIST.map(m => `
+    <button class="mapel-btn ${appState.activeMapel === m.id ? "active" : ""}" onclick="selectActiveMapel('${m.id.replace(/'/g, "\\'")}')">
+      <strong>${m.name}</strong>
+      <small>📍 ${m.loc}</small>
+    </button>
   `).join("");
+  const found = MAPEL_LIST.find(x => x.id === appState.activeMapel);
+  document.getElementById("activeMapelTitle").textContent = found ? found.name : "Semua Mapel";
 }
 
-function renderLeaderboard() {
-  const lb = document.getElementById("leaderboardBox");
-  if (!lb) return;
-  const name = document.getElementById("studentNameInput")?.value || "Siswa";
-  lb.innerHTML = `
-    <div style="padding:8px; background:var(--panel2); border-radius:8px; border:1px solid var(--border);">
-      <div><b>${name}</b> (Room: ${state.roomCode})</div>
-      <div style="margin-top:4px; color:#34d399;">Total Akademik: <b>${getAcademicTotal()}</b> | Koin: <b>${state.coins}</b></div>
-    </div>
-  `;
+function selectActiveMapel(id) {
+  appState.activeMapel = id;
+  renderMapelGrid();
+  syncHud();
+  showToast(`Mapel aktif: ${id === "ALL" ? "Semua Mapel" : id}`);
 }
 
-function renderHUD() {
-  document.getElementById("areaPill").textContent = `📍 ${AREAS[state.areaIndex]}`;
-  const m = String(Math.floor(state.remainingSec / 60)).padStart(2, "0");
-  const s = String(state.remainingSec % 60).padStart(2, "0");
-  document.getElementById("timerPill").textContent = `⏳ ${m}:${s}`;
-  document.getElementById("statusPill").textContent = state.sessionActive ? "🟢 Berjalan" : "⏸ Menunggu Guru";
-  document.getElementById("pocongCountPill").textContent = `👻 ${state.pocongs.length} Pocong`;
-  document.getElementById("acadTotal").textContent = getAcademicTotal();
-  document.getElementById("coinTotal").textContent = state.coins;
-  document.getElementById("hpPill").textContent = `❤️ HP: ${state.hp}`;
-  renderSubjectGrid();
-  renderLeaderboard();
-}
-
-function renderShop() {
-  document.getElementById("shopCoinLabel").textContent = state.coins;
-  const list = document.getElementById("shopList");
-  list.innerHTML = OUTFITS.map(o => {
-    const owned = state.ownedOutfits.includes(o.id);
-    const equipped = state.equippedOutfit === o.id;
+function renderScoreboard() {
+  const tbody = document.getElementById("scoreboardBody");
+  const sorted = [...appState.studentsBoard].sort((a, b) => b.score - a.score);
+  tbody.innerHTML = sorted.map((s, idx) => {
+    const k = KOSTUM_LIST[s.outfitId] || KOSTUM_LIST[0];
+    const lulus = s.score >= appState.targetScore;
     return `
-      <div class="outfit-item">
-        <div class="swatch" style="background:${o.color};"></div>
-        <div><b>${o.name}</b></div>
-        <div style="color:#fbbf24; margin:3px 0;">${o.price === 0 ? "Gratis" : "🪙 " + o.price}</div>
-        ${
-          equipped
-            ? `<button disabled style="width:100%; opacity:0.8;">Dipakai</button>`
-            : owned
-              ? `<button class="info" style="width:100%;" onclick="equipOutfit(${o.id})">Pakai</button>`
-              : `<button class="primary" style="width:100%;" onclick="buyOutfit(${o.id})">Beli</button>`
-        }
-      </div>
+      <tr>
+        <td><b>#${idx + 1}</b></td>
+        <td><b>${s.name}</b><br><span style="color:var(--muted); font-size:0.68rem;">Ruang ${s.room}</span></td>
+        <td>${s.loc}</td>
+        <td><span class="tag-kostum">${k.name}</span></td>
+        <td>${s.ownedCount} Kostum</td>
+        <td style="color:#fbbf24; font-weight:700;">🪙 ${s.coins}</td>
+        <td style="color:#34d399; font-weight:800;">${s.score} / ${appState.targetScore}</td>
+        <td><span class="${lulus ? "status-lulus" : "status-proses"}">${lulus ? "Lulus" : "Proses"}</span></td>
+      </tr>
     `;
   }).join("");
 }
 
-function buyOutfit(id) {
-  const item = OUTFITS[id];
-  if (!item || state.ownedOutfits.includes(id)) return;
-  if (state.coins < item.price) {
-    showToast("Koin belum cukup! Kumpulkan koin dari misi & kuis.");
-    return;
-  }
-  state.coins -= item.price;
-  state.ownedOutfits.push(id);
-  state.equippedOutfit = id;
-  playTone(660, 0.14, "triangle", 0.08);
-  showToast(`Membeli & memakai ${item.name}! Nilai akademik aman.`);
-  renderHUD();
-  renderShop();
+function addSimulatedStudent() {
+  const sampleNames = ["Nayla Humaira", "Rafi Ahmad", "Zahra Amelia", "Fathan Alif", "Siti Khadijah"];
+  const n = sampleNames[appState.studentsBoard.length % sampleNames.length] + " #" + (appState.studentsBoard.length + 1);
+  appState.studentsBoard.push({
+    name: n,
+    room: appState.roomCode,
+    loc: AREAS_NAME[appState.studentsBoard.length % AREAS_NAME.length],
+    outfitId: (appState.studentsBoard.length + 1) % KOSTUM_LIST.length,
+    ownedCount: 1 + (appState.studentsBoard.length % 3),
+    coins: 20,
+    score: 20 * ((appState.studentsBoard.length % 5) + 1)
+  });
+  renderScoreboard();
+  showToast(`Menambahkan simulasi siswa: ${n}`);
 }
 
-function equipOutfit(id) {
-  state.equippedOutfit = id;
-  playTone(520, 0.1, "sine", 0.06);
-  renderShop();
+function resetStudentBoard() {
+  appState.studentsBoard = [];
+  renderScoreboard();
+  showToast("Data papan skor direset.");
 }
 
-function getAreaEntities() {
-  const area = AREAS[state.areaIndex];
-  const walls = [
-    { x: 60, y: 55, w: 130, h: 70, label: "Rumah Sakit" },
-    { x: 690, y: 55, w: 130, h: 70, label: "Gerbang Area" }
-  ];
-  const door = { x: 112, y: 115, w: 26, h: 14 };
-  const poles = [
-    { x: 320, y: 210, w: 18, h: 48, label: "Tiang" },
-    { x: 520, y: 170, w: 18, h: 48, label: "Tiang" }
-  ];
-  const npcs = [
-    { x: 240, y: 310, r: 16, type: "grandma", title: "Nenek", subject: "Akidah Akhlak" },
-    { x: 430, y: 270, r: 16, type: "plant", title: "Tanaman Pagar", subject: "IPAS" },
-    { x: 610, y: 220, r: 16, type: "litter", title: "Sampah & Tong", subject: "PPKn" },
-    { x: 370, y: 120, r: 16, type: "teacherNpc", title: "Guru Mapel", subject: SUBJECTS[state.areaIndex % SUBJECTS.length] }
-  ];
-  const mountain = area === "Pegunungan" ? { x: 460, y: 110, w: 210, h: 150, climbable: true } : null;
-  const water = (area === "Danau" || area === "Lautan")
-    ? { x: 420, y: 140, w: 390, h: 260, bridge: { x: 420, y: 240, w: 90, h: 52 } }
-    : null;
-
-  return { walls, door, poles, npcs, mountain, water };
+function exportScoreCSV() {
+  const rows = [["Peringkat", "Nama", "Ruang", "Lokasi", "Kostum", "Koleksi", "Koin", "Skor", "Target"]];
+  appState.studentsBoard.forEach((s, i) => {
+    const k = KOSTUM_LIST[s.outfitId] || KOSTUM_LIST[0];
+    rows.push([i + 1, s.name, s.room, s.loc, k.name, s.ownedCount, s.coins, s.score, appState.targetScore]);
+  });
+  const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `Rekap_RPG_Kelas6_${appState.roomCode}.csv`;
+  a.click();
 }
 
-function rectsOverlap(a, b) {
-  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+function renderQuestionBank() {
+  const filter = document.getElementById("bankFilterSelect").value;
+  const list = document.getElementById("questionBankList");
+  const items = filter === "ALL" ? questionsBank : questionsBank.filter(q => q.mapel === filter);
+  list.innerHTML = items.map((item, idx) => `
+    <div class="soal-item">
+      <div class="soal-top">
+        <span class="mapel-chip">${item.mapel}</span>
+        <div class="row-btns">
+          <button class="btn-ghost" style="padding:4px 8px; font-size:0.72rem;" onclick="openQuestionEditor(${item.id})">✏️ Edit</button>
+          <button class="btn-red" style="padding:4px 8px; font-size:0.72rem;" onclick="deleteQuestion(${item.id})">🗑️ Hapus</button>
+        </div>
+      </div>
+      <div style="font-size:0.84rem; font-weight:700;">${idx + 1}. ${item.q}</div>
+      <div class="opts-mini">
+        ${item.opts.map((o, oi) => `<div class="${oi === item.ans ? "opt-right" : ""}">${["A","B","C","D"][oi]}. ${o} ${oi === item.ans ? "✓" : ""}</div>`).join("")}
+      </div>
+    </div>
+  `).join("");
 }
 
-function respawnAtHospital(reason) {
-  state.hp = 100;
-  state.player.x = 110;
-  state.player.y = 145;
-  state.onBoat = false;
-  state.climbing = false;
-  const subj = SUBJECTS[state.areaIndex % SUBJECTS.length];
-  state.scores[subj] = Math.max(0, state.scores[subj] - 5);
-  playTone(150, 0.28, "sawtooth", 0.09);
-  showToast(`🏥 Dirawat di Rumah Sakit (${reason})! -5 poin ${subj}.`);
-  renderHUD();
-}
-
-function boardVehicle() {
-  const area = AREAS[state.areaIndex];
-  if (area === "Danau" || area === "Lautan") {
-    state.onBoat = !state.onBoat;
-    playTone(state.onBoat ? 480 : 320, 0.12, "sine", 0.06);
-    showToast(state.onBoat ? "⛵ Naik perahu! Aman di atas air." : "🚶 Turun dari perahu.");
-  } else if (area === "Pegunungan") {
-    state.climbing = !state.climbing;
-    playTone(state.climbing ? 550 : 350, 0.12, "triangle", 0.06);
-    showToast(state.climbing ? "🧗 Mode memanjat gunung aktif!" : "🚶 Turun ke jalur datar.");
+function openQuestionEditor(id) {
+  appState.editingQuestionId = id;
+  const sel = document.getElementById("edMapel");
+  sel.innerHTML = MAPEL_LIST.filter(m => m.id !== "ALL").map(m => `<option value="${m.id}">${m.name}</option>`).join("");
+  if (id !== null) {
+    const q = questionsBank.find(x => x.id === id);
+    if (q) {
+      document.getElementById("editorTitle").textContent = "Edit Soal";
+      sel.value = q.mapel;
+      document.getElementById("edQuestion").value = q.q;
+      document.getElementById("edOptA").value = q.opts[0] || "";
+      document.getElementById("edOptB").value = q.opts[1] || "";
+      document.getElementById("edOptC").value = q.opts[2] || "";
+      document.getElementById("edOptD").value = q.opts[3] || "";
+      document.getElementById("edAnswer").value = String(q.ans);
+    }
   } else {
-    showToast("Gunakan [F] di area Danau/Lautan (perahu) atau Pegunungan (panjat).");
+    document.getElementById("editorTitle").textContent = "Tambah Soal Baru";
+    document.getElementById("edQuestion").value = "";
+    document.getElementById("edOptA").value = "";
+    document.getElementById("edOptB").value = "";
+    document.getElementById("edOptC").value = "";
+    document.getElementById("edOptD").value = "";
+    document.getElementById("edAnswer").value = "0";
   }
+  openModal("questionEditorModal");
 }
 
-function interact() {
-  if (!state.sessionActive) {
-    showToast("Sesi belum aktif. Tekan 'Mulai Sesi' terlebih dahulu.");
-    return;
-  }
-  const { door, npcs } = getAreaEntities();
-  const p = state.player;
+function saveQuestionFromEditor() {
+  const mapel = document.getElementById("edMapel").value;
+  const q = document.getElementById("edQuestion").value.trim();
+  const opts = [
+    document.getElementById("edOptA").value.trim() || "Opsi A",
+    document.getElementById("edOptB").value.trim() || "Opsi B",
+    document.getElementById("edOptC").value.trim() || "Opsi C",
+    document.getElementById("edOptD").value.trim() || "Opsi D"
+  ];
+  const ans = parseInt(document.getElementById("edAnswer").value, 10) || 0;
+  if (!q) { showToast("Pertanyaan belum diisi."); return; }
 
-  if (rectsOverlap({ x: p.x - 8, y: p.y - 8, w: p.w + 16, h: p.h + 16 }, door)) {
-    state.areaIndex = (state.areaIndex + 1) % AREAS.length;
-    p.x = 120;
-    p.y = 240;
-    state.teacher.x = 180;
-    state.teacher.y = 240;
-    state.onBoat = false;
-    state.climbing = false;
-    playTone(620, 0.15, "triangle", 0.07);
-    showToast(`Pindah ke area ${AREAS[state.areaIndex]}!`);
-    renderHUD();
-    return;
+  if (appState.editingQuestionId !== null) {
+    const idx = questionsBank.findIndex(x => x.id === appState.editingQuestionId);
+    if (idx >= 0) questionsBank[idx] = { ...questionsBank[idx], mapel, q, opts, ans };
+  } else {
+    questionsBank.push({ id: Date.now(), mapel, q, opts, ans });
   }
+  closeModal("questionEditorModal");
+  renderQuestionBank();
+  showToast("Soal tersimpan ke Bank Soal!");
+}
 
-  for (const n of npcs) {
-    const dist = Math.hypot((p.x + p.w / 2) - n.x, (p.y + p.h / 2) - n.y);
-    if (dist < 46) {
-      if (n.type === "grandma" && !state.quests.grandmaHelped) {
-        state.quests.grandmaHelped = true;
-        state.coins += 20;
-        state.scores["Akidah Akhlak"] += 10;
-        playTone(700, 0.16, "triangle", 0.08);
-        showToast("👵 Membantu Nenek! +10 Akidah Akhlak & +20 Koin.");
-        renderHUD();
-        return;
-      }
-      if (n.type === "plant" && !state.quests.plantWatered) {
-        state.quests.plantWatered = true;
-        state.coins += 20;
-        state.scores["IPAS"] += 10;
-        playTone(740, 0.16, "triangle", 0.08);
-        showToast("🌱 Menyiram tanaman berpagar! +10 IPAS & +20 Koin.");
-        renderHUD();
-        return;
-      }
-      if (n.type === "litter" && !state.quests.litterTrashed) {
-        state.quests.litterTrashed = true;
-        state.coins += 20;
-        state.scores["PPKn"] += 10;
-        playTone(780, 0.16, "triangle", 0.08);
-        showToast("🗑️ Membuang sampah ke tempatnya! +10 PPKn & +20 Koin.");
-        renderHUD();
-        return;
-      }
-      openQuiz(n.subject);
+function deleteQuestion(id) {
+  questionsBank = questionsBank.filter(x => x.id !== id);
+  renderQuestionBank();
+  showToast("Soal dihapus.");
+}
+
+function renderTeacherDashboard() {
+  updateShareLinkField();
+  renderMapelGrid();
+  renderScoreboard();
+  const bf = document.getElementById("bankFilterSelect");
+  const curVal = bf.value;
+  bf.innerHTML = `<option value="ALL">Semua Mata Pelajaran (${questionsBank.length})</option>` +
+    MAPEL_LIST.filter(m => m.id !== "ALL").map(m => `<option value="${m.id}">${m.name}</option>`).join("");
+  bf.value = curVal || "ALL";
+  renderQuestionBank();
+}
+
+function syncHud() {
+  const u = appState.currentUser;
+  const k = KOSTUM_LIST[u.outfitId] || KOSTUM_LIST[0];
+  document.getElementById("hudUserPill").textContent = `👤 ${u.name} (${appState.roomCode})`;
+  document.getElementById("hudScorePill").textContent = `🏆 Skor Nilai: ${u.score} / ${appState.targetScore}`;
+  document.getElementById("hudCoinPill").textContent = `🪙 Koin Kostum: ${u.coins}`;
+  document.getElementById("hudBagPill").textContent = `🎒 Tas: ${u.bag}`;
+  document.getElementById("hudAreaPill").textContent = `📍 ${AREAS_NAME[appState.areaIndex]}`;
+  document.getElementById("hudTimePill").textContent = appState.worldTime === "day" ? "☀️ Siang" : "🌙 Malam";
+  document.getElementById("hudPocongPill").textContent = `👻 ${appState.pocongs.length} Pocong`;
+  document.getElementById("hudKostumName").textContent = k.name;
+  document.getElementById("hudDayNightBtn").textContent = appState.worldTime === "day" ? "🌙 Ubah ke Malam" : "☀️ Ubah ke Siang";
+  const mObj = MAPEL_LIST.find(x => x.id === appState.activeMapel);
+  document.getElementById("hudActiveMapel").textContent = mObj ? mObj.name : "Semua Mapel";
+  document.getElementById("hudTeacherBtn").classList.toggle("hidden", appState.isStudentLockMode);
+  document.getElementById("guruPadGroup").classList.toggle("hidden", appState.isStudentLockMode);
+}
+
+function cycleWorldArea() {
+  appState.areaIndex = (appState.areaIndex + 1) % AREAS_NAME.length;
+  appState.currentUser.location = AREAS_NAME[appState.areaIndex];
+  appState.player.x = 430;
+  appState.player.y = 230;
+  appState.teacherPos.x = 470;
+  appState.teacherPos.y = 230;
+  playBeep(600, 0.12, "triangle", 0.06);
+  syncHud();
+  showToast(`Wilayah: ${AREAS_NAME[appState.areaIndex]}`);
+}
+
+const NPCS = [
+  { id: "ustadz1", label: "Ustadz Ahmad (Akidah)", actionText: "Kuis Akidah", x: 250, y: 120, color: "#22c55e", mapel: "Akidah Akhlak" },
+  { id: "ustadzah1", label: "Ustadzah Fatimah (Fiqih)", actionText: "Kuis Fiqih", x: 580, y: 120, color: "#06b6d4", mapel: "Fiqih" },
+  { id: "hafiz", label: "Hafiz Zaid (Al-Qur'an Hadis)", actionText: "Kuis Qur'an", x: 250, y: 175, color: "#3b82f6", mapel: "Al-Qur'an Hadis" },
+  { id: "sejarawan", label: "Sejarawan Malik (SKI)", actionText: "Kuis SKI", x: 580, y: 175, color: "#a855f7", mapel: "SKI" },
+  { id: "nenek", label: "Nenek Fatimah (Misi Tolong Nenek)", actionText: "Bantu Nenek", x: 640, y: 215, color: "#ec4899", mapel: "Akidah Akhlak" },
+  { id: "seniman", label: "Maestro Rosa (SBK)", actionText: "Kuis SBK", x: 320, y: 420, color: "#d946ef", mapel: "SBK" },
+  { id: "jaka", label: "Pak Harjo Jaka (PPKn)", actionText: "Kuis PPKn", x: 680, y: 420, color: "#ef4444", mapel: "PPKn" }
+];
+
+function interactNearest() {
+  const p = appState.player;
+  let nearest = null;
+  let bestDist = 56;
+  for (const n of NPCS) {
+    const d = Math.hypot((p.x + 12) - n.x, (p.y + 15) - n.y);
+    if (d < bestDist) { bestDist = d; nearest = n; }
+  }
+  if (nearest) {
+    if (nearest.id === "nenek" && appState.currentUser.bag !== "Selesai Tolong Nenek") {
+      appState.currentUser.bag = "Selesai Tolong Nenek";
+      appState.currentUser.coins += 25;
+      playBeep(720, 0.15, "triangle", 0.08);
+      syncHud();
+      showToast("👵 Nenek Fatimah tertolong! +25 Koin Kostum.");
       return;
     }
+    openQuizModal(nearest.mapel);
+  } else {
+    openQuizModal(appState.activeMapel === "ALL" ? "IPAS" : appState.activeMapel);
   }
-
-  openQuiz(SUBJECTS[(state.areaIndex * 2) % SUBJECTS.length]);
 }
 
-function openQuiz(subject) {
-  const pool = QUESTIONS[subject] || QUESTIONS["IPAS"];
-  const item = pool[Math.floor(Math.random() * pool.length)];
-  document.getElementById("quizSubjectTitle").textContent = `📘 Kuis ${subject}`;
-  document.getElementById("quizQuestionText").textContent = item.q;
-  const optBox = document.getElementById("quizOptions");
-  optBox.innerHTML = "";
-  item.opts.forEach((opt, idx) => {
+function triggerNpcAction() {
+  if (!appState.activeNpc) return;
+  interactNearest();
+}
+
+function openQuizModal(preferredMapel) {
+  const pool = questionsBank.filter(q => q.mapel === preferredMapel);
+  const list = pool.length ? pool : questionsBank;
+  const item = list[Math.floor(Math.random() * list.length)];
+  document.getElementById("qModalMapel").textContent = item.mapel;
+  document.getElementById("qModalTitle").textContent = `Evaluasi ${item.mapel}`;
+  document.getElementById("qModalText").textContent = item.q;
+  const box = document.getElementById("qModalOptions");
+  box.innerHTML = "";
+  item.opts.forEach((opt, i) => {
     const btn = document.createElement("button");
-    btn.textContent = opt;
+    btn.className = "btn-ghost";
+    btn.style.textAlign = "left";
+    btn.textContent = `${["A","B","C","D"][i]}. ${opt}`;
     btn.onclick = () => {
       closeModal("quizModal");
-      if (idx === item.ans) {
-        state.scores[subject] += 15;
-        state.coins += 15;
-        playTone(820, 0.18, "triangle", 0.09);
-        showToast(`Benar! +15 poin ${subject} & +15 Koin.`);
+      if (i === item.ans) {
+        const canAddScore = appState.activeMapel === "ALL" || appState.activeMapel === item.mapel;
+        if (canAddScore) appState.currentUser.score += appState.pointsPerRight;
+        appState.currentUser.coins += appState.pointsPerRight;
+        upsertCurrentStudentToBoard();
+        playBeep(840, 0.16, "triangle", 0.08);
+        syncHud();
+        showToast(canAddScore
+          ? `✅ Benar! +${appState.pointsPerRight} Skor & +${appState.pointsPerRight} Koin.`
+          : `✅ Benar! +${appState.pointsPerRight} Koin (Skor mapel khusus aktif: ${appState.activeMapel}).`
+        );
       } else {
-        playTone(210, 0.2, "sawtooth", 0.07);
-        showToast("Belum tepat. Ayo coba lagi di pos berikutnya!");
+        playBeep(210, 0.2, "sawtooth", 0.07);
+        showToast("❌ Belum tepat, coba lagi di pos berikutnya!");
       }
-      renderHUD();
     };
-    optBox.appendChild(btn);
+    box.appendChild(btn);
   });
   openModal("quizModal");
 }
 
-function setDir(role, dir, active) {
-  ensureAudio();
-  if (role === "student") state.touchStudent[dir] = active;
-  if (role === "teacher") state.touchTeacher[dir] = active;
+function upsertCurrentStudentToBoard() {
+  if (appState.currentUser.role !== "student") return;
+  const existing = appState.studentsBoard.find(s => s.name === appState.currentUser.name);
+  const record = {
+    name: appState.currentUser.name,
+    room: appState.roomCode,
+    loc: AREAS_NAME[appState.areaIndex],
+    outfitId: appState.currentUser.outfitId,
+    ownedCount: appState.currentUser.ownedOutfits.length,
+    coins: appState.currentUser.coins,
+    score: appState.currentUser.score
+  };
+  if (existing) Object.assign(existing, record);
+  else appState.studentsBoard.push(record);
 }
 
-window.addEventListener("keydown", (e) => {
+// Gambar preview kostum 2D di Butik Kostum
+function renderKostumPreviewCanvas(canvasEl, outfit) {
+  const c = canvasEl.getContext("2d");
+  c.clearRect(0, 0, canvasEl.width, canvasEl.height);
+  c.fillStyle = "#08101e";
+  c.fillRect(0, 0, canvasEl.width, canvasEl.height);
+  drawDetailedCharacter2D(c, outfit, 34, 14, 24, 32, false);
+}
+
+function openBoutiqueModal() {
+  document.getElementById("boutiqueCoinVal").textContent = appState.currentUser.coins;
+  const grid = document.getElementById("boutiqueGrid");
+  grid.innerHTML = KOSTUM_LIST.map(k => {
+    const owned = appState.currentUser.ownedOutfits.includes(k.id);
+    const active = appState.currentUser.outfitId === k.id;
+    return `
+      <div class="kostum-card">
+        <canvas id="kPrev_${k.id}" width="92" height="54" style="width:92px; height:54px; border-radius:8px; border:1px solid var(--border);"></canvas>
+        <div style="font-size:0.78rem; font-weight:800;">${k.name}</div>
+        <div class="kostum-desc">${k.desc}</div>
+        <div style="font-size:0.72rem; color:#fbbf24; font-weight:700;">${k.cost === 0 ? "Gratis" : "🪙 " + k.cost}</div>
+        ${active
+          ? `<button disabled style="width:100%; font-size:0.72rem; padding:6px;">Dipakai</button>`
+          : owned
+            ? `<button class="btn-blue" style="width:100%; font-size:0.72rem; padding:6px;" onclick="wearKostum(${k.id})">Pakai</button>`
+            : `<button class="btn-orange" style="width:100%; font-size:0.72rem; padding:6px;" onclick="buyKostum(${k.id})">Beli</button>`
+        }
+      </div>
+    `;
+  }).join("");
+  KOSTUM_LIST.forEach(k => {
+    const el = document.getElementById(`kPrev_${k.id}`);
+    if (el) renderKostumPreviewCanvas(el, k);
+  });
+  openModal("boutiqueModal");
+}
+
+function buyKostum(id) {
+  const k = KOSTUM_LIST[id];
+  if (!k || appState.currentUser.ownedOutfits.includes(id)) return;
+  if (appState.currentUser.coins < k.cost) { showToast("Koin belum cukup! Jawab kuis atau bantu NPC untuk menambah koin."); return; }
+  appState.currentUser.coins -= k.cost;
+  appState.currentUser.ownedOutfits.push(id);
+  appState.currentUser.outfitId = id;
+  upsertCurrentStudentToBoard();
+  playBeep(680, 0.14, "triangle", 0.08);
+  syncHud();
+  openBoutiqueModal();
+  showToast(`👕 Membeli & memakai ${k.name}! Skor akademik tetap utuh.`);
+}
+function wearKostum(id) {
+  appState.currentUser.outfitId = id;
+  upsertCurrentStudentToBoard();
+  syncHud();
+  openBoutiqueModal();
+}
+
+function setMove(dir, val) { ensureAudio(); appState.moveTouch[dir] = val; }
+function setGuruMove(dir, val) { ensureAudio(); appState.guruTouch[dir] = val; }
+
+window.addEventListener("keydown", e => {
   ensureAudio();
   const k = e.key.toLowerCase();
-  state.keys[k] = true;
-  if (k === "e") interact();
-  if (k === "f") boardVehicle();
+  appState.keys[k] = true;
+  if (k === "e") interactNearest();
+  if (k === "f") cycleWorldArea();
 });
-window.addEventListener("keyup", (e) => {
-  state.keys[e.key.toLowerCase()] = false;
-});
+window.addEventListener("keyup", e => { appState.keys[e.key.toLowerCase()] = false; });
 
-function isStudentProtectedByTeacher() {
-  const p = state.player;
-  const t = state.teacher;
-  const dist = Math.hypot((p.x + p.w / 2) - (t.x + t.w / 2), (p.y + p.h / 2) - (t.y + t.h / 2));
-  return dist <= GUARD_RADIUS;
-}
+const wCanvas = document.getElementById("worldCanvas");
+const wCtx = wCanvas.getContext("2d");
 
-function updateGame() {
-  const p = state.player;
-  const t = state.teacher;
-  const speed = state.climbing ? p.speed * 0.8 : p.speed;
-
-  // Gerak Siswa (WASD / Panah / Touch Siswa)
+function updateWorld() {
+  const p = appState.player;
   let dx = 0, dy = 0;
-  if (state.keys["arrowleft"] || state.keys["a"] || state.touchStudent.left) dx -= speed;
-  if (state.keys["arrowright"] || state.keys["d"] || state.touchStudent.right) dx += speed;
-  if (state.keys["arrowup"] || state.keys["w"] || state.touchStudent.up) dy -= speed;
-  if (state.keys["arrowdown"] || state.keys["s"] || state.touchStudent.down) dy += speed;
+  if (appState.keys["arrowleft"] || appState.keys["a"] || appState.moveTouch.left) dx -= p.speed;
+  if (appState.keys["arrowright"] || appState.keys["d"] || appState.moveTouch.right) dx += p.speed;
+  if (appState.keys["arrowup"] || appState.keys["w"] || appState.moveTouch.up) dy -= p.speed;
+  if (appState.keys["arrowdown"] || appState.keys["s"] || appState.moveTouch.down) dy += p.speed;
 
-  // Gerak Guru Pak Syukri (IJKL / Touch Guru)
-  let tdx = 0, tdy = 0;
-  if (!isStudentLink) {
-    if (state.keys["j"] || state.touchTeacher.left) tdx -= t.speed;
-    if (state.keys["l"] || state.touchTeacher.right) tdx += t.speed;
-    if (state.keys["i"] || state.touchTeacher.up) tdy -= t.speed;
-    if (state.keys["k"] || state.touchTeacher.down) tdy += t.speed;
+  p.x = Math.max(12, Math.min(wCanvas.width - p.w - 12, p.x + dx));
+  p.y = Math.max(12, Math.min(wCanvas.height - p.h - 12, p.y + dy));
+
+  const t = appState.teacherPos;
+  let gdx = 0, gdy = 0;
+  if (!appState.isStudentLockMode) {
+    if (appState.keys["j"] || appState.guruTouch.left) gdx -= t.speed;
+    if (appState.keys["l"] || appState.guruTouch.right) gdx += t.speed;
+    if (appState.keys["i"] || appState.guruTouch.up) gdy -= t.speed;
+    if (appState.keys["k"] || appState.guruTouch.down) gdy += t.speed;
+  }
+  t.x = Math.max(12, Math.min(wCanvas.width - t.w - 12, t.x + gdx));
+  t.y = Math.max(12, Math.min(wCanvas.height - t.h - 12, t.y + gdy));
+
+  let foundNpc = null;
+  for (const n of NPCS) {
+    if (Math.hypot((p.x + 12) - n.x, (p.y + 15) - n.y) < 52) { foundNpc = n; break; }
+  }
+  appState.activeNpc = foundNpc;
+  const bubble = document.getElementById("npcBubble");
+  if (foundNpc) {
+    bubble.classList.remove("hidden");
+    document.getElementById("npcBubbleText").textContent = foundNpc.label;
+    document.getElementById("npcBubbleAction").textContent = foundNpc.actionText;
+  } else {
+    bubble.classList.add("hidden");
   }
 
-  t.x = Math.max(10, Math.min(canvas.width - t.w - 10, t.x + tdx));
-  t.y = Math.max(10, Math.min(canvas.height - t.h - 10, t.y + tdy));
+  // 10 Pocong: tidak berani mendekat ke dekat Guru Pak Syukri & tidak mengganggu siswa di dekat Guru
+  const guruCenterX = t.x + t.w / 2;
+  const guruCenterY = t.y + t.h / 2;
+  const nearTeacher = Math.hypot((p.x + 12) - guruCenterX, (p.y + 15) - guruCenterY) < 115;
 
-  const { walls, poles, mountain, water } = getAreaEntities();
+  for (const pc of appState.pocongs) {
+    pc.hop += 0.09;
+    pc.x += pc.vx;
+    pc.y += pc.vy;
+    if (pc.x < 24 || pc.x > wCanvas.width - 24) pc.vx *= -1;
+    if (pc.y < 36 || pc.y > wCanvas.height - 24) pc.vy *= -1;
 
-  const nextX = Math.max(8, Math.min(canvas.width - p.w - 8, p.x + dx));
-  const testBoxX = { x: nextX, y: p.y, w: p.w, h: p.h };
-  if (!walls.some(w => rectsOverlap(testBoxX, w)) && !poles.some(pl => rectsOverlap(testBoxX, pl))) {
-    p.x = nextX;
-  }
-
-  const nextY = Math.max(8, Math.min(canvas.height - p.h - 8, p.y + dy));
-  const testBoxY = { x: p.x, y: nextY, w: p.w, h: p.h };
-  if (!walls.some(w => rectsOverlap(testBoxY, w)) && !poles.some(pl => rectsOverlap(testBoxY, pl))) {
-    p.y = nextY;
-  }
-
-  if (mountain && !state.climbing && rectsOverlap({ x: p.x, y: p.y, w: p.w, h: p.h }, mountain)) {
-    p.x -= dx;
-    p.y -= dy;
-  }
-
-  if (water) {
-    const onBridge = rectsOverlap({ x: p.x, y: p.y, w: p.w, h: p.h }, water.bridge);
-    const inWater = rectsOverlap({ x: p.x, y: p.y, w: p.w, h: p.h }, water) && !onBridge;
-    if (inWater && !state.onBoat) {
-      respawnAtHospital("jatuh ke air tanpa perahu");
-    }
-  }
-
-  if (AREAS[state.areaIndex] === "Perkotaan") {
-    for (const car of state.cars) {
-      car.x += car.vx;
-      if (car.x > canvas.width + 60) car.x = -60;
-      if (car.x < -60) car.x = canvas.width + 60;
-      if (rectsOverlap({ x: p.x, y: p.y, w: p.w, h: p.h }, car)) {
-        respawnAtHospital("tertabrak kendaraan");
-      }
-    }
-  }
-
-  if (AREAS[state.areaIndex] === "Danau") {
-    const croc = { x: 580, y: 230, w: 46, h: 22 };
-    if (rectsOverlap({ x: p.x, y: p.y, w: p.w, h: p.h }, croc)) {
-      respawnAtHospital("disergap buaya danau");
-    }
-  }
-
-  if (AREAS[state.areaIndex] === "Lautan") {
-    const sh = state.shark;
-    const angle = Math.atan2((p.y + 16) - sh.y, (p.x + 14) - sh.x);
-    sh.x += Math.cos(angle) * 1.35;
-    sh.y += Math.sin(angle) * 1.35;
-    if (Math.hypot((p.x + 14) - sh.x, (p.y + 16) - sh.y) < 26 && !state.onBoat) {
-      respawnAtHospital("dikejar hiu laut");
-    }
-  }
-
-  // Update 10 Pocong: tidak berani mengganggu siswa saat siswa dekat dengan guru
-  const protectedNow = isStudentProtectedByTeacher();
-  const tCenterX = t.x + t.w / 2;
-  const tCenterY = t.y + t.h / 2;
-
-  for (let i = 0; i < state.pocongs.length; i++) {
-    const pc = state.pocongs[i];
-    pc.hopPhase += 0.08;
-    pc.hopZ = Math.abs(Math.sin(pc.hopPhase)) * 16;
-
-    // Jika malam & siswa tidak sedang dekat guru, beberapa pocong mendekati siswa
-    if (state.isNight && !protectedNow && i < 4) {
-      const ang = Math.atan2((p.y + 16) - pc.y, (p.x + 14) - pc.x);
-      pc.x += Math.cos(ang) * 0.85;
-      pc.y += Math.sin(ang) * 0.85;
-    } else {
-      pc.x += pc.vx;
-      pc.y += pc.vy;
-      if (pc.x < 30 || pc.x > canvas.width - 30) pc.vx *= -1;
-      if (pc.y < 40 || pc.y > canvas.height - 30) pc.vy *= -1;
+    const dGuru = Math.hypot(pc.x - guruCenterX, pc.y - guruCenterY);
+    if (dGuru < 122) {
+      const ang = Math.atan2(pc.y - guruCenterY, pc.x - guruCenterX);
+      pc.x += Math.cos(ang) * 2.4;
+      pc.y += Math.sin(ang) * 2.4;
     }
 
-    // Pocong mundur / tidak berani masuk zona aman di dekat guru
-    const distToTeacher = Math.hypot(pc.x - tCenterX, pc.y - tCenterY);
-    if (distToTeacher < GUARD_RADIUS + 18) {
-      const awayAng = Math.atan2(pc.y - tCenterY, pc.x - tCenterX);
-      pc.x += Math.cos(awayAng) * 2.4;
-      pc.y += Math.sin(awayAng) * 2.4;
-    }
-
-    // Jika siswa dekat guru, pocong tidak mengganggu siswa
-    if (!protectedNow && Math.hypot((p.x + 14) - pc.x, (p.y + 17) - pc.y) < 26) {
-      if (state.isNight) playPocongCue();
-      respawnAtHospital(`diganggu Pocong #${pc.id}`);
-      break;
+    if (!nearTeacher && Math.hypot((p.x + 12) - pc.x, (p.y + 15) - pc.y) < 22) {
+      p.x = 430; p.y = 215;
+      playBeep(170, 0.22, "sawtooth", 0.08);
+      showToast("👻 Diganggu Pocong! Mendekatlah ke Pak Syukri agar terlindungi.");
     }
   }
 }
 
-function drawGame() {
-  const area = AREAS[state.areaIndex];
-  const { walls, door, poles, npcs, mountain, water } = getAreaEntities();
+// Renderer karakter 2D detail untuk 20 kostum agar lebih mirip ciri khas aslinya
+function drawDetailedCharacter2D(ctx2d, outfit, x, y, w, h, isGuru) {
+  const st = isGuru ? "guru_syukri" : outfit.style;
 
-  const bgMap = {
-    "Perkotaan": "#1e293b",
-    "Perdesaan": "#14532d",
-    "Pegunungan": "#334155",
-    "Danau": "#0f766e",
-    "Lautan": "#0369a1"
-  };
-  ctx.fillStyle = bgMap[area] || "#1e293b";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  // Bayangan kaki
+  ctx2d.fillStyle = "rgba(0,0,0,0.32)";
+  ctx2d.beginPath();
+  ctx2d.ellipse(x + w / 2, y + h + 1, w * 0.45, 4, 0, 0, Math.PI * 2);
+  ctx2d.fill();
 
-  if (area === "Perkotaan") {
-    ctx.fillStyle = "#475569";
-    ctx.fillRect(0, 112, canvas.width, 40);
-    ctx.fillRect(0, 352, canvas.width, 40);
+  // Kaki & celana/rok dasar
+  ctx2d.fillStyle = st === "ustadzah" ? outfit.color || "#ec4899" : "#1e293b";
+  ctx2d.fillRect(x + 4, y + h - 9, 6, 9);
+  ctx2d.fillRect(x + w - 10, y + h - 9, 6, 9);
+
+  // Badan / jubah / seragam
+  let bodyColor = "#38bdf8";
+  if (st === "guru_syukri") bodyColor = "#0f766e";
+  else if (st === "seragam_mi") bodyColor = "#f8fafc";
+  else if (st === "ustadzah") bodyColor = "#f472b6";
+  else if (st === "itachi") bodyColor = "#111827";
+  else if (st === "naruto") bodyColor = "#f97316";
+  else if (st === "ranger_hijau") bodyColor = "#15803d";
+  else if (st === "ksatria_merah") bodyColor = "#dc2626";
+  else if (st === "penjaga_masjid") bodyColor = "#ffffff";
+  else if (st === "peneliti_ipas") bodyColor = "#e0f2fe";
+  else if (st === "pustakawan") bodyColor = "#0284c7";
+  else if (st === "seniman_sbk") bodyColor = "#c026d3";
+  else if (st === "ronda_malam") bodyColor = "#1e293b";
+  else if (st === "petualang_danau") bodyColor = "#0d9488";
+  else if (st === "pelaut") bodyColor = "#1d4ed8";
+  else if (st === "pendaki") bodyColor = "#ea580c";
+  else if (st === "santri_teladan") bodyColor = "#4d7c0f";
+  else if (st === "kader_pancasila") bodyColor = "#f8fafc";
+  else if (st === "penghafal_quran") bodyColor = "#fef3c7";
+  else if (st === "sejarawan_ski") bodyColor = "#7e22ce";
+  else if (st === "kreator_sbk") bodyColor = "#ec4899";
+  else if (st === "juara_kelas6") bodyColor = "#eab308";
+
+  ctx2d.fillStyle = bodyColor;
+  ctx2d.fillRect(x + 2, y + 11, w - 4, h - 18);
+
+  // Detail kostum spesifik pada badan
+  if (st === "seragam_mi") {
+    ctx2d.fillStyle = "#1d4ed8"; // dasi biru
+    ctx2d.fillRect(x + w / 2 - 1.5, y + 12, 3, 9);
+  } else if (st === "itachi") {
+    // Awan merah Akatsuki & kerah tinggi
+    ctx2d.fillStyle = "#ef4444";
+    ctx2d.beginPath();
+    ctx2d.arc(x + 7, y + 15, 2.5, 0, Math.PI * 2);
+    ctx2d.arc(x + w - 7, y + 19, 2.5, 0, Math.PI * 2);
+    ctx2d.fill();
+    ctx2d.fillStyle = "#dc2626";
+    ctx2d.fillRect(x + 2, y + 10, w - 4, 3);
+  } else if (st === "naruto") {
+    // Zipper & strip hitam jaket Naruto
+    ctx2d.fillStyle = "#111827";
+    ctx2d.fillRect(x + 2, y + 11, 3, h - 18);
+    ctx2d.fillRect(x + w - 5, y + 11, 3, h - 18);
+    ctx2d.fillRect(x + w / 2 - 1, y + 12, 2, h - 19);
+  } else if (st === "ronda_malam") {
+    ctx2d.fillStyle = "#facc15";
+    ctx2d.fillRect(x + 3, y + 16, w - 6, 2);
+  } else if (st === "juara_kelas6") {
+    ctx2d.fillStyle = "#1e3a8a";
+    ctx2d.fillRect(x + 2, y + 11, 4, h - 18);
+    ctx2d.fillRect(x + w - 6, y + 11, 4, h - 18);
   }
 
-  if (mountain) {
-    ctx.fillStyle = state.climbing ? "#64748b" : "#475569";
-    ctx.fillRect(mountain.x, mountain.y, mountain.w, mountain.h);
-    ctx.fillStyle = "#f8fafc";
-    ctx.font = "bold 13px sans-serif";
-    ctx.fillText("⛰️ Gunung (Tekan F Panjat)", mountain.x + 14, mountain.y + 24);
-  }
+  // Kepala & wajah
+  ctx2d.fillStyle = "#fde68a";
+  ctx2d.fillRect(x + 5, y + 2, w - 10, 10);
 
-  if (water) {
-    ctx.fillStyle = area === "Danau" ? "#0284c7" : "#075985";
-    ctx.fillRect(water.x, water.y, water.w, water.h);
-    ctx.fillStyle = "#b45309";
-    ctx.fillRect(water.bridge.x, water.bridge.y, water.bridge.w, water.bridge.h);
+  // Mata
+  ctx2d.fillStyle = "#0f172a";
+  ctx2d.fillRect(x + 7, y + 6, 2.5, 2.5);
+  ctx2d.fillRect(x + w - 9.5, y + 6, 2.5, 2.5);
 
-    if (area === "Danau") {
-      ctx.fillStyle = "#15803d";
-      ctx.fillRect(580, 230, 46, 22);
-      ctx.fillStyle = "#fff";
-      ctx.font = "11px sans-serif";
-      ctx.fillText("🐊 Buaya", 580, 224);
-    }
-    if (area === "Lautan") {
-      ctx.fillStyle = "#cbd5e1";
-      ctx.beginPath();
-      ctx.arc(state.shark.x, state.shark.y, 14, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#fff";
-      ctx.font = "11px sans-serif";
-      ctx.fillText("🦈 Hiu", state.shark.x - 14, state.shark.y - 18);
-    }
-  }
-
-  for (const w of walls) {
-    ctx.fillStyle = "#64748b";
-    ctx.fillRect(w.x, w.y, w.w, w.h);
-    ctx.strokeStyle = "#cbd5e1";
-    ctx.strokeRect(w.x, w.y, w.w, w.h);
-    ctx.fillStyle = "#fff";
-    ctx.font = "bold 12px sans-serif";
-    ctx.fillText(w.label, w.x + 12, w.y + 34);
-  }
-  ctx.fillStyle = "#fbbf24";
-  ctx.fillRect(door.x, door.y, door.w, door.h);
-
-  for (const pl of poles) {
-    ctx.fillStyle = "#94a3b8";
-    ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
-  }
-
-  if (area === "Perkotaan") {
-    for (const car of state.cars) {
-      ctx.fillStyle = "#f97316";
-      ctx.fillRect(car.x, car.y, car.w, car.h);
-    }
-  }
-
-  for (const n of npcs) {
-    ctx.fillStyle = n.type === "grandma" ? "#f472b6" : n.type === "plant" ? "#4ade80" : n.type === "litter" ? "#facc15" : "#38bdf8";
-    ctx.beginPath();
-    ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#f8fafc";
-    ctx.font = "11px sans-serif";
-    ctx.fillText(`${n.title} [${n.subject}]`, n.x - 36, n.y - 22);
-  }
-
-  // Gambar 10 Pocong
-  for (const pc of state.pocongs) {
-    ctx.fillStyle = "#f1f5f9";
-    ctx.fillRect(pc.x - 9, pc.y - 20 - pc.hopZ, 18, 22);
-    ctx.fillStyle = "#0f172a";
-    ctx.fillRect(pc.x - 5, pc.y - 15 - pc.hopZ, 3, 3);
-    ctx.fillRect(pc.x + 2, pc.y - 15 - pc.hopZ, 3, 3);
-    ctx.fillStyle = "#fca5a5";
-    ctx.font = "10px sans-serif";
-    ctx.fillText(`👻#${pc.id}`, pc.x - 13, pc.y - 25 - pc.hopZ);
-  }
-
-  // Zona aman & karakter Guru (Pak Syukri)
-  const t = state.teacher;
-  ctx.save();
-  ctx.strokeStyle = "rgba(52, 211, 153, 0.55)";
-  ctx.setLineDash([6, 6]);
-  ctx.beginPath();
-  ctx.arc(t.x + t.w / 2, t.y + t.h / 2, GUARD_RADIUS, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.restore();
-
-  ctx.fillStyle = "#059669";
-  ctx.fillRect(t.x, t.y, t.w, t.h);
-  ctx.fillStyle = "#fde68a";
-  ctx.fillRect(t.x + 6, t.y + 3, 18, 12);
-  ctx.fillStyle = "#a7f3d0";
-  ctx.font = "bold 11px sans-serif";
-  ctx.fillText("👨‍🏫 Pak Syukri", t.x - 18, t.y - 6);
-
-  // Karakter Siswa + kostum
-  const p = state.player;
-  const outfit = OUTFITS[state.equippedOutfit] || OUTFITS[0];
-  if (state.onBoat) {
-    ctx.fillStyle = "#92400e";
-    ctx.fillRect(p.x - 6, p.y + p.h - 6, p.w + 12, 10);
-  }
-  ctx.fillStyle = outfit.color;
-  ctx.fillRect(p.x, p.y, p.w, p.h);
-  ctx.fillStyle = "#fde68a";
-  ctx.fillRect(p.x + 5, p.y + 3, 18, 12);
-  ctx.fillStyle = "#fff";
-  ctx.font = "11px sans-serif";
-  ctx.fillText(isStudentProtectedByTeacher() ? "🛡️ Aman (Dekat Guru)" : "Siswa", p.x - 16, p.y - 6);
-
-  // Efek Malam & lampu karakter
-  if (state.isNight) {
-    ctx.save();
-    ctx.fillStyle = "rgba(2, 6, 23, 0.7)";
-    ctx.beginPath();
-    ctx.rect(0, 0, canvas.width, canvas.height);
-    ctx.arc(p.x + p.w / 2, p.y + p.h / 2, 115, 0, Math.PI * 2, true);
-    ctx.arc(t.x + t.w / 2, t.y + t.h / 2, 130, 0, Math.PI * 2, true);
-    ctx.fill("evenodd");
-    ctx.restore();
+  // Detail rambut / kerudung / ikat kepala / topi
+  if (st === "ustadzah") {
+    ctx2d.fillStyle = "#db2777";
+    ctx2d.fillRect(x + 3, y + 1, w - 6, 13);
+    ctx2d.fillStyle = "#fde68a";
+    ctx2d.fillRect(x + 6, y + 4, w - 12, 7);
+    ctx2d.fillStyle = "#0f172a";
+    ctx2d.fillRect(x + 7, y + 7, 2.2, 2.2);
+    ctx2d.fillRect(x + w - 9.2, y + 7, 2.2, 2.2);
+  } else if (st === "itachi") {
+    // Rambut hitam panjang & ikat kepala Akatsuki
+    ctx2d.fillStyle = "#090d16";
+    ctx2d.fillRect(x + 2, y + 1, w - 4, 12);
+    ctx2d.fillStyle = "#fde68a";
+    ctx2d.fillRect(x + 6, y + 5, w - 12, 6);
+    ctx2d.fillStyle = "#94a3b8";
+    ctx2d.fillRect(x + 5, y + 2, w - 10, 3);
+    ctx2d.fillStyle = "#0f172a";
+    ctx2d.fillRect(x + 7, y + 7, 2.2, 2.2);
+    ctx2d.fillRect(x + w - 9.2, y + 7, 2.2, 2.2);
+  } else if (st === "naruto") {
+    // Rambut kuning mencuat & ikat kepala biru
+    ctx2d.fillStyle = "#facc15";
+    ctx2d.beginPath();
+    ctx2d.moveTo(x + 4, y + 4); ctx2d.lineTo(x + 7, y - 3); ctx2d.lineTo(x + 11, y + 2);
+    ctx2d.lineTo(x + 14, y - 3); ctx2d.lineTo(x + w - 4, y + 4);
+    ctx2d.fill();
+    ctx2d.fillStyle = "#2563eb";
+    ctx2d.fillRect(x + 5, y + 1, w - 10, 3);
+  } else if (st === "guru_syukri" || st === "penjaga_masjid" || st === "penghafal_quran") {
+    ctx2d.fillStyle = st === "penghafal_quran" ? "#ffffff" : "#1e293b";
+    ctx2d.fillRect(x + 5, y, w - 10, 3.5);
+  } else if (st === "juara_kelas6") {
+    ctx2d.fillStyle = "#fbbf24";
+    ctx2d.beginPath();
+    ctx2d.moveTo(x + 5, y + 2); ctx2d.lineTo(x + 8, y - 4); ctx2d.lineTo(x + w / 2, y);
+    ctx2d.lineTo(x + w - 8, y - 4); ctx2d.lineTo(x + w - 5, y + 2);
+    ctx2d.fill();
+  } else {
+    ctx2d.fillStyle = "#334155";
+    ctx2d.fillRect(x + 5, y + 1, w - 10, 3);
   }
 }
 
-setInterval(() => {
-  if (state.sessionActive && state.remainingSec > 0) {
-    state.remainingSec--;
-    if (state.remainingSec === 0) {
-      state.sessionActive = false;
-      showToast("Waktu sesi permainan telah habis!");
-    }
-    renderHUD();
-  }
-}, 1000);
+function drawWorld() {
+  wCtx.fillStyle = "#166534";
+  wCtx.fillRect(0, 0, wCanvas.width, wCanvas.height);
 
-function loop() {
-  updateGame();
-  drawGame();
-  requestAnimationFrame(loop);
+  // Kompleks Masjid Raya (atas)
+  wCtx.fillStyle = "#e2e8f0";
+  wCtx.fillRect(140, 50, 560, 145);
+  wCtx.fillStyle = "#fef9c3";
+  wCtx.fillRect(185, 85, 470, 95);
+  wCtx.strokeStyle = "#15803d";
+  wCtx.lineWidth = 4;
+  wCtx.strokeRect(185, 85, 470, 95);
+
+  // Jalan raya & zebra cross
+  wCtx.fillStyle = "#1e293b";
+  wCtx.fillRect(0, 232, wCanvas.width, 46);
+  wCtx.strokeStyle = "#facc15";
+  wCtx.setLineDash([12, 12]);
+  wCtx.beginPath();
+  wCtx.moveTo(0, 255); wCtx.lineTo(wCanvas.width, 255);
+  wCtx.stroke();
+  wCtx.setLineDash([]);
+
+  wCtx.fillStyle = "#f8fafc";
+  [430, 650].forEach(zx => {
+    for (let r = 0; r < 5; r++) wCtx.fillRect(zx, 235 + r * 8, 28, 4);
+  });
+
+  // Jalan tanah ke bawah
+  wCtx.fillStyle = "#92400e";
+  wCtx.fillRect(360, 278, 46, 120);
+  wCtx.fillRect(360, 380, 360, 24);
+
+  // Sanggar Seni Desa & Pos Ronda
+  wCtx.fillStyle = "#fef3c7";
+  wCtx.fillRect(180, 404, 260, 110);
+  wCtx.strokeStyle = "#9d174d";
+  wCtx.strokeRect(180, 404, 260, 110);
+
+  wCtx.fillStyle = "#dbeafe";
+  wCtx.fillRect(580, 404, 210, 110);
+  wCtx.strokeStyle = "#1d4ed8";
+  wCtx.strokeRect(580, 404, 210, 110);
+
+  for (const n of NPCS) {
+    wCtx.fillStyle = n.color;
+    wCtx.beginPath();
+    wCtx.arc(n.x, n.y, 10, 0, Math.PI * 2);
+    wCtx.fill();
+    wCtx.fillStyle = "#fff";
+    wCtx.font = "bold 10px sans-serif";
+    wCtx.fillText(n.label.split("(")[0].trim(), n.x - 32, n.y - 14);
+  }
+
+  // 10 Pocong
+  for (const pc of appState.pocongs) {
+    const hz = Math.abs(Math.sin(pc.hop)) * 12;
+    wCtx.fillStyle = "#f8fafc";
+    wCtx.fillRect(pc.x - 8, pc.y - 16 - hz, 16, 18);
+    wCtx.fillStyle = "#0f172a";
+    wCtx.fillRect(pc.x - 4, pc.y - 12 - hz, 3, 3);
+    wCtx.fillRect(pc.x + 2, pc.y - 12 - hz, 3, 3);
+    wCtx.fillStyle = "#fca5a5";
+    wCtx.font = "9px sans-serif";
+    wCtx.fillText(`#${pc.id}`, pc.x - 6, pc.y - 20 - hz);
+  }
+
+  // Zona pelindung & karakter Guru Pak Syukri
+  const t = appState.teacherPos;
+  wCtx.save();
+  wCtx.strokeStyle = "rgba(52, 211, 153, 0.55)";
+  wCtx.setLineDash([5, 5]);
+  wCtx.beginPath();
+  wCtx.arc(t.x + t.w / 2, t.y + t.h / 2, 115, 0, Math.PI * 2);
+  wCtx.stroke();
+  wCtx.restore();
+
+  drawDetailedCharacter2D(wCtx, KOSTUM_LIST[0], t.x, t.y, t.w, t.h, true);
+  wCtx.fillStyle = "#a7f3d0";
+  wCtx.font = "bold 10px sans-serif";
+  wCtx.fillText("Pak Syukri", t.x - 14, t.y - 5);
+
+  // Karakter Siswa dengan kostum 2D terpilih
+  const p = appState.player;
+  const k = KOSTUM_LIST[appState.currentUser.outfitId] || KOSTUM_LIST[0];
+  drawDetailedCharacter2D(wCtx, k, p.x, p.y, p.w, p.h, false);
+  const nearGuru = Math.hypot((p.x + 12) - (t.x + t.w / 2), (p.y + 15) - (t.y + t.h / 2)) < 115;
+  wCtx.fillStyle = nearGuru ? "#6ee7b7" : "#ffffff";
+  wCtx.font = "bold 10px sans-serif";
+  wCtx.fillText(nearGuru ? "🛡️ Aman" : k.name.split(" ")[0], p.x - 10, p.y - 6);
+
+  // Efek Malam Hari & cahaya lampu karakter
+  if (appState.worldTime === "night") {
+    wCtx.save();
+    wCtx.fillStyle = "rgba(2, 6, 23, 0.68)";
+    wCtx.beginPath();
+    wCtx.rect(0, 0, wCanvas.width, wCanvas.height);
+    wCtx.arc(p.x + p.w / 2, p.y + p.h / 2, 112, 0, Math.PI * 2, true);
+    wCtx.arc(t.x + t.w / 2, t.y + t.h / 2, 128, 0, Math.PI * 2, true);
+    wCtx.fill("evenodd");
+    wCtx.restore();
+  }
 }
 
-applyRoleLayout();
-renderHUD();
-startMusicLoop();
-loop();
+function mainLoop() {
+  if (!document.getElementById("worldScreen").classList.contains("hidden")) {
+    updateWorld();
+    drawWorld();
+  }
+  requestAnimationFrame(mainLoop);
+}
+
+if (appState.isStudentLockMode) {
+  document.getElementById("tabRoleTeacher").classList.add("hidden");
+  document.getElementById("loginRoomCode").value = appState.roomCode;
+}
+mainLoop();
 </script>
 </body>
 </html>
