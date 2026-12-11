@@ -131,7 +131,7 @@
 <body>
   <canvas id="gameCanvas"></canvas>
 
-  <!-- 1. SCREEN LOGIN KUIS & LOBI -->
+  <!-- 1. SCREEN LOGIN & LOBI -->
   <div id="loginScreen" class="screen">
     <div class="box">
       <h1>🌳 KEBUN JUARA 2D — EDISI LENGKAP</h1>
@@ -154,25 +154,32 @@
           </div>
         </div>
 
-        <label>Pilih Mata Pelajaran Utama</label>
-        <select id="stuSubject" onchange="loadLoginQuiz()">
-          <option value="IPAS">IPAS Kelas 6 Semester 2</option>
-          <option value="Akidah_QH">Akidah Akhlak & Qur'an Hadits</option>
-          <option value="SKI_Fiqih">SKI & Fiqih</option>
-          <option value="Matematika">Matematika Kelas 6</option>
-          <option value="Bahasa_Indo">Bahasa Indonesia</option>
-          <option value="PKN">Pendidikan Pancasila (PKN)</option>
-        </select>
+        <div class="row">
+          <div>
+            <label>Jenis Kelamin</label>
+            <select id="stuGender">
+              <option value="male">👦 Laki-laki (Seragam SD)</option>
+              <option value="female">🧕 Perempuan (Busana Muslimah)</option>
+            </select>
+          </div>
+          <div>
+            <label>Pilih Mata Pelajaran Utama</label>
+            <select id="stuSubject">
+              <option value="IPAS">IPAS Kelas 6 Semester 2</option>
+              <option value="Akidah_QH">Akidah Akhlak & Qur'an Hadits</option>
+              <option value="SKI_Fiqih">SKI & Fiqih</option>
+              <option value="Matematika">Matematika Kelas 6</option>
+              <option value="Bahasa_Indo">Bahasa Indonesia</option>
+              <option value="PKN">Pendidikan Pancasila (PKN)</option>
+            </select>
+          </div>
+        </div>
 
         <div style="background:#1e293b; border:1px solid #334155; border-radius:10px; padding:9px; margin-top:8px; font-size:0.78rem; color:#cbd5e1;">
-          👕 <b>Aturan Kostum:</b> Mulai dengan kostum awal <b>Merah 6C</b>. Kostum lain <b>hanya dapat dibeli dan diganti di dalam Rumah Kostum</b> menggunakan Koin!
+          👕 <b>Aturan Kostum:</b> Mulai dengan pakaian bawaan <b>Seragam SD (Laki-laki)</b> atau <b>Busana Muslimah (Perempuan)</b>. Kostum tambahan <b>hanya dapat dibeli dan diganti di dalam Rumah Kostum</b> menggunakan Koin!
         </div>
 
-        <div style="background:#0f172a; border:1px solid #334155; border-radius:12px; padding:11px; margin-top:10px;">
-          <div style="font-size:0.74rem; color:var(--accent); font-weight:700;">🔐 TIKET MASUK (Jawab 1 Kuis Cepat):</div>
-          <div id="loginQuizQ" style="font-size:0.86rem; margin:5px 0; font-weight:600;"></div>
-          <div id="loginQuizOpts"></div>
-        </div>
+        <button class="btn btn-primary" style="margin-top:12px;" onclick="proceedStudentLobby()">🎒 MASUK KE RUANG TUNGGU</button>
       </div>
 
       <div id="teacherForm" class="hidden">
@@ -215,7 +222,7 @@
       <h1>⏳ Ruang Tunggu Kelas 6C</h1>
       <p class="sub" id="waitInfo">Menunggu Pak M. Syukri Harahap, S.Pd. menekan tombol Mulai...</p>
       <div style="background:#1e293b; padding:12px; border-radius:12px; margin:10px 0; font-size:0.82rem; text-align:left; line-height:1.45;">
-        ✅ <b>Peta Lengkap:</b><br/>
+        ✅ <b>Peta Luas & Kamera Dekat:</b><br/>
         • ❓ <b>Simbol Pertanyaan:</b> Datangi titik bersimbol <b>❓</b> untuk membuka & menjawab soal (+20 Poin & +20 Koin).<br/>
         • 👗 <b>Rumah Kostum:</b> Masuk ke dalam Rumah Kostum untuk <b>membeli</b> dan <b>mengganti</b> kostum.<br/>
         • 🕌 <b>Masjid 1 (Akidah & Qur'an Hadits)</b> & <b>Masjid 2 (SKI & Fiqih)</b><br/>
@@ -337,75 +344,78 @@
     };
 
     const SKINS = [
-      { id: "school", name: "Merah 6C", price: 0, primary: "#ef4444", dark: "#991b1b", visor: "#7dd3fc", cape: null },
-      { id: "ninja_orange", name: "Oranye Juara", price: 20, primary: "#f97316", dark: "#9a3412", visor: "#bae6fd", cape: "#fef3c7" },
-      { id: "crimson_robe", name: "Hijau Alam", price: 25, primary: "#10b981", dark: "#065f46", visor: "#a7f3d0", cape: "#6ee7b7" },
-      { id: "scout", name: "Biru Laut", price: 30, primary: "#0284c7", dark: "#075985", visor: "#e0f2fe", cape: "#7dd3fc" },
-      { id: "iron_armor", name: "Kuning Emas", price: 40, primary: "#eab308", dark: "#854d0e", visor: "#38bdf8", cape: "#fef08a" },
-      { id: "ninja_sword", name: "Ungu Guru", price: 50, primary: "#8b5cf6", dark: "#4c1d95", visor: "#e0f2fe", cape: "#c4b5fd" }
+      { id: "sd_standard", name: "Seragam SD / Muslimah", price: 0, shirt: "#ffffff", bottomMale: "#dc2626", bottomFemale: "#f1f5f9", hijab: "#ffffff", hair: "#1e293b", accent: "#1d4ed8", swatch: "#ef4444" },
+      { id: "batik_nusantara", name: "Batik Nusantara", price: 20, shirt: "#d97706", bottomMale: "#451a03", bottomFemale: "#78350f", hijab: "#fef3c7", hair: "#292524", accent: "#b45309", swatch: "#f59e0b" },
+      { id: "hijau_madrasah", name: "Hijau Madrasah", price: 25, shirt: "#10b981", bottomMale: "#064e3b", bottomFemale: "#047857", hijab: "#d1fae5", hair: "#1e293b", accent: "#059669", swatch: "#10b981" },
+      { id: "biru_pramuka", name: "Biru Pramuka", price: 30, shirt: "#38bdf8", bottomMale: "#1e3a8a", bottomFemale: "#1d4ed8", hijab: "#e0f2fe", hair: "#0f172a", accent: "#0284c7", swatch: "#38bdf8" },
+      { id: "ungu_santri", name: "Ungu Santri Cilik", price: 40, shirt: "#a855f7", bottomMale: "#4c1d95", bottomFemale: "#6b21a8", hijab: "#f3e8ff", hair: "#1e1b4b", accent: "#7e22ce", swatch: "#a855f7" },
+      { id: "guru_wibawa", name: "Busana Guru (Baju Koko/Jas)", price: 50, shirt: "#0f172a", bottomMale: "#1e293b", bottomFemale: "#334155", hijab: "#fde68a", hair: "#0f172a", accent: "#f59e0b", swatch: "#eab308" }
     ];
 
-    const WORLD_W = 4200;
-    const WORLD_H = 3600;
-    const SPAWN_POINT = { x: 1650, y: 1550 };
+    // Wilayah peta diperluas
+    const WORLD_W = 5800;
+    const WORLD_H = 4800;
+    const SPAWN_POINT = { x: 2150, y: 2050 };
+    const CAMERA_ZOOM = 1.45; // Jarak pandang kamera lebih dekat ke anak agar tidak terlalu luas
+
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
 
     let state = {
-      role: "student", name: "Raka 6C", room: "6C-JUARA", subject: "IPAS",
-      skin: "school", ownedSkins: ["school"], coins: 20,
+      role: "student", gender: "male", name: "Raka 6C", room: "6C-JUARA", subject: "IPAS",
+      skin: "sd_standard", ownedSkins: ["sd_standard"], coins: 20,
       isNight: false, running: false, timeLeft: 480, score: 10, quizScore: 10, bonusScore: 0,
       insideBuilding: null, ridingBoat: null, escortingGrandma: false, musicOn: true, micOn: false
     };
 
     const player = {
-      x: SPAWN_POINT.x, y: SPAWN_POINT.y, r: 20, speed: 4.35,
+      x: SPAWN_POINT.x, y: SPAWN_POINT.y, r: 20, speed: 4.5,
       facing: 1, moving: false, walkPhase: 0, stepAccum: 0,
       safe: true, inWater: false
     };
 
-    const SEA_X = 3100;
-    const LAKE = { x: 820, y: 2720, r: 430 };
-    const HOSPITAL = { x: 1320, y: 1220, w: 250, h: 190, spawnX: 1445, spawnY: 1445 };
+    const SEA_X = 4350;
+    const LAKE = { x: 1150, y: 3650, r: 560 };
+    const HOSPITAL = { x: 1750, y: 1620, w: 260, h: 195, spawnX: 1880, spawnY: 1850 };
 
     const BRIDGES = [
-      { x: 1120, y: 1695, w: 90, h: 210, label: "Jembatan Penyeberangan Barat" },
-      { x: 2420, y: 1695, w: 90, h: 210, label: "Jembatan Penyeberangan Timur" },
-      { x: 1695, y: 1120, w: 210, h: 90, label: "Jembatan Penyeberangan Utara" }
+      { x: 1450, y: 2295, w: 100, h: 210, label: "Jembatan Penyeberangan Barat" },
+      { x: 3350, y: 2295, w: 100, h: 210, label: "Jembatan Penyeberangan Timur" },
+      { x: 2295, y: 1450, w: 210, h: 100, label: "Jembatan Penyeberangan Utara" }
     ];
 
     const BUILDINGS = [
-      { id: "mosque1", type: "mosque", subject: "Akidah_QH", name: "Masjid 1 Al-Ikhlas (Akidah & Qur'an Hadits)", x: 640, y: 620, w: 300, h: 230, doorX: 790, doorY: 850, domeColor: "#10b981", wallColor: "#f8fafc" },
-      { id: "mosque2", type: "mosque", subject: "SKI_Fiqih", name: "Masjid 2 An-Nur (SKI & Fiqih)", x: 2250, y: 620, w: 300, h: 230, doorX: 2400, doorY: 850, domeColor: "#f59e0b", wallColor: "#fef3c7" },
-      { id: "costume_house", type: "costume", subject: null, name: "Rumah Kostum (Beli & Ganti Kostum)", x: 1920, y: 1360, w: 220, h: 170, doorX: 2030, doorY: 1530, color: "#be185d", roof: "#831843" },
-      { id: "house1", type: "house", subject: "Matematika", name: "Rumah Belajar Matematika", x: 640, y: 1220, w: 220, h: 170, doorX: 750, doorY: 1390, color: "#92400e", roof: "#78350f" },
-      { id: "house2", type: "house", subject: "Bahasa_Indo", name: "Rumah Literasi Bahasa", x: 2250, y: 1220, w: 220, h: 170, doorX: 2360, doorY: 1390, color: "#1d4ed8", roof: "#1e3a8a" },
-      { id: "house3", type: "house", subject: "PKN", name: "Balai Pancasila (PKN)", x: 2250, y: 2250, w: 230, h: 175, doorX: 2365, doorY: 2425, color: "#047857", roof: "#064e3b" }
+      { id: "mosque1", type: "mosque", subject: "Akidah_QH", name: "Masjid 1 Al-Ikhlas (Akidah & Qur'an Hadits)", x: 820, y: 780, w: 300, h: 230, doorX: 970, doorY: 1010, domeColor: "#10b981", wallColor: "#f8fafc" },
+      { id: "mosque2", type: "mosque", subject: "SKI_Fiqih", name: "Masjid 2 An-Nur (SKI & Fiqih)", x: 3250, y: 780, w: 300, h: 230, doorX: 3400, doorY: 1010, domeColor: "#f59e0b", wallColor: "#fef3c7" },
+      { id: "costume_house", type: "costume", subject: null, name: "Rumah Kostum (Beli & Ganti Kostum)", x: 2650, y: 1760, w: 220, h: 170, doorX: 2760, doorY: 1930, color: "#be185d", roof: "#831843" },
+      { id: "house1", type: "house", subject: "Matematika", name: "Rumah Belajar Matematika", x: 820, y: 1620, w: 220, h: 170, doorX: 930, doorY: 1790, color: "#92400e", roof: "#78350f" },
+      { id: "house2", type: "house", subject: "Bahasa_Indo", name: "Rumah Literasi Bahasa", x: 3250, y: 1620, w: 220, h: 170, doorX: 3360, doorY: 1790, color: "#1d4ed8", roof: "#1e3a8a" },
+      { id: "house3", type: "house", subject: "PKN", name: "Balai Pancasila (PKN)", x: 3150, y: 3100, w: 230, h: 175, doorX: 3265, doorY: 3275, color: "#047857", roof: "#064e3b" }
     ];
 
     const GUARD_POSTS = [
-      { x: 1520, y: 1540, r: 115, label: "Pos Ronda Tengah" },
-      { x: 1520, y: 2150, r: 115, label: "Pos Ronda Selatan" },
-      { x: 2780, y: 1480, r: 115, label: "Posko Pesisir Laut" }
+      { x: 2050, y: 2060, r: 120, label: "Pos Ronda Tengah" },
+      { x: 2050, y: 2950, r: 120, label: "Pos Ronda Selatan" },
+      { x: 3980, y: 1960, r: 120, label: "Posko Pesisir Laut" }
     ];
 
     const QUESTION_SPOTS = [
-      { id: "q_mosque1_out", indoor: null, x: 790, y: 905, r: 34, reach: 95, subj: "Akidah_QH", label: "❓ Soal Akidah & QH (Masjid 1)" },
+      { id: "q_mosque1_out", indoor: null, x: 970, y: 1065, r: 34, reach: 95, subj: "Akidah_QH", label: "❓ Soal Akidah & QH (Masjid 1)" },
       { id: "q_mosque1_in", indoor: "mosque1", x: 400, y: 275, r: 34, reach: 95, subj: "Akidah_QH", label: "❓ Soal Akidah & QH (Dalam Masjid 1)" },
 
-      { id: "q_mosque2_out", indoor: null, x: 2400, y: 905, r: 34, reach: 95, subj: "SKI_Fiqih", label: "❓ Soal SKI & Fiqih (Masjid 2)" },
+      { id: "q_mosque2_out", indoor: null, x: 3400, y: 1065, r: 34, reach: 95, subj: "SKI_Fiqih", label: "❓ Soal SKI & Fiqih (Masjid 2)" },
       { id: "q_mosque2_in", indoor: "mosque2", x: 400, y: 275, r: 34, reach: 95, subj: "SKI_Fiqih", label: "❓ Soal SKI & Fiqih (Dalam Masjid 2)" },
 
-      { id: "q_ipas_sea", indoor: null, x: 3650, y: 1800, r: 42, reach: 115, subj: "IPAS", label: "❓ Soal IPAS Sem 2 (Pulau Laut)" },
-      { id: "q_ipas_lake", indoor: null, x: 820, y: 2720, r: 40, reach: 110, subj: "IPAS", label: "❓ Soal IPAS Sem 2 (Gazebo Danau)" },
+      { id: "q_ipas_sea", indoor: null, x: 5120, y: 2400, r: 42, reach: 115, subj: "IPAS", label: "❓ Soal IPAS Sem 2 (Pulau Laut)" },
+      { id: "q_ipas_lake", indoor: null, x: 1150, y: 3650, r: 40, reach: 110, subj: "IPAS", label: "❓ Soal IPAS Sem 2 (Gazebo Danau)" },
 
-      { id: "q_house1_out", indoor: null, x: 750, y: 1435, r: 32, reach: 90, subj: "Matematika", label: "❓ Soal Matematika" },
+      { id: "q_house1_out", indoor: null, x: 930, y: 1835, r: 32, reach: 90, subj: "Matematika", label: "❓ Soal Matematika" },
       { id: "q_house1_in", indoor: "house1", x: 400, y: 310, r: 34, reach: 95, subj: "Matematika", label: "❓ Soal Matematika (Dalam Rumah)" },
 
-      { id: "q_house2_out", indoor: null, x: 2360, y: 1435, r: 32, reach: 90, subj: "Bahasa_Indo", label: "❓ Soal Bahasa Indonesia" },
+      { id: "q_house2_out", indoor: null, x: 3360, y: 1835, r: 32, reach: 90, subj: "Bahasa_Indo", label: "❓ Soal Bahasa Indonesia" },
       { id: "q_house2_in", indoor: "house2", x: 400, y: 310, r: 34, reach: 95, subj: "Bahasa_Indo", label: "❓ Soal Bahasa Indonesia (Dalam Rumah)" },
 
-      { id: "q_house3_out", indoor: null, x: 2365, y: 2470, r: 32, reach: 90, subj: "PKN", label: "❓ Soal PKN" },
+      { id: "q_house3_out", indoor: null, x: 3265, y: 3320, r: 32, reach: 90, subj: "PKN", label: "❓ Soal PKN" },
       { id: "q_house3_in", indoor: "house3", x: 400, y: 310, r: 34, reach: 95, subj: "PKN", label: "❓ Soal PKN (Dalam Balai)" }
     ];
 
@@ -422,7 +432,7 @@
     let lastLaughTime = 0;
     let lastRoarTime = 0;
 
-    let grandma = { x: 1165, y: 1620, vx: 0.9, vy: 0.4, facing: 1, needsHelp: true, cooldown: 0, dropOffX: 1165, dropOffY: 1960 };
+    let grandma = { x: 1500, y: 2210, vx: 0.9, vy: 0.4, facing: 1, needsHelp: true, cooldown: 0, dropOffX: 1500, dropOffY: 2560 };
     let bots = [];
     let remotePeers = {};
     let channel = null;
@@ -433,7 +443,6 @@
       if (urlParams.get("room")) document.getElementById("stuRoom").value = urlParams.get("room");
       const baseUrl = window.location.origin + window.location.pathname + "?room=" + document.getElementById("teaRoom").value;
       document.getElementById("shareLink").textContent = baseUrl;
-      loadLoginQuiz();
     }
 
     function switchRole(r) {
@@ -444,6 +453,19 @@
       document.getElementById("teacherForm").classList.toggle("hidden", r !== "teacher");
     }
 
+    function proceedStudentLobby() {
+      state.role = "student";
+      state.gender = document.getElementById("stuGender").value || "male";
+      state.name = document.getElementById("stuName").value.trim() || "Murid 6C";
+      state.room = document.getElementById("stuRoom").value.trim() || "6C-JUARA";
+      state.subject = document.getElementById("stuSubject").value;
+      state.skin = "sd_standard";
+      state.ownedSkins = ["sd_standard"];
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("waitScreen").classList.remove("hidden");
+      connectRoom();
+    }
+
     function copyStudentLink() {
       const link = window.location.origin + window.location.pathname + "?room=" + document.getElementById("teaRoom").value;
       document.getElementById("shareLink").textContent = link;
@@ -451,39 +473,9 @@
       showToast("Link murid disalin! Bagikan ke siswa.");
     }
 
-    let currentLoginQ = null;
-    function loadLoginQuiz() {
-      const subj = document.getElementById("stuSubject").value;
-      const list = QUIZ_BANK[subj] || QUIZ_BANK["IPAS"];
-      currentLoginQ = list[Math.floor(Math.random() * list.length)];
-      document.getElementById("loginQuizQ").textContent = currentLoginQ.q;
-      const optsDiv = document.getElementById("loginQuizOpts");
-      optsDiv.innerHTML = "";
-      currentLoginQ.opts.forEach((opt, idx) => {
-        const b = document.createElement("button");
-        b.className = "opt-btn";
-        b.textContent = `${String.fromCharCode(65 + idx)}. ${opt}`;
-        b.onclick = () => {
-          if (idx === currentLoginQ.a) {
-            state.name = document.getElementById("stuName").value.trim() || "Murid 6C";
-            state.room = document.getElementById("stuRoom").value.trim() || "6C-JUARA";
-            state.subject = subj;
-            state.skin = "school";
-            state.ownedSkins = ["school"];
-            document.getElementById("loginScreen").classList.add("hidden");
-            document.getElementById("waitScreen").classList.remove("hidden");
-            connectRoom();
-          } else {
-            showToast("Jawaban belum tepat, coba soal berikutnya!");
-            loadLoginQuiz();
-          }
-        };
-        optsDiv.appendChild(b);
-      });
-    }
-
     function startAsTeacher() {
       state.role = "teacher";
+      state.gender = "male";
       state.name = document.getElementById("teaName").value.trim() || "M. Syukri Harahap, S.Pd.";
       state.room = document.getElementById("teaRoom").value.trim() || "6C-JUARA";
       state.timeLeft = (parseInt(document.getElementById("teaDuration").value) || 8) * 60;
@@ -562,7 +554,7 @@
 
         const top = document.createElement("div");
         top.className = "wardrobe-top";
-        top.innerHTML = `<div class="skin-dot" style="background:linear-gradient(135deg, ${s.primary}, ${s.dark});"></div><div><div style="font-weight:700;font-size:0.86rem;">${s.name}</div><div style="font-size:0.74rem;color:#cbd5e1;">${owned ? "Sudah Dimiliki" : `Harga: ${s.price} 🪙`}</div></div>`;
+        top.innerHTML = `<div class="skin-dot" style="background:linear-gradient(135deg, ${s.swatch}, ${s.accent});"></div><div><div style="font-weight:700;font-size:0.86rem;">${s.name}</div><div style="font-size:0.74rem;color:#cbd5e1;">${owned ? "Sudah Dimiliki" : `Harga: ${s.price} 🪙`}</div></div>`;
         card.appendChild(top);
 
         const btn = document.createElement("button");
@@ -609,7 +601,7 @@
     }
 
     function isOnRoad(x, y) {
-      return (y > 1700 && y < 1900) || (x > 1700 && x < 1900);
+      return (y > 2300 && y < 2500) || (x > 2300 && x < 2500);
     }
     function isInLake(x, y) {
       return Math.hypot(x - LAKE.x, y - LAKE.y) < LAKE.r;
@@ -621,73 +613,73 @@
     function buildWorld() {
       boats = [];
       for (let i = 0; i < 5; i++) {
-        boats.push({ id: i + 1, x: SEA_X + 45, y: 650 + i * 540, homeX: SEA_X + 45, homeY: 650 + i * 540, occupied: false });
+        boats.push({ id: i + 1, x: SEA_X + 45, y: 800 + i * 760, homeX: SEA_X + 45, homeY: 800 + i * 760, occupied: false });
       }
 
       sharks = [];
       for (let i = 0; i < 5; i++) {
-        sharks.push({ x: SEA_X + 260 + (i % 2) * 320, y: 450 + i * 620, vx: (i % 2 === 0 ? 1.8 : -1.8), vy: 1.4, jawPhase: i });
+        sharks.push({ x: SEA_X + 340 + (i % 2) * 440, y: 550 + i * 860, vx: (i % 2 === 0 ? 1.8 : -1.8), vy: 1.4, jawPhase: i });
       }
 
       crocodiles = [];
       for (let i = 0; i < 3; i++) {
         const ang = (Math.PI * 2 * i) / 3;
-        crocodiles.push({ x: LAKE.x + Math.cos(ang) * 230, y: LAKE.y + Math.sin(ang) * 230, angle: ang, jawPhase: i });
+        crocodiles.push({ x: LAKE.x + Math.cos(ang) * 320, y: LAKE.y + Math.sin(ang) * 320, angle: ang, jawPhase: i });
       }
 
       vehicles = [
-        { type: "car", x: 200, y: 1755, vx: 5.5, vy: 0, color: "#ef4444" },
-        { type: "moto", x: 1200, y: 1765, vx: 7.0, vy: 0, color: "#38bdf8" },
-        { type: "car", x: 2800, y: 1835, vx: -5.2, vy: 0, color: "#f59e0b" },
-        { type: "moto", x: 2100, y: 1845, vx: -6.8, vy: 0, color: "#10b981" },
-        { type: "car", x: 1755, y: 300, vx: 0, vy: 5.0, color: "#8b5cf6" },
-        { type: "moto", x: 1835, y: 2900, vx: 0, vy: -6.5, color: "#ec4899" }
+        { type: "car", x: 300, y: 2355, vx: 5.5, vy: 0, color: "#ef4444" },
+        { type: "moto", x: 1650, y: 2365, vx: 7.0, vy: 0, color: "#38bdf8" },
+        { type: "car", x: 3900, y: 2435, vx: -5.2, vy: 0, color: "#f59e0b" },
+        { type: "moto", x: 2850, y: 2445, vx: -6.8, vy: 0, color: "#10b981" },
+        { type: "car", x: 2355, y: 400, vx: 0, vy: 5.0, color: "#8b5cf6" },
+        { type: "moto", x: 2435, y: 3900, vx: 0, vy: -6.5, color: "#ec4899" }
       ];
 
       pocongs = [];
-      for (let i = 0; i < 10; i++) {
-        const ang = (Math.PI * 2 * i) / 10;
-        pocongs.push({ x: 1650 + Math.cos(ang) * 900, y: 1650 + Math.sin(ang) * 900, hopPhase: Math.random() * Math.PI * 2, speed: 2.35 + (i % 3) * 0.3 });
+      for (let i = 0; i < 12; i++) {
+        const ang = (Math.PI * 2 * i) / 12;
+        pocongs.push({ x: SPAWN_POINT.x + Math.cos(ang) * 1150, y: SPAWN_POINT.y + Math.sin(ang) * 1150, hopPhase: Math.random() * Math.PI * 2, speed: 2.35 + (i % 3) * 0.3 });
       }
 
       nightPredators = [
-        { kind: "tiger", label: "🐅 Harimau Malam", x: 1120, y: 1150, facing: 1, stepPhase: 0, speed: 2.55, hitDist: 34, penalty: -15 },
-        { kind: "tiger", label: "🐅 Harimau Malam", x: 2520, y: 2100, facing: -1, stepPhase: 1.4, speed: 2.5, hitDist: 34, penalty: -15 },
-        { kind: "elephant", label: "🐘 Gajah Malam", x: 950, y: 2150, facing: 1, stepPhase: 0.7, speed: 1.95, hitDist: 42, penalty: -15 },
-        { kind: "elephant", label: "🐘 Gajah Malam", x: 2680, y: 1120, facing: -1, stepPhase: 2.1, speed: 1.95, hitDist: 42, penalty: -15 },
-        { kind: "dino", label: "🦖 Dinosaurus Malam", x: 2100, y: 1450, facing: -1, stepPhase: 1.1, speed: 2.45, hitDist: 44, penalty: -20 },
-        { kind: "dino", label: "🦖 Dinosaurus Malam", x: 1350, y: 2450, facing: 1, stepPhase: 2.5, speed: 2.45, hitDist: 44, penalty: -20 }
+        { kind: "tiger", label: "🐅 Harimau Malam", x: 1420, y: 1450, facing: 1, stepPhase: 0, speed: 2.55, hitDist: 34, penalty: -15 },
+        { kind: "tiger", label: "🐅 Harimau Malam", x: 3520, y: 2800, facing: -1, stepPhase: 1.4, speed: 2.5, hitDist: 34, penalty: -15 },
+        { kind: "elephant", label: "🐘 Gajah Malam", x: 1250, y: 2850, facing: 1, stepPhase: 0.7, speed: 1.95, hitDist: 42, penalty: -15 },
+        { kind: "elephant", label: "🐘 Gajah Malam", x: 3780, y: 1420, facing: -1, stepPhase: 2.1, speed: 1.95, hitDist: 42, penalty: -15 },
+        { kind: "dino", label: "🦖 Dinosaurus Malam", x: 2900, y: 1950, facing: -1, stepPhase: 1.1, speed: 2.45, hitDist: 44, penalty: -20 },
+        { kind: "dino", label: "🦖 Dinosaurus Malam", x: 1850, y: 3350, facing: 1, stepPhase: 2.5, speed: 2.45, hitDist: 44, penalty: -20 }
       ];
 
       trees = [];
-      for (let i = 0; i < 130; i++) {
-        const tx = 120 + Math.random() * (SEA_X - 240);
-        const ty = 120 + Math.random() * (WORLD_H - 240);
+      for (let i = 0; i < 210; i++) {
+        const tx = 140 + Math.random() * (SEA_X - 280);
+        const ty = 140 + Math.random() * (WORLD_H - 280);
         if (isOnRoad(tx, ty) || isInLake(tx, ty)) continue;
-        if (tx > 550 && tx < 1020 && ty > 540 && ty < 1460) continue;
-        if (tx > 2150 && tx < 2620 && ty > 540 && ty < 1460) continue;
-        if (tx > 1880 && tx < 2180 && ty > 1300 && ty < 1580) continue;
-        if (tx > 1250 && tx < 1650 && ty > 1150 && ty < 1500) continue;
+        if (tx > 740 && tx < 1200 && ty > 700 && ty < 1860) continue;
+        if (tx > 3150 && tx < 3620 && ty > 700 && ty < 1860) continue;
+        if (tx > 2600 && tx < 2920 && ty > 1700 && ty < 1980) continue;
+        if (tx > 1680 && tx < 2080 && ty > 1550 && ty < 1900) continue;
         trees.push({ x: tx, y: ty, scale: 0.85 + Math.random() * 0.5, type: i % 3 === 0 ? "pine" : "oak" });
       }
 
-      spawnTrashItems(22);
+      spawnTrashItems(32);
 
       bots = [
-        { name: "Aisyah 6C", role: "student", subject: "IPAS", skin: "ninja_orange", x: 1550, y: 1580, facing: 1, phase: 0, score: 25, quizScore: 15, bonusScore: 10 },
-        { name: "Bima 6C", role: "student", subject: "Akidah_QH", skin: "iron_armor", x: 820, y: 920, facing: -1, phase: 1.7, score: 30, quizScore: 20, bonusScore: 10 },
-        { name: "Citra 6C", role: "student", subject: "SKI_Fiqih", skin: "crimson_robe", x: 2380, y: 920, facing: 1, phase: 3.1, score: 20, quizScore: 10, bonusScore: 10 }
+        { name: "Aisyah 6C", role: "student", gender: "female", subject: "IPAS", skin: "sd_standard", x: 2050, y: 2100, facing: 1, phase: 0, score: 25, quizScore: 15, bonusScore: 10 },
+        { name: "Bima 6C", role: "student", gender: "male", subject: "Akidah_QH", skin: "batik_nusantara", x: 1000, y: 1080, facing: -1, phase: 1.7, score: 30, quizScore: 20, bonusScore: 10 },
+        { name: "Citra 6C", role: "student", gender: "female", subject: "SKI_Fiqih", skin: "hijau_madrasah", x: 3380, y: 1080, facing: 1, phase: 3.1, score: 20, quizScore: 10, bonusScore: 10 }
       ];
       if (state.role === "student") {
-        bots.push({ name: "Pak M. Syukri (Guru)", role: "teacher", subject: "Guru", skin: "ninja_sword", x: 1620, y: 1550, facing: 1, phase: 0.8, score: 0 });
+        bots.push({ name: "Pak M. Syukri (Guru)", role: "teacher", gender: "male", subject: "Guru", skin: "guru_wibawa", x: 2120, y: 2050, facing: 1, phase: 0.8, score: 0 });
       }
     }
 
     function spawnTrashItems(count) {
       const kinds = ["Botol Plastik", "Kertas Bekas", "Kaleng", "Daun Kering"];
       for (let i = 0; i < count; i++) {
-        let rx = 250 + Math.random() * (SEA_X - 450);
-        let ry = 250 + Math.random() * (WORLD_H - 450);
+        let rx = 280 + Math.random() * (SEA_X - 520);
+        let ry = 280 + Math.random() * (WORLD_H - 520);
         if (isOnRoad(rx, ry) || isInLake(rx, ry)) continue;
         trashes.push({ x: rx, y: ry, kind: kinds[i % kinds.length] });
       }
@@ -860,12 +852,12 @@
       }
       if (grandma.needsHelp && Math.hypot(player.x - grandma.x, player.y - grandma.y) < 90) {
         state.escortingGrandma = true;
-        if (grandma.y < 1800) {
+        if (grandma.y < 2400) {
           grandma.dropOffX = grandma.x;
-          grandma.dropOffY = 1970;
+          grandma.dropOffY = 2580;
         } else {
           grandma.dropOffX = grandma.x;
-          grandma.dropOffY = 1610;
+          grandma.dropOffY = 2220;
         }
         showToast("👵 Opsi 'Nenek Sebrangkan' aktif! Gandeng Nenek ke lingkaran hijau tujuan.");
       } else if (!grandma.needsHelp) {
@@ -1040,7 +1032,7 @@
     }
 
     function spawnBonusEvent() {
-      spawnTrashItems(8);
+      spawnTrashItems(10);
       grandma.needsHelp = true;
       grandma.cooldown = 0;
       showToast("✨ Sampah baru & permintaan bantuan Nenek diaktifkan!");
@@ -1110,7 +1102,7 @@
         player.moving = true;
         player.x += mx * curSpeed;
         player.y += my * curSpeed;
-        player.walkPhase += curSpeed * 0.085;
+        player.walkPhase += curSpeed * 0.11;
         player.stepAccum += curSpeed;
         if (player.stepAccum >= 46) {
           player.stepAccum = 0;
@@ -1161,8 +1153,8 @@
             if (distP < 32) sendToHospital("Digigit Buaya Danau!");
           } else {
             const orbitAng = Math.atan2(c.y - LAKE.y, c.x - LAKE.x) + 0.015;
-            c.x = LAKE.x + Math.cos(orbitAng) * 240;
-            c.y = LAKE.y + Math.sin(orbitAng) * 240;
+            c.x = LAKE.x + Math.cos(orbitAng) * 320;
+            c.y = LAKE.y + Math.sin(orbitAng) * 320;
             c.angle = orbitAng + Math.PI / 2;
           }
         });
@@ -1190,8 +1182,8 @@
           if (Math.abs(grandma.vx) > 0.1) grandma.facing = grandma.vx > 0 ? 1 : -1;
           grandma.x += grandma.vx;
           grandma.y += grandma.vy;
-          if (grandma.x < 250 || grandma.x > 2900) grandma.vx *= -1;
-          if (grandma.y < 300 || grandma.y > 3200 || (grandma.y > 1640 && grandma.y < 1940)) grandma.vy *= -1;
+          if (grandma.x < 300 || grandma.x > 4050) grandma.vx *= -1;
+          if (grandma.y < 300 || grandma.y > 4300 || (grandma.y > 2240 && grandma.y < 2540)) grandma.vy *= -1;
           if (Math.random() < 0.01) {
             grandma.vx = (Math.random() - 0.5) * 1.6;
             grandma.vy = (Math.random() - 0.5) * 1.6;
@@ -1279,9 +1271,9 @@
         currentLocationName = "Lautan Luas";
       } else if (isInLake(player.x, player.y)) {
         currentLocationName = "Danau Lingkaran";
-      } else if (Math.hypot(player.x - 790, player.y - 750) < 280) {
+      } else if (Math.hypot(player.x - 970, player.y - 910) < 300) {
         currentLocationName = "Masjid 1 (Akidah & QH)";
-      } else if (Math.hypot(player.x - 2400, player.y - 750) < 280) {
+      } else if (Math.hypot(player.x - 3400, player.y - 910) < 300) {
         currentLocationName = "Masjid 2 (SKI & Fiqih)";
       } else {
         currentLocationName = "Alun-Alun Desa";
@@ -1289,7 +1281,7 @@
 
       document.getElementById("hudStatus").textContent = `${state.isNight ? "🌙 Malam" : "☀️ Siang"} • 📍 ${currentLocationName} ${player.safe ? "🛡️ Aman" : "⚠️ Bahaya"}`;
       broadcastState({
-        type: "POS", name: state.name, role: state.role, skin: state.skin,
+        type: "POS", name: state.name, role: state.role, gender: state.gender, skin: state.skin,
         x: player.x, y: player.y, facing: player.facing, moving: player.moving, walkPhase: player.walkPhase,
         score: state.score
       });
@@ -1435,14 +1427,12 @@
       ctx.restore();
     }
 
-    function drawCharacter(x, y, skinId, label, phase, isMoving, facing, isTeacher, micDistance) {
+    function drawCharacter(x, y, skinId, label, phase, isMoving, facing, isTeacher, micDistance, gender = "male") {
       const s = SKINS.find(item => item.id === skinId) || SKINS[0];
       const dir = facing === -1 ? -1 : 1;
-      const walkWave = isMoving ? Math.sin(phase) : 0;
-      const waddleTilt = isMoving ? Math.sin(phase) * 0.11 : Math.sin(phase * 0.4) * 0.015;
-      const hopY = isMoving ? -Math.abs(Math.sin(phase)) * 5.5 : 0;
-      const scaleX = isMoving ? (1 + Math.abs(Math.cos(phase)) * 0.08) : 1;
-      const scaleY = isMoving ? (1 - Math.abs(Math.cos(phase)) * 0.07) : 1;
+      const isMuslimah = !isTeacher && gender === "female";
+      const swing = isMoving ? Math.sin(phase) * 6 : 0;
+      const bob = isMoving ? -Math.abs(Math.sin(phase)) * 3.5 : Math.sin(phase * 0.3) * 0.8;
 
       ctx.save();
       ctx.translate(x, y);
@@ -1459,70 +1449,129 @@
 
       ctx.fillStyle = "rgba(0,0,0,0.34)";
       ctx.beginPath();
-      ctx.ellipse(0, 19, isMoving ? 15 - Math.abs(walkWave) * 2 : 15, 6.5, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 19, 15, 5.5, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.translate(0, hopY);
-      ctx.rotate(waddleTilt);
-      ctx.scale(scaleX * dir, scaleY);
+      ctx.translate(0, bob);
+      ctx.lineWidth = 2.2;
+      ctx.strokeStyle = "#0f172a";
 
-      const legSwing = isMoving ? walkWave * 5.5 : 0;
-      ctx.lineWidth = 2.4;
-      ctx.strokeStyle = "#090d16";
+      const leftLegY = 8 + swing * 0.5;
+      const rightLegY = 8 - swing * 0.5;
 
-      ctx.fillStyle = s.dark;
-      ctx.beginPath();
-      ctx.roundRect(-10, 8 + legSwing * 0.4, 8.5, 10 - legSwing * 0.2, 3.5);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.roundRect(1.5, 8 - legSwing * 0.4, 8.5, 10 + legSwing * 0.2, 3.5);
-      ctx.fill();
-      ctx.stroke();
-
-      if (s.cape) {
-        ctx.fillStyle = s.cape;
-        ctx.beginPath();
-        ctx.roundRect(-18, -11 + Math.abs(walkWave) * 1.5, 8, 20, 4);
-        ctx.fill();
-        ctx.stroke();
-      } else {
-        ctx.fillStyle = s.dark;
-        ctx.beginPath();
-        ctx.roundRect(-16.5, -10, 6.5, 17, 3.5);
-        ctx.fill();
-        ctx.stroke();
+      if (!isMuslimah) {
+        ctx.fillStyle = s.bottomMale;
+        ctx.fillRect(-8.5, leftLegY, 6.5, 8);
+        ctx.strokeRect(-8.5, leftLegY, 6.5, 8);
+        ctx.fillRect(2, rightLegY, 6.5, 8);
+        ctx.strokeRect(2, rightLegY, 6.5, 8);
       }
 
-      ctx.fillStyle = s.primary;
+      ctx.fillStyle = "#1e293b";
       ctx.beginPath();
-      ctx.roundRect(-13.5, -24, 27, 35, 13.5);
+      ctx.roundRect(-9.5, leftLegY + 6, 8, 5, 2);
+      ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      ctx.roundRect(1.5, rightLegY + 6, 8, 5, 2);
+      ctx.fill(); ctx.stroke();
+
+      const armSwing = -swing * 0.65;
+      ctx.fillStyle = s.shirt;
+      ctx.beginPath();
+      ctx.roundRect(-14.5, -5 + armSwing * 0.4, 5.5, 12, 2.5);
+      ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      ctx.roundRect(9, -5 - armSwing * 0.4, 5.5, 12, 2.5);
+      ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = "#fed7aa";
+      ctx.beginPath();
+      ctx.arc(-11.75, 7.5 + armSwing * 0.4, 3, 0, Math.PI * 2);
+      ctx.arc(11.75, 7.5 - armSwing * 0.4, 3, 0, Math.PI * 2);
       ctx.fill();
+
+      if (isMuslimah) {
+        ctx.fillStyle = s.shirt;
+        ctx.beginPath();
+        ctx.moveTo(-9, -7);
+        ctx.lineTo(9, -7);
+        ctx.lineTo(13, 14);
+        ctx.lineTo(-13, 14);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = s.bottomFemale;
+        ctx.fillRect(-11.5, 8, 23, 5);
+      } else {
+        ctx.fillStyle = s.shirt;
+        ctx.beginPath();
+        ctx.roundRect(-9.5, -7, 19, 16, 4);
+        ctx.fill(); ctx.stroke();
+
+        if (!isTeacher && skinId === "sd_standard") {
+          ctx.fillStyle = s.accent;
+          ctx.beginPath();
+          ctx.moveTo(-2, -6); ctx.lineTo(2, -6); ctx.lineTo(3, 3); ctx.lineTo(0, 6); ctx.lineTo(-3, 3);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+
+      ctx.save();
+      ctx.scale(dir, 1);
+
+      if (isMuslimah) {
+        ctx.fillStyle = s.hijab;
+        ctx.beginPath();
+        ctx.arc(0, -17, 12.5, Math.PI * 0.85, Math.PI * 2.15);
+        ctx.lineTo(12, -5);
+        ctx.lineTo(-12, -5);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = "#fed7aa";
+        ctx.beginPath();
+        ctx.arc(1.5, -16.5, 8.8, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+      } else {
+        ctx.fillStyle = "#fed7aa";
+        ctx.beginPath();
+        ctx.arc(0, -17, 10.5, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = s.hair;
+        ctx.beginPath();
+        ctx.arc(0, -18.5, 11, Math.PI * 0.95, Math.PI * 2.05);
+        ctx.lineTo(9, -18);
+        ctx.lineTo(-9, -18);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        if (isTeacher) {
+          ctx.fillStyle = "#0f172a";
+          ctx.beginPath();
+          ctx.roundRect(-8.5, -29, 17, 6, 3);
+          ctx.fill(); ctx.stroke();
+        }
+      }
+
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath();
+      ctx.arc(2.5, -16.5, 1.7, 0, Math.PI * 2);
+      ctx.arc(7.5, -16.5, 1.7, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "#7c2d12";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(5, -13.5, 2.5, 0.15 * Math.PI, 0.85 * Math.PI);
       ctx.stroke();
 
-      ctx.fillStyle = s.dark;
-      ctx.globalAlpha = 0.35;
-      ctx.beginPath();
-      ctx.roundRect(-12, 1, 24, 9, 6);
-      ctx.fill();
-      ctx.globalAlpha = 1;
-
-      ctx.fillStyle = s.visor;
-      ctx.beginPath();
-      ctx.roundRect(-1, -16, 15.5, 10.5, 5.2);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = "rgba(255,255,255,0.75)";
-      ctx.beginPath();
-      ctx.ellipse(7.5, -13.5, 4.2, 1.8, -0.2, 0, Math.PI * 2);
-      ctx.fill();
-
+      ctx.restore();
       ctx.restore();
 
       ctx.save();
-      ctx.translate(x, y + hopY);
+      ctx.translate(x, y + bob);
       ctx.font = "bold 12px sans-serif";
       ctx.textAlign = "center";
       ctx.fillStyle = isTeacher ? "#38bdf8" : "#ffffff";
@@ -1776,7 +1825,7 @@
       ctx.fillText(`🛡️ ${b ? b.name : "Ruangan"} (Aman dari Malam)`, 400, 135);
       ctx.fillText("PINTU KELUAR (Tekan Interaksi)", 400, 495);
 
-      drawCharacter(player.x, player.y, state.skin, state.name, player.walkPhase, player.moving, player.facing, state.role === "teacher", null);
+      drawCharacter(player.x, player.y, state.skin, state.name, player.walkPhase, player.moving, player.facing, state.role === "teacher", null, state.gender);
       ctx.restore();
     }
 
@@ -1786,16 +1835,21 @@
         return;
       }
 
-      const camX = player.x - canvas.width / 2;
-      const camY = player.y - canvas.height / 2;
+      // Kamera diperdekat ke karakter (CAMERA_ZOOM > 1) sehingga pandangan anak tidak terlalu jauh/luas
+      const zoom = CAMERA_ZOOM;
+      const viewW = canvas.width / zoom;
+      const viewH = canvas.height / zoom;
+      const camX = player.x - viewW / 2;
+      const camY = player.y - viewH / 2;
       const nowMs = performance.now();
+
       ctx.save();
+      ctx.scale(zoom, zoom);
       ctx.translate(-camX, -camY);
 
       ctx.fillStyle = "#166534";
       ctx.fillRect(0, 0, SEA_X, WORLD_H);
 
-      // Penanda visual Titik Spawn utama
       ctx.beginPath();
       ctx.arc(SPAWN_POINT.x, SPAWN_POINT.y, 44, 0, Math.PI * 2);
       ctx.fillStyle = "rgba(16, 185, 129, 0.22)";
@@ -1832,11 +1886,11 @@
       });
 
       ctx.fillStyle = "#334155";
-      ctx.fillRect(0, 1720, SEA_X - 28, 160);
-      ctx.fillRect(1720, 0, 160, WORLD_H);
+      ctx.fillRect(0, 2320, SEA_X - 28, 160);
+      ctx.fillRect(2320, 0, 160, WORLD_H);
       ctx.fillStyle = "#f8fafc";
-      for (let rx = 40; rx < SEA_X - 50; rx += 95) ctx.fillRect(rx, 1796, 48, 8);
-      for (let ry = 40; ry < WORLD_H - 40; ry += 95) ctx.fillRect(1796, ry, 8, 48);
+      for (let rx = 40; rx < SEA_X - 50; rx += 95) ctx.fillRect(rx, 2396, 48, 8);
+      for (let ry = 40; ry < WORLD_H - 40; ry += 95) ctx.fillRect(2396, ry, 8, 48);
 
       BRIDGES.forEach(br => {
         ctx.fillStyle = "#d97706";
@@ -1856,8 +1910,8 @@
       ctx.lineWidth = 4;
       ctx.strokeRect(HOSPITAL.x, HOSPITAL.y, HOSPITAL.w, HOSPITAL.h);
       ctx.fillStyle = "#ef4444";
-      ctx.fillRect(HOSPITAL.x + 112, HOSPITAL.y + 25, 26, 70);
-      ctx.fillRect(HOSPITAL.x + 90, HOSPITAL.y + 47, 70, 26);
+      ctx.fillRect(HOSPITAL.x + 117, HOSPITAL.y + 25, 26, 70);
+      ctx.fillRect(HOSPITAL.x + 95, HOSPITAL.y + 47, 70, 26);
       ctx.fillStyle = "#0f172a";
       ctx.font = "bold 13px sans-serif";
       ctx.textAlign = "center";
@@ -2016,26 +2070,26 @@
 
       bots.forEach((b, i) => {
         const dist = Math.hypot(player.x - b.x, player.y - b.y);
-        drawCharacter(b.x, b.y, b.skin, b.name, nowMs * 0.0085 + (b.phase || i), true, b.facing || 1, b.role === "teacher", dist);
+        drawCharacter(b.x, b.y, b.skin, b.name, nowMs * 0.0095 + (b.phase || i), true, b.facing || 1, b.role === "teacher", dist, b.gender || "male");
       });
 
       Object.values(remotePeers).forEach(rp => {
         if (rp.name === state.name) return;
         const dist = Math.hypot(player.x - rp.x, player.y - rp.y);
-        drawCharacter(rp.x, rp.y, rp.skin, rp.name, rp.walkPhase || nowMs * 0.0085, !!rp.moving, rp.facing || 1, rp.role === "teacher", dist);
+        drawCharacter(rp.x, rp.y, rp.skin, rp.name, rp.walkPhase || nowMs * 0.0095, !!rp.moving, rp.facing || 1, rp.role === "teacher", dist, rp.gender || "male");
       });
 
-      drawCharacter(player.x, player.y, state.skin, state.name, player.walkPhase, player.moving, player.facing, state.role === "teacher", null);
+      drawCharacter(player.x, player.y, state.skin, state.name, player.walkPhase, player.moving, player.facing, state.role === "teacher", null, state.gender);
 
       ctx.restore();
 
       if (state.isNight) {
         const grad = ctx.createRadialGradient(
-          canvas.width / 2, canvas.height / 2, 120,
-          canvas.width / 2, canvas.height / 2, Math.max(canvas.width, canvas.height) * 0.68
+          canvas.width / 2, canvas.height / 2, 95,
+          canvas.width / 2, canvas.height / 2, Math.max(canvas.width, canvas.height) * 0.56
         );
-        grad.addColorStop(0, "rgba(2, 6, 23, 0.18)");
-        grad.addColorStop(1, "rgba(2, 6, 23, 0.82)");
+        grad.addColorStop(0, "rgba(2, 6, 23, 0.22)");
+        grad.addColorStop(1, "rgba(2, 6, 23, 0.86)");
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
       }
