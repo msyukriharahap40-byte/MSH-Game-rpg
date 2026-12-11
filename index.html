@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kebun Juara 2D — RPG Edukasi Kelas 6 | M. Syukri Harahap, S.Pd.</title>
+  <title>Kebun Juara 2D — Kota & RPG Edukasi Kelas 6 | M. Syukri Harahap, S.Pd.</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -28,7 +28,7 @@
     .hidden { display: none !important; }
     .box {
       background: var(--panel); border: 2px solid #334155; border-radius: 18px;
-      padding: 20px; width: 100%; max-width: 580px; box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+      padding: 20px; width: 100%; max-width: 620px; box-shadow: 0 20px 50px rgba(0,0,0,0.7);
       max-height: 92vh; overflow-y: auto;
     }
     h1 { font-size: 1.38rem; color: var(--accent); text-align: center; margin-bottom: 4px; }
@@ -74,10 +74,13 @@
       padding: 5px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
       display: inline-flex; align-items: center; gap: 5px; backdrop-filter: blur(4px);
     }
+    .pill.mic-active {
+      border-color: #22c55e; background: rgba(20, 83, 45, 0.92); color: #86efac;
+    }
 
     #quest-box {
       pointer-events: auto; position: fixed; top: 120px; right: 10px;
-      width: 164px; background: rgba(15, 23, 42, 0.92); border: 1px solid #475569;
+      width: 168px; background: rgba(15, 23, 42, 0.92); border: 1px solid #475569;
       border-radius: 12px; padding: 8px 9px; font-size: 0.69rem; line-height: 1.35; z-index: 24;
     }
     #quest-box b { color: var(--accent); display: block; margin-bottom: 3px; }
@@ -110,7 +113,7 @@
     .teacher-bar {
       pointer-events: auto; position: fixed; top: 56px; left: 10px;
       background: rgba(15,23,42,0.92); border: 1px solid #475569; border-radius: 12px;
-      padding: 8px; display: flex; flex-direction: column; gap: 5px; max-width: 215px;
+      padding: 8px; display: flex; flex-direction: column; gap: 5px; max-width: 225px;
     }
     .teacher-bar h4 { font-size: 0.74rem; color: var(--accent); }
 
@@ -149,6 +152,11 @@
       background: #1e293b; border: 1px solid #475569; color: #fff; border-radius: 10px; cursor: pointer; font-size: 0.88rem;
     }
     .opt-btn:hover { border-color: var(--accent); background: #334155; }
+    .explain-box {
+      margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+      background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #d1fae5; font-size: 0.84rem; line-height: 1.4;
+    }
     table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.78rem; }
     th, td { border: 1px solid #334155; padding: 6px; text-align: left; }
     th { background: #1e293b; color: var(--accent); }
@@ -167,7 +175,7 @@
   <!-- 1. SCREEN LOGIN & LOBI -->
   <div id="loginScreen" class="screen">
     <div class="box">
-      <h1>🌳 KEBUN JUARA 2D — EDISI LENGKAP</h1>
+      <h1>🌳 KEBUN JUARA 2D — KOTA & EDUKASI</h1>
       <div class="sub">RPG Edukasi Kelas 6 • MIS Cendikia Bunayya (M. Syukri Harahap, S.Pd.)</div>
 
       <div class="tabs">
@@ -197,19 +205,23 @@
           </div>
           <div>
             <label>Pilih Mata Pelajaran Utama</label>
-            <select id="stuSubject">
-              <option value="IPAS">IPAS Kelas 6 Semester 2</option>
-              <option value="Akidah_QH">Akidah Akhlak & Qur'an Hadits</option>
-              <option value="SKI_Fiqih">SKI & Fiqih</option>
-              <option value="Matematika">Matematika Kelas 6</option>
+            <select id="stuSubject" onchange="updateLobbyPreview()">
               <option value="Bahasa_Indo">Bahasa Indonesia</option>
-              <option value="PKN">Pendidikan Pancasila (PKN)</option>
+              <option value="IPAS">IPAS</option>
+              <option value="PKN">PKN</option>
+              <option value="SKI">SKI</option>
+              <option value="Akidah">Akidah</option>
+              <option value="Fiqih">Fiqih</option>
+              <option value="Qurdis">Qurdis (Qur'an Hadits)</option>
+              <option value="SBK">SBK</option>
+              <option value="Tahfidz">Tahfidz Juz 30</option>
             </select>
           </div>
         </div>
 
-        <div style="background:#1e293b; border:1px solid #334155; border-radius:10px; padding:9px; margin-top:8px; font-size:0.78rem; color:#cbd5e1;">
-          👕 <b>Aturan Kostum:</b> Mulai dengan pakaian bawaan <b>Seragam SD (Laki-laki)</b> atau <b>Busana Muslimah (Perempuan)</b>. Kostum tambahan <b>hanya dapat dibeli dan diganti di dalam Rumah Kostum</b> menggunakan Koin!
+        <div id="lobbyPreview" style="background:#1e293b; border:1px solid #334155; border-radius:10px; padding:9px; margin-top:8px; font-size:0.78rem; color:#cbd5e1; line-height:1.45;">
+          📘 Mapel Terpilih: <b id="previewSubjLabel" style="color:var(--accent);">Bahasa Indonesia</b> • Target Tuntas: <b>3 Soal Benar</b>, <b>4 Sampah</b>, <b>1 Bantu Nenek</b>.<br/>
+          🎙️ Suara mikrofon hanya terdengar oleh pemain di dekatnya (radius 380 px) dan berhenti saat tombol Mic dimatikan.
         </div>
 
         <button class="btn btn-primary" style="margin-top:12px;" onclick="proceedStudentLobby()">🎒 MASUK KE RUANG TUNGGU</button>
@@ -229,13 +241,13 @@
         <div class="row">
           <div>
             <label>Durasi Match (Menit)</label>
-            <input id="teaDuration" type="number" min="1" max="60" value="8" />
+            <input id="teaDuration" type="number" min="1" max="60" value="12" />
           </div>
           <div>
-            <label>Mode Awal</label>
+            <label>Mode Awal (Siklus 4 Menit)</label>
             <select id="teaStartTime">
-              <option value="day">☀️ Siang Hari</option>
-              <option value="night">🌙 Malam Hari (Pocong, Harimau, Gajah, Dino)</option>
+              <option value="day">☀️ Siang Hari (Otomatis Malam tiap 4 mnt)</option>
+              <option value="night">🌙 Malam Hari (Otomatis Siang tiap 4 mnt)</option>
             </select>
           </div>
         </div>
@@ -253,16 +265,19 @@
   <div id="waitScreen" class="screen hidden">
     <div class="box" style="text-align:center;">
       <h1>⏳ Ruang Tunggu Kelas 6C</h1>
-      <p class="sub" id="waitInfo">Menunggu Pak M. Syukri Harahap, S.Pd. menekan tombol Mulai...</p>
-      <div style="background:#1e293b; padding:12px; border-radius:12px; margin:10px 0; font-size:0.82rem; text-align:left; line-height:1.45;">
-        ✅ <b>Target Pencapaian Nilai di Dalam Game:</b><br/>
-        • ❓ <b>Jawab Soal Benar:</b> Minimal <b>3 soal benar</b> untuk mencapai target kuis inti.<br/>
-        • ♻️ <b>Pungut Sampah:</b> Kumpulkan <b>4 sampah</b> untuk misi peduli lingkungan.<br/>
-        • 👵 <b>Bantu Nenek:</b> Seberangkan Nenek <b>1 kali</b> ke titik aman hijau.<br/>
-        • 🚪 <b>Masuk Dalam Ruangan:</b> Masuk rumah/masjid/rumah kostum langsung menempatkan karakter di dalam ruangan.<br/>
-        • 🌙 <b>Malam Hari:</b> Pocong, Harimau, Gajah & Dinosaurus menyerang! Bila terkena serang, langsung kembali ke <b>titik spawn</b>. Berlindung <b>di dalam Rumah/Masjid</b>, <b>Posko/Pos Ronda</b>, atau <b>dekat Pak Guru</b>.
+      <p class="sub" id="waitInfo">Room: 6C-JUARA • Menunggu Pak M. Syukri Harahap, S.Pd. atau masuk langsung ke kota...</p>
+      <div id="waitRoomStats" style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:8px; margin-bottom:10px; font-size:0.78rem; color:#fde047;">
+        📡 Status Room: Siap • Peserta Terhubung: <span id="waitPeerCount">1</span> perangkat
       </div>
-      <button class="btn btn-primary" onclick="enterArena()">⚡ MASUK KE PETA SEKARANG</button>
+      <div style="background:#1e293b; padding:12px; border-radius:12px; margin:10px 0; font-size:0.82rem; text-align:left; line-height:1.45;">
+        ✅ <b>Panduan Bermain Kota & Target Nilai:</b><br/>
+        • 🎙️ <b>Mic Jarak Dekat:</b> Klik Mic untuk menyalakan suara ke sekitar (radius 380 px); klik lagi untuk mematikan suara.<br/>
+        • 🧭 <b>Panah Penunjuk Arah:</b> Panah kecil di sekitar karakter membantu menunjukkan arah tujuan aktif.<br/>
+        • ❓ <b>Klik Soal Saat Mendekat:</b> Datangi simbol <b>❓</b> lalu <b>klik/tap simbol ❓</b> untuk membuka soal mapelnya.<br/>
+        • 👗 <b>Toko Baju:</b> Beli & ganti kostum berjenjang menggunakan Koin.<br/>
+        • ♻️ <b>Sampah & 👵 Nenek:</b> Pungut sampah & seberangkan Nenek ke lingkaran hijau tujuan.
+      </div>
+      <button class="btn btn-primary" onclick="enterArena()">⚡ MASUK KE KOTA SEKARANG</button>
     </div>
   </div>
 
@@ -287,18 +302,19 @@
 
     <div class="hud-top">
       <div class="pill">👤 <span id="hudName">-</span> (<span id="hudRole">-</span>)</div>
-      <div class="pill" id="hudStatus">☀️ Siang • 📍 Desa</div>
-      <div class="pill" style="color:var(--accent);">⏱️ <span id="hudTimer">08:00</span></div>
+      <div class="pill" id="hudStatus">☀️ Siang • 📍 Kota</div>
+      <div class="pill" style="color:var(--accent);">⏱️ <span id="hudTimer">12:00</span></div>
       <div class="pill" style="color:var(--accent2);">⭐ <span id="hudScore">10</span> Poin</div>
       <div class="pill" style="color:#fde047;">🪙 <span id="hudCoins">20</span> Koin</div>
       <button class="pill" style="cursor:pointer;" onclick="openLiveScoreModal()">📊 Data Nilai</button>
-      <button class="pill" style="cursor:pointer;" onclick="toggleMic()">🎙️ <span id="micLabel">Mic: OFF</span></button>
+      <button class="pill" id="micPill" style="cursor:pointer;" onclick="toggleMic()">🎙️ <span id="micLabel">Mic: OFF</span></button>
       <button class="pill" style="cursor:pointer;" onclick="toggleMusic()">🎵 <span id="bgmLabel">Musik: ON</span></button>
     </div>
 
     <div id="teacherPanel" class="teacher-bar hidden">
       <h4>🎛️ KONTROL LIVE GURU</h4>
       <button class="btn btn-primary btn-sm" onclick="toggleDayNight()">☀️/🌙 Ganti Siang/Malam</button>
+      <div id="cycleInfo" style="font-size:0.68rem; color:#cbd5e1; padding:0 2px;">Siklus otomatis: 04:00</div>
       <button class="btn btn-blue btn-sm" onclick="teleportToStudent()">🔍 Cek Murid Terdekat</button>
       <button class="btn btn-green btn-sm" onclick="spawnBonusEvent()">✨ Spawn Sampah & Nenek</button>
       <button class="btn btn-red btn-sm" onclick="endMatch()">🏁 Akhiri & Rekap Nilai</button>
@@ -309,7 +325,7 @@
       <button class="act-btn" id="btnBoat" style="background:#0ea5e9;" onclick="toggleBoat()">⛵ Naik / Turun Kapal</button>
       <button class="act-btn" id="btnGrandma" style="background:#a855f7;" onclick="handleGrandmaOption()">👵 Opsi Nenek Sebrangkan</button>
       <button class="act-btn" id="btnDoor" style="background:#059669;" onclick="interactAction()">🚪 Masuk / Interaksi</button>
-      <button class="act-btn locked-quiz" id="btnQuiz" style="background:#d97706;" onclick="openLocationQuiz()">❓ Datangi Simbol Soal</button>
+      <button class="act-btn locked-quiz" id="btnQuiz" style="background:#d97706;" onclick="openLocationQuiz()">❓ Klik Simbol Soal</button>
     </div>
   </div>
 
@@ -320,25 +336,43 @@
       <div id="qModalSub" class="sub" style="margin-bottom:6px;">Lokasi: -</div>
       <div id="qModalText" style="margin:10px 0; font-size:0.94rem; font-weight:600;"></div>
       <div id="qModalOpts"></div>
-      <button class="btn btn-red btn-sm" style="margin-top:12px;" onclick="closeQuizModal()">Tutup</button>
+      <div id="qModalExplain" class="explain-box hidden"></div>
+      <button id="qCloseBtn" class="btn btn-red btn-sm" style="margin-top:12px;" onclick="closeQuizModal()">Tutup</button>
     </div>
   </div>
 
-  <!-- 5. MODAL TOKO & LEMARI RUMAH KOSTUM -->
+  <!-- 5. MODAL TOKO BAJU / RUMAH KOSTUM -->
   <div id="costumeModal" class="modal hidden">
     <div class="box">
-      <h1>👗 RUMAH KOSTUM — BELI & GANTI KOSTUM</h1>
-      <div class="sub">Kostum hanya bisa dibeli dan diganti di dalam Rumah Kostum • Koin Anda: <b id="modalCoinCount" style="color:#fde047;">20</b> 🪙</div>
+      <h1>👗 TOKO BAJU & KOSTUM — BELI & GANTI</h1>
+      <div class="sub">Beli & ganti kostum berjenjang di Toko Baju • Koin Anda: <b id="modalCoinCount" style="color:#fde047;">20</b> 🪙</div>
       <div class="wardrobe-grid" id="wardrobeGrid"></div>
-      <button class="btn btn-primary" style="margin-top:14px;" onclick="closeCostumeModal()">Selesai di Rumah Kostum</button>
+      <button class="btn btn-primary" style="margin-top:14px;" onclick="closeCostumeModal()">Selesai di Toko Baju</button>
     </div>
   </div>
 
   <!-- 6. MODAL PENDATAAN NILAI LIVE -->
   <div id="liveScoreModal" class="modal hidden">
-    <div class="box" style="max-width:640px;">
+    <div class="box" style="max-width:660px;">
       <h1>📊 PENDATAAN NILAI & TARGET TUNTAS</h1>
       <div class="sub">Target Tuntas: ≥3 Soal Benar, ≥4 Sampah & ≥1 Bantu Nenek</div>
+      <div class="row" style="align-items:center; margin-bottom:6px;">
+        <div>
+          <label style="margin:0 0 3px;">Filter Mata Pelajaran</label>
+          <select id="scoreFilterSubject" onchange="renderLiveScoreTable()">
+            <option value="ALL">Semua Mata Pelajaran</option>
+            <option value="Bahasa_Indo">Bahasa Indonesia</option>
+            <option value="IPAS">IPAS</option>
+            <option value="PKN">PKN</option>
+            <option value="SKI">SKI</option>
+            <option value="Akidah">Akidah</option>
+            <option value="Fiqih">Fiqih</option>
+            <option value="Qurdis">Qurdis</option>
+            <option value="SBK">SBK</option>
+            <option value="Tahfidz">Tahfidz Juz 30</option>
+          </select>
+        </div>
+      </div>
       <table>
         <thead>
           <tr>
@@ -388,44 +422,61 @@
 
   <script>
     const QUIZ_BANK = {
-      "IPAS": [
-        { q: "[IPAS Sem 2] Rotasi bumi pada porosnya mengakibatkan terjadinya...", opts: ["Pergantian musim", "Siang dan malam", "Gerhana bulan", "Perubahan rasi bintang"], a: 1 },
-        { q: "[IPAS Sem 2] Energi alternatif yang ramah lingkungan dari tenaga angin disebut...", opts: ["PLTB (Bayu)", "PLTU", "PLTD", "PLTN"], a: 0 },
-        { q: "[IPAS Sem 2] Gerhana matahari terjadi apabila posisi bulan berada di...", opts: ["Belakang bumi", "Antara matahari dan bumi", "Samping bumi", "Luar tata surya"], a: 1 },
-        { q: "[IPAS Sem 2] Upaya mencegah abrasi pantai di wilayah laut adalah menanam...", opts: ["Pohon jati", "Hutan bakau (mangrove)", "Kaktus", "Enceng gondok"], a: 1 },
-        { q: "[IPAS Sem 2] Ekosistem danau dan laut termasuk ekosistem...", opts: ["Darat", "Perairan (akuatik)", "Buatan", "Gurun"], a: 1 }
-      ],
-      "Akidah_QH": [
-        { q: "[Akidah Akhlak] Asmaul Husna 'Al-Qawiyyu' artinya Allah Maha...", opts: ["Kuat", "Pengampun", "Melihat", "Mendengar"], a: 0 },
-        { q: "[Akidah Akhlak] Sikap memaafkan kesalahan teman tanpa dendam mencerminkan sifat...", opts: ["Takabur", "Pemaaf & lapang dada", "Riya", "Iri hati"], a: 1 },
-        { q: "[Qur'an Hadits] Surah Al-Alaq ayat 1-5 berisi perintah pertama kali untuk...", opts: ["Bersedekah", "Membaca (Iqra')", "Berpuasa", "Berhaji"], a: 1 },
-        { q: "[Qur'an Hadits] Menurut hadits tentang keutamaan memberi, tangan di atas lebih baik daripada...", opts: ["Tangan di bawah", "Tangan di samping", "Tangan terkepal", "Tangan kosong"], a: 0 }
-      ],
-      "SKI_Fiqih": [
-        { q: "[SKI] Khalifah pertama setelah wafatnya Nabi Muhammad SAW adalah...", opts: ["Umar bin Khattab", "Abu Bakar Ash-Shiddiq", "Utsman bin Affan", "Ali bin Abi Thalib"], a: 1 },
-        { q: "[SKI] Wali Songo yang menyebarkan Islam di Jawa Timur melalui kesenian wayang adalah...", opts: ["Sunan Kalijaga", "Sunan Gresik", "Sunan Ampel", "Sunan Gunung Jati"], a: 0 },
-        { q: "[Fiqih] Makanan yang halal secara zatnya tetapi diperoleh dengan cara mencuri hukumnya menjadi...", opts: ["Halal", "Haram", "Makruh", "Mubah"], a: 1 },
-        { q: "[Fiqih] Jual beli yang sah menurut Islam harus memenuhi rukun seperti penjual, pembeli, barang, dan...", opts: ["Ijab kabul (akad)", "Hadiah", "Undian", "Diskon"], a: 0 }
-      ],
-      "Matematika": [
-        { q: "[Matematika] Luas lingkaran dengan jari-jari 7 cm (π = 22/7) adalah...", opts: ["44 cm²", "88 cm²", "154 cm²", "308 cm²"], a: 2 },
-        { q: "[Matematika] Hasil dari 2,5 × 4 + 15 adalah...", opts: ["20", "25", "30", "35"], a: 1 }
-      ],
       "Bahasa_Indo": [
-        { q: "[Bahasa Indonesia] Teks yang berisi langkah-langkah membuat sesuatu disebut teks...", opts: ["Narasi", "Prosedur", "Deskripsi", "Eksplanasi"], a: 1 },
-        { q: "[Bahasa Indonesia] Kalimat utama yang terletak di awal paragraf disebut paragraf...", opts: ["Deduktif", "Induktif", "Campuran", "Naratif"], a: 0 }
+        { q: "[Bahasa Indonesia] Teks yang berisi langkah-langkah membuat sesuatu disebut teks...", opts: ["Narasi", "Prosedur", "Deskripsi", "Eksplanasi"], a: 1, exp: "Teks prosedur memaparkan urutan langkah sistematis agar suatu kegiatan atau karya berhasil dibuat." },
+        { q: "[Bahasa Indonesia] Kalimat utama yang terletak di awal paragraf disebut paragraf...", opts: ["Deduktif", "Induktif", "Campuran", "Naratif"], a: 0, exp: "Paragraf deduktif menempatkan gagasan pokok di awal lalu diikuti kalimat penjelas." },
+        { q: "[Bahasa Indonesia] Antonim dari kata 'hemat' adalah...", opts: ["Cermat", "Boros", "Teliti", "Sederhana"], a: 1, exp: "Antonim berarti lawan kata; lawan dari hemat adalah boros." }
+      ],
+      "IPAS": [
+        { q: "[IPAS] Rotasi bumi pada porosnya mengakibatkan terjadinya...", opts: ["Pergantian musim", "Siang dan malam", "Gerhana bulan", "Perubahan rasi bintang"], a: 1, exp: "Rotasi bumi (24 jam) membuat bagian bumi yang menghadap matahari mengalami siang dan yang membelakangi malam." },
+        { q: "[IPAS] Energi alternatif yang ramah lingkungan dari tenaga angin disebut...", opts: ["PLTB (Bayu)", "PLTU", "PLTD", "PLTN"], a: 0, exp: "PLTB (Pembangkit Listrik Tenaga Bayu) memanfaatkan hembusan angin sebagai energi terbarukan." },
+        { q: "[IPAS] Gerhana matahari terjadi apabila posisi bulan berada di...", opts: ["Belakang bumi", "Antara matahari dan bumi", "Samping bumi", "Luar tata surya"], a: 1, exp: "Gerhana matahari terjadi saat bulan berada di antara matahari dan bumi sehingga menutup cahaya ke bumi." },
+        { q: "[IPAS] Upaya mencegah abrasi pantai di wilayah laut adalah menanam...", opts: ["Pohon jati", "Hutan bakau (mangrove)", "Kaktus", "Enceng gondok"], a: 1, exp: "Akar pohon bakau mencengkeram tanah pesisir dan meredam hantaman ombak laut." }
       ],
       "PKN": [
-        { q: "[PKN] Persatuan dan kesatuan bangsa tercermin pada Pancasila sila ke-...", opts: ["Satu", "Dua", "Tiga", "Lima"], a: 2 },
-        { q: "[PKN] Menghormati teman yang sedang beribadah di masjid adalah wujud...", opts: ["Toleransi beragama", "Persaingan", "Individualisme", "Kemandirian"], a: 0 }
+        { q: "[PKN] Persatuan dan kesatuan bangsa tercermin pada Pancasila sila ke-...", opts: ["Satu", "Dua", "Tiga", "Lima"], a: 2, exp: "Sila Ketiga berbunyi 'Persatuan Indonesia' yang menekankan rukun dan persatuan." },
+        { q: "[PKN] Menghormati teman yang sedang beribadah di masjid adalah wujud...", opts: ["Toleransi beragama", "Persaingan", "Individualisme", "Kemandirian"], a: 0, exp: "Menghargai ibadah orang lain merupakan sikap toleransi dalam kehidupan bermasyarakat." },
+        { q: "[PKN] Musyawarah untuk mufakat merupakan pengamalan Pancasila sila ke-...", opts: ["Dua", "Tiga", "Empat", "Lima"], a: 2, exp: "Sila Keempat menekankan kerakyatan yang dipimpin oleh hikmat kebijaksanaan dalam permusyawaratan." }
+      ],
+      "SKI": [
+        { q: "[SKI] Khalifah pertama setelah wafatnya Nabi Muhammad SAW adalah...", opts: ["Umar bin Khattab", "Abu Bakar Ash-Shiddiq", "Utsman bin Affan", "Ali bin Abi Thalib"], a: 1, exp: "Abu Bakar Ash-Shiddiq terpilih sebagai khalifah pertama Khulafaur Rasyidin." },
+        { q: "[SKI] Wali Songo yang menyebarkan Islam di Jawa Timur melalui kesenian wayang adalah...", opts: ["Sunan Kalijaga", "Sunan Gresik", "Sunan Ampel", "Sunan Gunung Jati"], a: 0, exp: "Sunan Kalijaga berdakwah secara damai melalui pendekatan budaya lokal seperti wayang kulit." },
+        { q: "[SKI] Peristiwa hijrah Nabi Muhammad SAW dari Makkah ke Madinah menjadi awal kalender...", opts: ["Masehi", "Hijriah", "Saka", "Jawa"], a: 1, exp: "Peristiwa hijrah dijadikan titik awal penanggalan tahun Hijriah oleh umat Islam." }
+      ],
+      "Akidah": [
+        { q: "[Akidah] Asmaul Husna 'Al-Qawiyyu' artinya Allah Maha...", opts: ["Kuat", "Pengampun", "Melihat", "Mendengar"], a: 0, exp: "Al-Qawiyyu menunjukkan kesempurnaan kekuatan Allah Swt. atas seluruh makhluk-Nya." },
+        { q: "[Akidah] Sikap memaafkan kesalahan teman tanpa dendam mencerminkan sifat...", opts: ["Takabur", "Pemaaf & lapang dada", "Riya", "Iri hati"], a: 1, exp: "Memaafkan kesalahan orang lain menjaga persaudaraan dan menenangkan hati." },
+        { q: "[Akidah] Menyayangi hewan dan merawat tumbuhan merupakan wujud syukur atas...", opts: ["Lingkungan ciptaan Allah Swt.", "Kekayaan pribadi", "Kekuatan manusia", "Keberuntungan"], a: 0, exp: "Alam dan isinya adalah ciptaan Allah Swt. yang wajib dirawat dan disyukuri." }
+      ],
+      "Fiqih": [
+        { q: "[Fiqih] Makanan yang halal secara zatnya tetapi diperoleh dengan cara mencuri hukumnya menjadi...", opts: ["Halal", "Haram", "Makruh", "Mubah"], a: 1, exp: "Cara memperoleh yang haram seperti mencuri membuat makanan tersebut tidak halal dikonsumsi." },
+        { q: "[Fiqih] Jual beli yang sah menurut Islam harus memenuhi rukun seperti penjual, pembeli, barang, dan...", opts: ["Ijab kabul (akad)", "Hadiah", "Undian", "Diskon"], a: 0, exp: "Ijab kabul (akad) mengesahkan kesepakatan transaksi antara penjual dan pembeli." },
+        { q: "[Fiqih] Zakat yang wajib dikeluarkan menjelang Hari Raya Idul Fitri disebut zakat...", opts: ["Mal", "Fitrah", "Profesi", "Pertanian"], a: 1, exp: "Zakat fitrah ditunaikan pada bulan Ramadhan sebelum pelaksanaan shalat Idul Fitri." }
+      ],
+      "Qurdis": [
+        { q: "[Qurdis] Surah Al-Alaq ayat 1-5 berisi perintah pertama kali untuk...", opts: ["Bersedekah", "Membaca (Iqra')", "Berpuasa", "Berhaji"], a: 1, exp: "Wahyu pertama diawali perintah 'Iqra' (bacalah) dengan menyebut nama Tuhanmu." },
+        { q: "[Qurdis] Menurut hadits tentang keutamaan memberi, tangan di atas lebih baik daripada...", opts: ["Tangan di bawah", "Tangan di samping", "Tangan terkepal", "Tangan kosong"], a: 0, exp: "Tangan di atas melambangkan yang memberi, sedangkan tangan di bawah yang menerima." },
+        { q: "[Qurdis] Surah Ad-Duha mengajarkan kita untuk tidak menghardik anak...", opts: ["Yatim", "Tetangga", "Sekolah", "Rantau"], a: 0, exp: "Surah Ad-Duha mengingatkan agar kita menyayangi dan tidak menghardik anak yatim." }
+      ],
+      "SBK": [
+        { q: "[SBK] Unsur seni rupa yang terbentuk dari gabungan beberapa garis yang menutup disebut...", opts: ["Bidang", "Titik", "Nada", "Birama"], a: 0, exp: "Garis yang bertemu dan menutup membentuk bidang seperti persegi, segitiga, atau lingkaran." },
+        { q: "[SBK] Tari daerah yang berasal dari Aceh dan dikenal dengan gerakan tepuk tangan cepat adalah...", opts: ["Tari Saman", "Tari Kecak", "Tari Piring", "Tari Reog"], a: 0, exp: "Tari Saman berasal dari Gayo, Aceh, terkenal dengan kekompakan gerak dan syair." },
+        { q: "[SBK] Alat musik tradisional yang dimainkan dengan cara dipetik adalah...", opts: ["Sasando", "Gendang", "Angklung", "Tifa"], a: 0, exp: "Sasando adalah alat musik petik tradisional dari Nusa Tenggara Timur." }
+      ],
+      "Tahfidz": [
+        { q: "[Tahfidz Juz 30] Surah ke-78 dalam Al-Qur'an yang mengawali Juz 30 adalah Surah...", opts: ["An-Naba'", "An-Nas", "Al-Ikhlas", "Al-Falaq"], a: 0, exp: "Juz 30 dimulai dari Surah An-Naba' (surah ke-78) hingga Surah An-Nas (surah ke-114)." },
+        { q: "[Tahfidz Juz 30] Ayat terakhir dalam Juz 30 terdapat pada Surah...", opts: ["Al-Kafirun", "An-Nas", "Al-Lahab", "An-Nashr"], a: 1, exp: "Surah An-Nas (6 ayat) merupakan surah ke-114 sekaligus penutup Al-Qur'an dan Juz 30." },
+        { q: "[Tahfidz Juz 30] Surah Al-Qadr terdiri dari berapa ayat?", opts: ["3 ayat", "5 ayat", "7 ayat", "8 ayat"], a: 1, exp: "Surah Al-Qadr (surah ke-97) terdiri dari 5 ayat tentang malam Lailatul Qadr." }
       ]
     };
 
     const SKINS = [
       { id: "sd_standard", name: "Seragam SD / Muslimah", price: 0, shirt: "#ffffff", bottomMale: "#dc2626", bottomFemale: "#f1f5f9", hijab: "#ffffff", hair: "#1e293b", accent: "#1d4ed8", swatch: "#ef4444" },
+      { id: "olahraga_juara", name: "Kostum Olahraga Kota", price: 15, shirt: "#0ea5e9", bottomMale: "#0f172a", bottomFemale: "#1e293b", hijab: "#e0f2fe", hair: "#0f172a", accent: "#facc15", swatch: "#0ea5e9" },
       { id: "batik_nusantara", name: "Batik Nusantara", price: 20, shirt: "#d97706", bottomMale: "#451a03", bottomFemale: "#78350f", hijab: "#fef3c7", hair: "#292524", accent: "#b45309", swatch: "#f59e0b" },
       { id: "hijau_madrasah", name: "Hijau Madrasah", price: 25, shirt: "#10b981", bottomMale: "#064e3b", bottomFemale: "#047857", hijab: "#d1fae5", hair: "#1e293b", accent: "#059669", swatch: "#10b981" },
-      { id: "biru_pramuka", name: "Biru Pramuka", price: 30, shirt: "#38bdf8", bottomMale: "#1e3a8a", bottomFemale: "#1d4ed8", hijab: "#e0f2fe", hair: "#0f172a", accent: "#0284c7", swatch: "#38bdf8" },
+      { id: "biru_pramuka", name: "Biru Pramuka", price: 30, shirt: "#38bdf8", bottomMale: "#1e3a8a", bottomFemale: "#1d4ed8", hijab: "#e0f2fe", hair: "#0f172a", accent: "#0284c7", swatch: "#2563eb" },
+      { id: "adat_karo_melayu", name: "Busana Adat & Budaya", price: 35, shirt: "#dc2626", bottomMale: "#1e293b", bottomFemale: "#991b1b", hijab: "#fef08a", hair: "#1e293b", accent: "#facc15", swatch: "#e11d48" },
       { id: "ungu_santri", name: "Ungu Santri Cilik", price: 40, shirt: "#a855f7", bottomMale: "#4c1d95", bottomFemale: "#6b21a8", hijab: "#f3e8ff", hair: "#1e1b4b", accent: "#7e22ce", swatch: "#a855f7" },
       { id: "guru_wibawa", name: "Busana Guru (Baju Koko/Jas)", price: 50, shirt: "#0f172a", bottomMale: "#1e293b", bottomFemale: "#334155", hijab: "#fde68a", hair: "#0f172a", accent: "#f59e0b", swatch: "#eab308" }
     ];
@@ -434,6 +485,8 @@
     const WORLD_H = 4800;
     const SPAWN_POINT = { x: 2150, y: 2050 };
     const CAMERA_ZOOM = 1.45;
+    const DAY_NIGHT_CYCLE_SEC = 240;
+    const MAX_HEAR_DIST = 380;
 
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
@@ -441,9 +494,10 @@
     const mctx = minimapCanvas.getContext("2d");
 
     let state = {
-      role: "student", gender: "male", name: "Raka 6C", room: "6C-JUARA", subject: "IPAS",
+      role: "student", gender: "male", name: "Raka 6C", room: "6C-JUARA", subject: "Bahasa_Indo",
       skin: "sd_standard", ownedSkins: ["sd_standard"], coins: 20,
-      isNight: false, running: false, timeLeft: 480, score: 10, quizScore: 10, bonusScore: 0,
+      isNight: false, cycleCountdown: DAY_NIGHT_CYCLE_SEC,
+      running: false, timeLeft: 720, score: 10, quizScore: 10, bonusScore: 0,
       streak: 0, correctCount: 0, trashCount: 0, grandmaCount: 0,
       insideBuilding: null, ridingBoat: null, escortingGrandma: false, musicOn: true, micOn: false,
       minimapOpen: true
@@ -460,6 +514,21 @@
     const LAKE_BRIDGE = { x: 1150, y: 3616, w: 585, h: 68 };
     const HOSPITAL = { x: 1750, y: 1620, w: 260, h: 195, spawnX: 1880, spawnY: 1850 };
 
+    const PARKING_LOT = { x: 2560, y: 2060, w: 280, h: 185, label: "🅿️ Area Parkiran Kota" };
+    const FOOD_STALL = { x: 2890, y: 1760, w: 210, h: 155, doorX: 2995, doorY: 1915, label: "🍜 Tempat Jual Makanan" };
+    const SOCCER_FIELD = { x: 2540, y: 2620, w: 560, h: 360, label: "⚽ Lapangan Bola Kota" };
+    const soccerBall = { x: 2820, y: 2800, vx: 0, vy: 0, r: 12 };
+
+    const ZONE_SIGNS = [
+      { x: 2235, y: 2265, text: "⬆️ Masjid & Rumah | ➡️ Parkiran & Bola" },
+      { x: 2235, y: 2535, text: "⬇️ Danau & Rumah | ➡️ Laut & Kapal" }
+    ];
+
+    const PARK_BENCHES = [
+      { x: 1620, y: 2274 }, { x: 1880, y: 2274 }, { x: 2120, y: 2274 },
+      { x: 2620, y: 2274 }, { x: 3150, y: 2274 }, { x: 3650, y: 2274 }
+    ];
+
     const BRIDGES = [
       { x: 1450, y: 2295, w: 100, h: 210, label: "Jembatan Penyeberangan Barat" },
       { x: 3350, y: 2295, w: 100, h: 210, label: "Jembatan Penyeberangan Timur" },
@@ -475,12 +544,12 @@
     ];
 
     const BUILDINGS = [
-      { id: "mosque1", type: "mosque", subject: "Akidah_QH", name: "Masjid 1 Al-Ikhlas (Akidah & Qur'an Hadits)", x: 820, y: 780, w: 300, h: 230, doorX: 970, doorY: 1010, entryX: 400, entryY: 365, domeColor: "#10b981", wallColor: "#f8fafc" },
-      { id: "mosque2", type: "mosque", subject: "SKI_Fiqih", name: "Masjid 2 An-Nur (SKI & Fiqih)", x: 3250, y: 780, w: 300, h: 230, doorX: 3400, doorY: 1010, entryX: 400, entryY: 365, domeColor: "#f59e0b", wallColor: "#fef3c7" },
-      { id: "costume_house", type: "costume", subject: null, name: "Rumah Kostum (Beli & Ganti Kostum)", x: 2650, y: 1760, w: 220, h: 170, doorX: 2760, doorY: 1930, entryX: 400, entryY: 335, color: "#f472b6", roof: "#be185d", chimney: true },
-      { id: "house1", type: "house", subject: "Matematika", name: "Rumah Belajar Matematika", x: 820, y: 1620, w: 220, h: 170, doorX: 930, doorY: 1790, entryX: 400, entryY: 375, color: "#fbbf24", roof: "#b45309", chimney: true },
-      { id: "house2", type: "house", subject: "Bahasa_Indo", name: "Rumah Literasi Bahasa", x: 3250, y: 1620, w: 220, h: 170, doorX: 3360, doorY: 1790, entryX: 400, entryY: 375, color: "#93c5fd", roof: "#1d4ed8", chimney: true },
-      { id: "house3", type: "house", subject: "PKN", name: "Balai Pancasila (PKN)", x: 3150, y: 3100, w: 230, h: 175, doorX: 3265, doorY: 3275, entryX: 400, entryY: 375, color: "#fde68a", roof: "#047857", chimney: false }
+      { id: "mosque1", type: "mosque", style: "mosque", name: "Masjid 1 Al-Ikhlas (Akidah, Fiqih & Qurdis)", x: 820, y: 780, w: 300, h: 230, doorX: 970, doorY: 1010, entryX: 400, entryY: 365, domeColor: "#10b981", wallColor: "#f8fafc" },
+      { id: "mosque2", type: "mosque", style: "mosque", name: "Masjid 2 An-Nur (SKI & Tahfidz Juz 30)", x: 3250, y: 780, w: 300, h: 230, doorX: 3400, doorY: 1010, entryX: 400, entryY: 365, domeColor: "#f59e0b", wallColor: "#fef3c7" },
+      { id: "costume_house", type: "costume", style: "boutique", name: "Toko Baju / Rumah Kostum", x: 2620, y: 1750, w: 230, h: 175, doorX: 2735, doorY: 1925, entryX: 400, entryY: 335, color: "#fbcfe8", roof: "#db2777", chimney: false },
+      { id: "house1", type: "house", style: "modern_villa", name: "Rumah Modern Kota (Bahasa & PKN)", x: 780, y: 1590, w: 240, h: 185, doorX: 900, doorY: 1775, entryX: 400, entryY: 375, color: "#e2e8f0", roof: "#334155", chimney: false },
+      { id: "house2", type: "house", style: "ruko_shop", name: "Rumah Ruko Kota (SBK & Tahfidz)", x: 3220, y: 1590, w: 245, h: 185, doorX: 3342, doorY: 1775, entryX: 400, entryY: 375, color: "#fef08a", roof: "#1d4ed8", chimney: true },
+      { id: "house3", type: "house", style: "traditional_limas", name: "Rumah Klasik & Balai (IPAS, Akidah, Fiqih)", x: 3120, y: 3080, w: 250, h: 185, doorX: 3245, doorY: 3265, entryX: 400, entryY: 375, color: "#fed7aa", roof: "#7c2d12", chimney: true }
     ];
 
     const GUARD_POSTS = [
@@ -490,26 +559,31 @@
     ];
 
     const QUESTION_SPOTS = [
-      { id: "q_mosque1_out", indoor: null, x: 970, y: 1065, r: 34, reach: 95, subj: "Akidah_QH", label: "❓ Soal Akidah & QH (Masjid 1)" },
-      { id: "q_mosque1_in", indoor: "mosque1", x: 400, y: 255, r: 34, reach: 95, subj: "Akidah_QH", label: "❓ Soal Akidah & QH (Dalam Masjid 1)" },
+      { id: "q_mosque1_out", indoor: null, x: 970, y: 1068, r: 34, reach: 95, subj: "Akidah", label: "❓ Soal Akidah (Masjid 1)" },
+      { id: "q_mosque1_in", indoor: "mosque1", x: 400, y: 255, r: 34, reach: 95, subj: "Qurdis", label: "❓ Soal Qurdis (Dalam Masjid 1)" },
 
-      { id: "q_mosque2_out", indoor: null, x: 3400, y: 1065, r: 34, reach: 95, subj: "SKI_Fiqih", label: "❓ Soal SKI & Fiqih (Masjid 2)" },
-      { id: "q_mosque2_in", indoor: "mosque2", x: 400, y: 255, r: 34, reach: 95, subj: "SKI_Fiqih", label: "❓ Soal SKI & Fiqih (Dalam Masjid 2)" },
+      { id: "q_mosque2_out", indoor: null, x: 3400, y: 1068, r: 34, reach: 95, subj: "SKI", label: "❓ Soal SKI (Masjid 2)" },
+      { id: "q_mosque2_in", indoor: "mosque2", x: 400, y: 255, r: 34, reach: 95, subj: "Tahfidz", label: "❓ Soal Tahfidz Juz 30 (Dalam Masjid 2)" },
 
-      { id: "q_ipas_sea", indoor: null, x: 5120, y: 2400, r: 42, reach: 115, subj: "IPAS", label: "❓ Soal IPAS Sem 2 (Pulau Laut)" },
-      { id: "q_ipas_lake", indoor: null, x: 1150, y: 3650, r: 42, reach: 115, subj: "IPAS", label: "❓ Soal IPAS Sem 2 (Gazebo Tengah Danau)" },
+      { id: "q_costume_shop", indoor: null, x: 2735, y: 1978, r: 32, reach: 90, subj: "SBK", label: "❓ Soal SBK (Toko Baju)" },
+      { id: "q_parking_lot", indoor: null, x: 2700, y: 2155, r: 32, reach: 90, subj: "PKN", label: "❓ Soal PKN (Area Parkiran)" },
+      { id: "q_food_stall", indoor: null, x: 2995, y: 1965, r: 32, reach: 90, subj: "Fiqih", label: "❓ Soal Fiqih (Tempat Jual Makanan)" },
+      { id: "q_soccer_field", indoor: null, x: 2820, y: 2800, r: 34, reach: 95, subj: "IPAS", label: "❓ Soal IPAS (Lapangan Bola)" },
 
-      { id: "q_house1_out", indoor: null, x: 930, y: 1835, r: 32, reach: 90, subj: "Matematika", label: "❓ Soal Matematika" },
-      { id: "q_house1_in", indoor: "house1", x: 400, y: 270, r: 34, reach: 95, subj: "Matematika", label: "❓ Soal Matematika (Dalam Rumah)" },
+      { id: "q_ipas_sea", indoor: null, x: 5120, y: 2400, r: 42, reach: 115, subj: "IPAS", label: "❓ Soal IPAS (Pulau Laut)" },
+      { id: "q_ipas_lake", indoor: null, x: 1150, y: 3650, r: 42, reach: 115, subj: "Fiqih", label: "❓ Soal Fiqih (Gazebo Tengah Danau)" },
 
-      { id: "q_house2_out", indoor: null, x: 3360, y: 1835, r: 32, reach: 90, subj: "Bahasa_Indo", label: "❓ Soal Bahasa Indonesia" },
-      { id: "q_house2_in", indoor: "house2", x: 400, y: 270, r: 34, reach: 95, subj: "Bahasa_Indo", label: "❓ Soal Bahasa Indonesia (Dalam Rumah)" },
+      { id: "q_house1_out", indoor: null, x: 900, y: 1830, r: 32, reach: 90, subj: "Bahasa_Indo", label: "❓ Soal Bahasa Indonesia (Rumah Modern)" },
+      { id: "q_house1_in", indoor: "house1", x: 400, y: 270, r: 34, reach: 95, subj: "PKN", label: "❓ Soal PKN (Dalam Rumah Modern)" },
 
-      { id: "q_house3_out", indoor: null, x: 3265, y: 3320, r: 32, reach: 90, subj: "PKN", label: "❓ Soal PKN" },
-      { id: "q_house3_in", indoor: "house3", x: 400, y: 270, r: 34, reach: 95, subj: "PKN", label: "❓ Soal PKN (Dalam Balai)" }
+      { id: "q_house2_out", indoor: null, x: 3342, y: 1830, r: 32, reach: 90, subj: "SBK", label: "❓ Soal SBK (Rumah Ruko)" },
+      { id: "q_house2_in", indoor: "house2", x: 400, y: 270, r: 34, reach: 95, subj: "Tahfidz", label: "❓ Soal Tahfidz Juz 30 (Dalam Ruko)" },
+
+      { id: "q_house3_out", indoor: null, x: 3245, y: 3320, r: 32, reach: 90, subj: "Fiqih", label: "❓ Soal Fiqih (Rumah Klasik)" },
+      { id: "q_house3_in", indoor: "house3", x: 400, y: 270, r: 34, reach: 95, subj: "IPAS", label: "❓ Soal IPAS (Dalam Rumah Klasik)" }
     ];
 
-    const IPAS_SPOTS = QUESTION_SPOTS.filter(s => s.subj === "IPAS" && s.indoor === null);
+    const WATER_ISLAND_SPOTS = QUESTION_SPOTS.filter(s => (s.id === "q_ipas_sea" || s.id === "q_ipas_lake") && s.indoor === null);
 
     let trees = [];
     let grassTufts = [];
@@ -521,6 +595,7 @@
     let vehicles = [];
     let pocongs = [];
     let nightPredators = [];
+    let birds = [];
     let lastLaughTime = 0;
     let lastRoarTime = 0;
 
@@ -529,6 +604,231 @@
     let remotePeers = {};
     let channel = null;
     let activeQuestionSpot = null;
+
+    // --- SISTEM MIKROFON & AUDIO JARAK DEKAT (PROXIMITY VOICE) ---
+    const clientId = "peer_" + Math.random().toString(36).slice(2, 10);
+    let localMicStream = null;
+    let peerConnections = {}; // remoteClientId -> RTCPeerConnection
+    let remoteAudioNodes = {}; // remoteClientId -> { audioEl, ctx, gainNode, sourceNode }
+
+    function computeProximityGain(otherX, otherY, otherIndoor = null) {
+      if ((state.insideBuilding || null) !== (otherIndoor || null)) return 0;
+      const d = Math.hypot(player.x - otherX, player.y - otherY);
+      if (d >= MAX_HEAR_DIST) return 0;
+      // Kurva halus: makin dekat makin jelas, di batas MAX_HEAR_DIST menjadi 0
+      const ratio = 1 - d / MAX_HEAR_DIST;
+      return Math.max(0, Math.min(1, ratio * ratio));
+    }
+
+    function attachRemoteAudioStream(senderId, stream) {
+      if (remoteAudioNodes[senderId]) {
+        remoteAudioNodes[senderId].audioEl.srcObject = stream;
+        remoteAudioNodes[senderId].audioEl.play().catch(() => {});
+        return;
+      }
+      const audioEl = document.createElement("audio");
+      audioEl.autoplay = true;
+      audioEl.playsInline = true;
+      audioEl.srcObject = stream;
+
+      const actx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      audioCtx = actx;
+      if (actx.state === "suspended") actx.resume().catch(() => {});
+
+      let gainNode = null;
+      try {
+        const sourceNode = actx.createMediaStreamSource(stream);
+        gainNode = actx.createGain();
+        gainNode.gain.value = 0;
+        sourceNode.connect(gainNode);
+        gainNode.connect(actx.destination);
+      } catch {
+        gainNode = null;
+      }
+
+      remoteAudioNodes[senderId] = { audioEl, gainNode };
+      audioEl.play().catch(() => {});
+    }
+
+    function createPeerConnection(remoteId, isInitiator) {
+      if (peerConnections[remoteId]) return peerConnections[remoteId];
+      const pc = new RTCPeerConnection({
+        iceServers: [{ urls: "stun:stun.l.google.com:19302" }]
+      });
+
+      if (localMicStream) {
+        localMicStream.getTracks().forEach(track => {
+          pc.addTrack(track, localMicStream);
+        });
+      }
+
+      pc.onicecandidate = (ev) => {
+        if (ev.candidate) {
+          broadcastState({ type: "WEBRTC_ICE", from: clientId, to: remoteId, candidate: ev.candidate });
+        }
+      };
+
+      pc.ontrack = (ev) => {
+        if (ev.streams && ev.streams[0]) {
+          attachRemoteAudioStream(remoteId, ev.streams[0]);
+        }
+      };
+
+      peerConnections[remoteId] = pc;
+
+      if (isInitiator) {
+        pc.createOffer()
+          .then(offer => pc.setLocalDescription(offer))
+          .then(() => {
+            broadcastState({ type: "WEBRTC_OFFER", from: clientId, to: remoteId, sdp: pc.localDescription });
+          })
+          .catch(() => {});
+      }
+      return pc;
+    }
+
+    async function handleSignalMessage(d) {
+      if (!d.from || d.from === clientId) return;
+      if (d.to && d.to !== clientId) return;
+
+      if (d.type === "MIC_HELLO") {
+        if (state.micOn && localMicStream) {
+          createPeerConnection(d.from, true);
+        }
+      } else if (d.type === "MIC_OFF") {
+        if (remoteAudioNodes[d.from]) {
+          if (remoteAudioNodes[d.from].gainNode) {
+            remoteAudioNodes[d.from].gainNode.gain.setTargetAtTime(0, audioCtx.currentTime, 0.04);
+          }
+          remoteAudioNodes[d.from].audioEl.volume = 0;
+        }
+      } else if (d.type === "WEBRTC_OFFER") {
+        const pc = createPeerConnection(d.from, false);
+        try {
+          await pc.setRemoteDescription(new RTCSessionDescription(d.sdp));
+          const answer = await pc.createAnswer();
+          await pc.setLocalDescription(answer);
+          broadcastState({ type: "WEBRTC_ANSWER", from: clientId, to: d.from, sdp: pc.localDescription });
+        } catch {}
+      } else if (d.type === "WEBRTC_ANSWER") {
+        const pc = peerConnections[d.from];
+        if (pc) {
+          try { await pc.setRemoteDescription(new RTCSessionDescription(d.sdp)); } catch {}
+        }
+      } else if (d.type === "WEBRTC_ICE") {
+        const pc = peerConnections[d.from];
+        if (pc && d.candidate) {
+          try { await pc.addIceCandidate(new RTCIceCandidate(d.candidate)); } catch {}
+        }
+      }
+    }
+
+    function updateProximityAudio() {
+      Object.keys(remoteAudioNodes).forEach(remId => {
+        const entry = remoteAudioNodes[remId];
+        const peer = Object.values(remotePeers).find(p => p.clientId === remId);
+        if (!peer || !peer.micOn) {
+          if (entry.gainNode && audioCtx) {
+            entry.gainNode.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
+          }
+          entry.audioEl.volume = 0;
+          return;
+        }
+        const vol = computeProximityGain(peer.x, peer.y, peer.insideBuilding || null);
+        if (entry.gainNode && audioCtx) {
+          entry.gainNode.gain.setTargetAtTime(vol, audioCtx.currentTime, 0.06);
+          entry.audioEl.volume = 1;
+        } else {
+          entry.audioEl.volume = vol;
+        }
+      });
+    }
+
+    async function toggleMic() {
+      if (!state.micOn) {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast("⚠️ Browser tidak mendukung akses mikrofon di perangkat ini.");
+          return;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+          localMicStream = stream;
+          localMicStream.getAudioTracks().forEach(t => { t.enabled = true; });
+          state.micOn = true;
+          document.getElementById("micLabel").textContent = "Mic: ON";
+          document.getElementById("micPill").classList.add("mic-active");
+
+          // Kirim stream ke peer yang sudah terhubung dan umumkan mic nyala
+          Object.keys(peerConnections).forEach(remId => {
+            const pc = peerConnections[remId];
+            localMicStream.getTracks().forEach(track => {
+              const already = pc.getSenders().some(s => s.track && s.track.kind === "audio");
+              if (!already) pc.addTrack(track, localMicStream);
+            });
+            pc.createOffer()
+              .then(offer => pc.setLocalDescription(offer))
+              .then(() => broadcastState({ type: "WEBRTC_OFFER", from: clientId, to: remId, sdp: pc.localDescription }))
+              .catch(() => {});
+          });
+
+          broadcastState({ type: "MIC_HELLO", from: clientId, name: state.name });
+          showToast("🎙️ Mikrofon NYALA! Suara hanya terdengar oleh yang berada di dekatmu (≤380 px).");
+        } catch {
+          state.micOn = false;
+          document.getElementById("micLabel").textContent = "Mic: OFF";
+          document.getElementById("micPill").classList.remove("mic-active");
+          showToast("🔇 Izin mikrofon ditolak/tidak tersedia. Suara tidak aktif.");
+        }
+      } else {
+        // Matikan mikrofon & hentikan pengiriman suara
+        if (localMicStream) {
+          localMicStream.getTracks().forEach(track => {
+            track.enabled = false;
+            track.stop();
+          });
+          localMicStream = null;
+        }
+        Object.values(peerConnections).forEach(pc => {
+          pc.getSenders().forEach(sender => {
+            try { pc.removeTrack(sender); } catch {}
+          });
+        });
+        state.micOn = false;
+        document.getElementById("micLabel").textContent = "Mic: OFF";
+        document.getElementById("micPill").classList.remove("mic-active");
+        broadcastState({ type: "MIC_OFF", from: clientId, name: state.name });
+        showToast("🔇 Mikrofon DIMATIKAN. Suaramu sekarang tidak terdengar oleh siapa pun.");
+      }
+    }
+
+    function formatSubjectLabel(subj) {
+      const map = {
+        "Bahasa_Indo": "Bahasa Indonesia",
+        "IPAS": "IPAS",
+        "PKN": "PKN",
+        "SKI": "SKI",
+        "Akidah": "Akidah",
+        "Fiqih": "Fiqih",
+        "Qurdis": "Qurdis",
+        "SBK": "SBK",
+        "Tahfidz": "Tahfidz Juz 30",
+        "Guru": "Guru"
+      };
+      return map[subj] || subj;
+    }
+
+    function updateLobbyPreview() {
+      const subj = document.getElementById("stuSubject")?.value || "Bahasa_Indo";
+      const lbl = document.getElementById("previewSubjLabel");
+      if (lbl) lbl.textContent = formatSubjectLabel(subj);
+    }
+
+    function updateWaitStats() {
+      const peerCountEl = document.getElementById("waitPeerCount");
+      if (peerCountEl) {
+        peerCountEl.textContent = String(1 + Object.keys(remotePeers).length);
+      }
+    }
 
     function isTargetCompleted(p) {
       return (p.correctCount || 0) >= 3 && (p.trashCount || 0) >= 4 && (p.grandmaCount || 0) >= 1;
@@ -565,7 +865,7 @@
       const others = Object.values(remotePeers).map(rp => ({
         name: rp.name,
         role: rp.role,
-        subject: rp.role === "teacher" ? "Guru" : (rp.subject || "IPAS"),
+        subject: rp.role === "teacher" ? "Guru" : (rp.subject || "Bahasa_Indo"),
         correctCount: rp.correctCount || 0,
         trashCount: rp.trashCount || 0,
         grandmaCount: rp.grandmaCount || 0,
@@ -578,15 +878,29 @@
     }
 
     function openLiveScoreModal() {
+      renderLiveScoreTable();
+      document.getElementById("liveScoreModal").classList.remove("hidden");
+    }
+
+    function renderLiveScoreTable() {
+      const filterVal = document.getElementById("scoreFilterSubject")?.value || "ALL";
       const tbody = document.getElementById("liveScoreBody");
       tbody.innerHTML = "";
-      const list = getAllParticipants().filter(p => p.role === "student").sort((a, b) => b.score - a.score);
+      const list = getAllParticipants()
+        .filter(p => p.role === "student" && (filterVal === "ALL" || p.subject === filterVal))
+        .sort((a, b) => b.score - a.score);
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:#94a3b8;">Belum ada murid pada filter mata pelajaran ini.</td></tr>`;
+        return;
+      }
+
       list.forEach(p => {
         const done = isTargetCompleted(p);
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td><b>${p.name}</b></td>
-          <td>${p.subject}</td>
+          <td>${formatSubjectLabel(p.subject)}</td>
           <td>${p.correctCount}/3</td>
           <td>♻️${p.trashCount}/4 • 👵${p.grandmaCount}/1</td>
           <td>${p.quizScore}</td>
@@ -596,7 +910,6 @@
         `;
         tbody.appendChild(tr);
       });
-      document.getElementById("liveScoreModal").classList.remove("hidden");
     }
 
     function closeLiveScoreModal() {
@@ -646,7 +959,12 @@
       mctx.fillStyle = "#f59e0b";
       mctx.fillRect(LAKE_BRIDGE.x * sx, LAKE_BRIDGE.y * sy, Math.max(3, LAKE_BRIDGE.w * sx), Math.max(2, LAKE_BRIDGE.h * sy));
 
-      mctx.fillStyle = "#64748b";
+      mctx.fillStyle = "#22c55e";
+      mctx.fillRect(SOCCER_FIELD.x * sx, SOCCER_FIELD.y * sy, Math.max(4, SOCCER_FIELD.w * sx), Math.max(3, SOCCER_FIELD.h * sy));
+      mctx.fillStyle = "#94a3b8";
+      mctx.fillRect(PARKING_LOT.x * sx, PARKING_LOT.y * sy, Math.max(3, PARKING_LOT.w * sx), Math.max(3, PARKING_LOT.h * sy));
+
+      mctx.fillStyle = "#475569";
       mctx.fillRect(0, 2320 * sy, SEA_X * sx, 160 * sy);
       mctx.fillRect(2320 * sx, 0, 160 * sx, mh);
 
@@ -691,6 +1009,7 @@
       if (urlParams.get("room")) document.getElementById("stuRoom").value = urlParams.get("room");
       const baseUrl = window.location.origin + window.location.pathname + "?room=" + document.getElementById("teaRoom").value;
       document.getElementById("shareLink").textContent = baseUrl;
+      updateLobbyPreview();
     }
 
     function switchRole(r) {
@@ -711,7 +1030,9 @@
       state.ownedSkins = ["sd_standard"];
       document.getElementById("loginScreen").classList.add("hidden");
       document.getElementById("waitScreen").classList.remove("hidden");
+      document.getElementById("waitInfo").textContent = `Room: ${state.room} • Mapel: ${formatSubjectLabel(state.subject)} • Menunggu Pak M. Syukri Harahap, S.Pd. atau masuk langsung...`;
       connectRoom();
+      updateWaitStats();
     }
 
     function copyStudentLink() {
@@ -726,11 +1047,12 @@
       state.gender = "male";
       state.name = document.getElementById("teaName").value.trim() || "M. Syukri Harahap, S.Pd.";
       state.room = document.getElementById("teaRoom").value.trim() || "6C-JUARA";
-      state.timeLeft = (parseInt(document.getElementById("teaDuration").value) || 8) * 60;
+      state.timeLeft = (parseInt(document.getElementById("teaDuration").value) || 12) * 60;
       state.isNight = document.getElementById("teaStartTime").value === "night";
+      state.cycleCountdown = DAY_NIGHT_CYCLE_SEC;
       connectRoom();
       enterArena();
-      broadcastState({ type: "START_MATCH", timeLeft: state.timeLeft, isNight: state.isNight });
+      broadcastState({ type: "START_MATCH", timeLeft: state.timeLeft, isNight: state.isNight, cycleCountdown: state.cycleCountdown });
     }
 
     function enterArena() {
@@ -738,13 +1060,14 @@
       document.getElementById("waitScreen").classList.add("hidden");
       document.getElementById("hud").classList.remove("hidden");
       document.getElementById("hudName").textContent = state.name;
-      document.getElementById("hudRole").textContent = state.role === "teacher" ? "GURU" : state.subject;
+      document.getElementById("hudRole").textContent = state.role === "teacher" ? "GURU" : formatSubjectLabel(state.subject);
       document.getElementById("hudCoins").textContent = state.coins;
       updateQuestUI();
       if (state.role === "teacher") document.getElementById("teacherPanel").classList.remove("hidden");
       state.running = true;
       buildWorld();
       initAudioEngine();
+      broadcastState({ type: "MIC_HELLO", from: clientId, name: state.name });
       requestAnimationFrame(gameLoop);
     }
 
@@ -753,21 +1076,34 @@
         channel = new BroadcastChannel("kebun_juara_v2_" + state.room);
         channel.onmessage = (e) => {
           const d = e.data;
+          if (!d) return;
           if (d.type === "START_MATCH" && state.role === "student") {
             state.timeLeft = d.timeLeft;
             state.isNight = d.isNight;
+            state.cycleCountdown = d.cycleCountdown ?? DAY_NIGHT_CYCLE_SEC;
             if (!state.running) enterArena();
           } else if (d.type === "SYNC_ENV" && state.role === "student") {
             state.isNight = d.isNight;
+            state.cycleCountdown = d.cycleCountdown ?? DAY_NIGHT_CYCLE_SEC;
             if (state.isNight) {
               playGhostLaugh();
               playPredatorRoar();
             }
-            showToast(state.isNight ? "🌙 Malam tiba! Pocong, Harimau, Gajah & Dinosaurus keluar!" : "☀️ Siang hari! Semua ancaman malam menghilang.");
+            const reason = d.auto ? "⏰ Siklus 4 menit:" : "👨‍🏫 Guru mengubah waktu:";
+            showToast(state.isNight ? `${reason} 🌙 Mode Malam! Pocong, Harimau, Gajah & Dinosaurus keluar!` : `${reason} ☀️ Mode Siang! Semua ancaman malam menghilang.`);
           } else if (d.type === "END_MATCH") {
             endMatch(true);
           } else if (d.type === "POS") {
             remotePeers[d.name] = d;
+            updateWaitStats();
+          } else if (
+            d.type === "MIC_HELLO" ||
+            d.type === "MIC_OFF" ||
+            d.type === "WEBRTC_OFFER" ||
+            d.type === "WEBRTC_ANSWER" ||
+            d.type === "WEBRTC_ICE"
+          ) {
+            handleSignalMessage(d);
           }
         };
       }
@@ -779,7 +1115,7 @@
 
     function openCostumeModal() {
       if (state.insideBuilding !== "costume_house") {
-        showToast("👗 Kostum hanya bisa dibeli dan diganti di dalam Rumah Kostum!");
+        showToast("👗 Kostum hanya bisa dibeli dan diganti di Toko Baju / Rumah Kostum!");
         return;
       }
       renderWardrobe();
@@ -817,7 +1153,7 @@
           btn.textContent = "Pakai Kostum Ini";
           btn.onclick = () => {
             if (state.insideBuilding !== "costume_house") {
-              showToast("Kostum hanya bisa diganti di dalam Rumah Kostum!");
+              showToast("Kostum hanya bisa diganti di Toko Baju!");
               return;
             }
             state.skin = s.id;
@@ -828,7 +1164,7 @@
           btn.textContent = `Beli (${s.price} 🪙)`;
           btn.onclick = () => {
             if (state.insideBuilding !== "costume_house") {
-              showToast("Kostum hanya bisa dibeli di dalam Rumah Kostum!");
+              showToast("Kostum hanya bisa dibeli di Toko Baju!");
               return;
             }
             if (state.coins < s.price) {
@@ -893,6 +1229,11 @@
         streetLamps.push({ x: 2304, y: ly });
       }
 
+      birds = [];
+      for (let i = 0; i < 14; i++) {
+        birds.push({ x: 500 + i * 320, y: 450 + (i % 4) * 520, vx: 0.9 + (i % 3) * 0.25, wing: i });
+      }
+
       pocongs = [];
       for (let i = 0; i < 12; i++) {
         const ang = (Math.PI * 2 * i) / 12;
@@ -917,13 +1258,13 @@
       }
 
       trees = [];
-      for (let i = 0; i < 210; i++) {
+      for (let i = 0; i < 200; i++) {
         const tx = 140 + Math.random() * (SEA_X - 280);
         const ty = 140 + Math.random() * (WORLD_H - 280);
         if (isOnRoad(tx, ty) || isInLake(tx, ty)) continue;
         if (tx > 740 && tx < 1200 && ty > 700 && ty < 1860) continue;
         if (tx > 3150 && tx < 3620 && ty > 700 && ty < 1860) continue;
-        if (tx > 2600 && tx < 2920 && ty > 1700 && ty < 1980) continue;
+        if (tx > 2500 && tx < 3160 && ty > 1700 && ty < 3020) continue;
         if (tx > 1680 && tx < 2080 && ty > 1550 && ty < 1900) continue;
         trees.push({ x: tx, y: ty, scale: 0.85 + Math.random() * 0.5, type: i % 3 === 0 ? "pine" : "oak" });
       }
@@ -932,8 +1273,8 @@
 
       bots = [
         { name: "Aisyah 6C", role: "student", gender: "female", subject: "IPAS", skin: "sd_standard", x: 2050, y: 2100, facing: 1, phase: 0, correctCount: 3, trashCount: 4, grandmaCount: 1, score: 135, quizScore: 75, bonusScore: 60 },
-        { name: "Bima 6C", role: "student", gender: "male", subject: "Akidah_QH", skin: "batik_nusantara", x: 1000, y: 1080, facing: -1, phase: 1.7, correctCount: 2, trashCount: 2, grandmaCount: 0, score: 80, quizScore: 50, bonusScore: 30 },
-        { name: "Citra 6C", role: "student", gender: "female", subject: "SKI_Fiqih", skin: "hijau_madrasah", x: 3380, y: 1080, facing: 1, phase: 3.1, correctCount: 1, trashCount: 3, grandmaCount: 1, score: 105, quizScore: 30, bonusScore: 75 }
+        { name: "Bima 6C", role: "student", gender: "male", subject: "Akidah", skin: "batik_nusantara", x: 1000, y: 1080, facing: -1, phase: 1.7, correctCount: 2, trashCount: 2, grandmaCount: 0, score: 80, quizScore: 50, bonusScore: 30 },
+        { name: "Citra 6C", role: "student", gender: "female", subject: "Tahfidz", skin: "hijau_madrasah", x: 3380, y: 1080, facing: 1, phase: 3.1, correctCount: 1, trashCount: 3, grandmaCount: 1, score: 105, quizScore: 30, bonusScore: 75 }
       ];
       if (state.role === "student") {
         bots.push({ name: "Pak M. Syukri (Guru)", role: "teacher", gender: "male", subject: "Guru", skin: "guru_wibawa", x: 2120, y: 2050, facing: 1, phase: 0.8, score: 0 });
@@ -952,7 +1293,7 @@
 
     let audioCtx = null;
     let bgmStep = 0;
-    let currentLocationName = "Alun-Alun Desa";
+    let currentLocationName = "Alun-Alun Kota";
 
     function initAudioEngine() {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1003,13 +1344,13 @@
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       const scales = {
-        "Masjid 1 (Akidah & QH)": [329.6, 392.0, 440.0, 523.2],
-        "Masjid 2 (SKI & Fiqih)": [349.2, 440.0, 523.2, 587.3],
+        "Masjid 1 (Akidah, Fiqih & Qurdis)": [329.6, 392.0, 440.0, 523.2],
+        "Masjid 2 (SKI & Tahfidz Juz 30)": [349.2, 440.0, 523.2, 587.3],
         "Lautan Luas": [220.0, 261.6, 329.6, 392.0],
         "Danau Lingkaran": [246.9, 293.7, 369.9, 440.0],
-        "Alun-Alun Desa": [261.6, 329.6, 392.0, 523.2]
+        "Alun-Alun Kota": [261.6, 329.6, 392.0, 523.2]
       };
-      const notes = state.isNight ? [130.8, 155.6, 185.0, 146.8] : (scales[currentLocationName] || scales["Alun-Alun Desa"]);
+      const notes = state.isNight ? [130.8, 155.6, 185.0, 146.8] : (scales[currentLocationName] || scales["Alun-Alun Kota"]);
       osc.type = state.isNight ? "sawtooth" : "triangle";
       osc.frequency.value = notes[bgmStep % notes.length];
       gain.gain.setValueAtTime(0.022, audioCtx.currentTime);
@@ -1060,15 +1401,6 @@
       osc.stop(now + 0.52);
     }
 
-    async function toggleMic() {
-      state.micOn = !state.micOn;
-      document.getElementById("micLabel").textContent = state.micOn ? "Mic: ON" : "Mic: OFF";
-      if (state.micOn && navigator.mediaDevices?.getUserMedia) {
-        try { await navigator.mediaDevices.getUserMedia({ audio: true }); } catch {}
-        showToast("🎙️ Mic jarak dekat aktif!");
-      }
-    }
-
     function toggleMusic() {
       state.musicOn = !state.musicOn;
       document.getElementById("bgmLabel").textContent = state.musicOn ? "Musik: ON" : "Musik: OFF";
@@ -1077,6 +1409,41 @@
     const keys = {};
     window.addEventListener("keydown", e => { keys[e.key.toLowerCase()] = true; if (e.key === " ") interactAction(); });
     window.addEventListener("keyup", e => keys[e.key.toLowerCase()] = false);
+
+    canvas.addEventListener("pointerdown", e => {
+      if (!state.running) return;
+      const rect = canvas.getBoundingClientRect();
+      const sx = e.clientX - rect.left;
+      const sy = e.clientY - rect.top;
+
+      let worldX, worldY;
+      if (state.insideBuilding) {
+        const ox = canvas.width / 2 - 400;
+        const oy = canvas.height / 2 - 300;
+        worldX = sx - ox;
+        worldY = sy - oy;
+      } else {
+        const zoom = CAMERA_ZOOM;
+        const viewW = canvas.width / zoom;
+        const viewH = canvas.height / zoom;
+        const camX = player.x - viewW / 2;
+        const camY = player.y - viewH / 2;
+        worldX = camX + sx / zoom;
+        worldY = camY + sy / zoom;
+      }
+
+      const targetIndoor = state.insideBuilding || null;
+      const clickedSpot = QUESTION_SPOTS.find(sp => sp.indoor === targetIndoor && Math.hypot(worldX - sp.x, worldY - sp.y) <= sp.r + 18);
+      if (clickedSpot) {
+        const distPlayer = Math.hypot(player.x - clickedSpot.x, player.y - clickedSpot.y);
+        if (distPlayer <= clickedSpot.reach) {
+          activeQuestionSpot = clickedSpot;
+          openLocationQuiz();
+        } else {
+          showToast(`🚶 Dekati dulu ${clickedSpot.label}, lalu klik simbolnya!`);
+        }
+      }
+    });
 
     let joyVec = { x: 0, y: 0 };
     const joyZone = document.getElementById("joystick-zone");
@@ -1180,10 +1547,6 @@
           return;
         }
       }
-      if (activeQuestionSpot) {
-        openLocationQuiz();
-        return;
-      }
       for (let i = trashes.length - 1; i >= 0; i--) {
         if (Math.hypot(player.x - trashes[i].x, player.y - trashes[i].y) < 62) {
           const item = trashes.splice(i, 1)[0];
@@ -1199,14 +1562,18 @@
         handleGrandmaOption();
         return;
       }
-      showToast("Dekati pintu rumah/masjid/rumah kostum, simbol ❓, sampah, kapal, atau nenek.");
+      if (activeQuestionSpot) {
+        openLocationQuiz();
+        return;
+      }
+      showToast("Dekati bangunan, simbol ❓ lalu klik simbolnya, atau pungut sampah/bantu nenek.");
     }
 
     function syncDoorButtonState() {
       const btnDoor = document.getElementById("btnDoor");
       if (!btnDoor) return;
       if (state.insideBuilding === "costume_house" && Math.hypot(player.x - 400, player.y - 250) < 110) {
-        btnDoor.textContent = "👗 Buka Lemari Kostum";
+        btnDoor.textContent = "👗 Buka Toko Baju";
         return;
       }
       if (state.insideBuilding) {
@@ -1236,35 +1603,35 @@
       const btn = document.getElementById("btnQuiz");
       if (!btn) return;
       if (activeQuestionSpot) {
-        btn.textContent = "❓ Jawab Soal di Sini!";
+        btn.textContent = "❓ Klik Soal di Sini!";
         btn.classList.add("ready-quiz");
         btn.classList.remove("locked-quiz");
       } else {
-        btn.textContent = "❓ Datangi Simbol Soal";
+        btn.textContent = "❓ Dekati & Klik Simbol";
         btn.classList.remove("ready-quiz");
         btn.classList.add("locked-quiz");
       }
     }
 
+    let quizAnsweredLock = false;
     function openLocationQuiz() {
       if (!activeQuestionSpot) {
-        showToast("❓ Datangi dan dekati dulu simbol pertanyaan (❓) di lokasi mapel!");
+        showToast("❓ Dekati dulu simbol pertanyaan (❓) di lokasi mapel, lalu klik simbolnya!");
         return;
       }
+      quizAnsweredLock = false;
       const spot = activeQuestionSpot;
-      const list = QUIZ_BANK[spot.subj] || QUIZ_BANK["IPAS"];
+      const list = QUIZ_BANK[spot.subj] || QUIZ_BANK["Bahasa_Indo"];
       const qObj = list[Math.floor(Math.random() * list.length)];
-      const labelMap = {
-        "IPAS": "IPAS Kelas 6 Semester 2",
-        "Akidah_QH": "Akidah Akhlak & Qur'an Hadits",
-        "SKI_Fiqih": "SKI & Fiqih",
-        "Matematika": "Matematika Kelas 6",
-        "Bahasa_Indo": "Bahasa Indonesia",
-        "PKN": "Pendidikan Pancasila (PKN)"
-      };
-      document.getElementById("qModalTitle").textContent = `📘 Soal ${labelMap[spot.subj] || spot.subj}`;
+      const subjLabel = formatSubjectLabel(spot.subj);
+      document.getElementById("qModalTitle").textContent = `📘 Soal ${subjLabel}`;
       document.getElementById("qModalSub").textContent = `📍 ${spot.label} (+20 Poin & +20 Koin + Bonus Combo)`;
       document.getElementById("qModalText").textContent = qObj.q;
+
+      const expBox = document.getElementById("qModalExplain");
+      expBox.classList.add("hidden");
+      expBox.textContent = "";
+
       const opts = document.getElementById("qModalOpts");
       opts.innerHTML = "";
       qObj.opts.forEach((o, i) => {
@@ -1272,6 +1639,8 @@
         b.className = "opt-btn";
         b.textContent = `${String.fromCharCode(65 + i)}. ${o}`;
         b.onclick = () => {
+          if (quizAnsweredLock) return;
+          quizAnsweredLock = true;
           if (i === qObj.a) {
             state.streak++;
             state.correctCount++;
@@ -1279,17 +1648,21 @@
             updateQuestUI();
             playRewardFanfare();
             addScore(20 + comboBonus, 0, 20 + comboBonus);
-            if (comboBonus > 0) {
-              showToast(`🔥 Combo ${state.streak}x! +${20 + comboBonus} Poin & +${20 + comboBonus} Koin!`);
-            } else {
-              showToast(`✅ Benar! +20 Poin & +20 Koin (${labelMap[spot.subj] || spot.subj})`);
-            }
+            expBox.textContent = `✅ Benar (+${20 + comboBonus} Poin, +${20 + comboBonus} Koin)! Catatan: ${qObj.exp}`;
+            expBox.classList.remove("hidden");
+            showToast(comboBonus > 0 ? `🔥 Combo ${state.streak}x! +${20 + comboBonus} Poin & Koin!` : `✅ Benar! +20 Poin & +20 Koin (${subjLabel})`);
           } else {
             state.streak = 0;
             updateQuestUI();
-            showToast("❌ Belum tepat, streak reset. Coba soal lainnya!");
+            expBox.textContent = `💡 Jawaban tepat: ${String.fromCharCode(65 + qObj.a)}. ${qObj.opts[qObj.a]} — ${qObj.exp}`;
+            expBox.classList.remove("hidden");
+            showToast("❌ Belum tepat, streak reset. Baca catatan singkat lalu coba lagi!");
           }
-          closeQuizModal();
+          setTimeout(() => {
+            if (!document.getElementById("quizModal").classList.contains("hidden")) {
+              closeQuizModal();
+            }
+          }, 2600);
         };
         opts.appendChild(b);
       });
@@ -1330,14 +1703,24 @@
       showToast(`🏥 ${reasonMsg} Spawn di Rumah Sakit (-20 Poin)!`);
     }
 
-    function toggleDayNight() {
+    function applyDayNightChange(isAuto = false) {
       state.isNight = !state.isNight;
-      broadcastState({ type: "SYNC_ENV", isNight: state.isNight });
+      state.cycleCountdown = DAY_NIGHT_CYCLE_SEC;
+      if (state.role === "teacher") {
+        broadcastState({ type: "SYNC_ENV", isNight: state.isNight, cycleCountdown: state.cycleCountdown, auto: isAuto });
+      }
       if (state.isNight) {
         playGhostLaugh();
         playPredatorRoar();
       }
-      showToast(state.isNight ? "🌙 Mode Malam! Pocong, Harimau, Gajah & Dinosaurus keluar!" : "☀️ Mode Siang! Semua ancaman malam menghilang.");
+      const prefix = isAuto ? "⏰ Siklus 4 menit:" : "👨‍🏫 Mode diubah:";
+      showToast(state.isNight
+        ? `${prefix} 🌙 Mode Malam! Pocong, Harimau, Gajah & Dinosaurus keluar!`
+        : `${prefix} ☀️ Mode Siang! Semua ancaman malam menghilang.`);
+    }
+
+    function toggleDayNight() {
+      applyDayNightChange(false);
     }
 
     let inspectIdx = 0;
@@ -1373,7 +1756,7 @@
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td><b>${p.name}</b></td>
-          <td>${p.subject}</td>
+          <td>${formatSubjectLabel(p.subject)}</td>
           <td>${p.correctCount} Soal • ♻️${p.trashCount} • 👵${p.grandmaCount}</td>
           <td>${p.quizScore}</td>
           <td>${p.bonusScore}</td>
@@ -1392,7 +1775,7 @@
         const done = isTargetCompleted(p) ? "Tuntas" : "Belum";
         lines.push([
           `"${p.name}"`,
-          `"${p.subject}"`,
+          `"${formatSubjectLabel(p.subject)}"`,
           p.correctCount,
           p.trashCount,
           p.grandmaCount,
@@ -1423,6 +1806,18 @@
           const m = String(Math.floor(state.timeLeft / 60)).padStart(2, "0");
           const s = String(state.timeLeft % 60).padStart(2, "0");
           document.getElementById("hudTimer").textContent = `${m}:${s}`;
+
+          if (state.cycleCountdown > 1) {
+            state.cycleCountdown--;
+          } else {
+            applyDayNightChange(true);
+          }
+          const cm = String(Math.floor(state.cycleCountdown / 60)).padStart(2, "0");
+          const cs = String(state.cycleCountdown % 60).padStart(2, "0");
+          const cycleEl = document.getElementById("cycleInfo");
+          if (cycleEl) {
+            cycleEl.textContent = `Otomatis ${state.isNight ? "Siang" : "Malam"}: ${cm}:${cs}`;
+          }
         } else {
           endMatch();
           return;
@@ -1436,6 +1831,12 @@
         }
       }
 
+      birds.forEach(bd => {
+        bd.x += bd.vx;
+        bd.wing += 0.16;
+        if (bd.x > SEA_X - 60) bd.x = 120;
+      });
+
       let mx = joyVec.x;
       let my = joyVec.y;
       if (keys["w"] || keys["arrowup"]) my -= 1;
@@ -1443,7 +1844,7 @@
       if (keys["a"] || keys["arrowleft"]) mx -= 1;
       if (keys["d"] || keys["arrowright"]) mx += 1;
 
-      const onIsland = IPAS_SPOTS.some(sp => Math.hypot(player.x - sp.x, player.y - sp.y) < sp.r + 14);
+      const onIsland = WATER_ISLAND_SPOTS.some(sp => Math.hypot(player.x - sp.x, player.y - sp.y) < sp.r + 14);
       const onLakeBridge = isOnLakeBridge(player.x, player.y);
       const inWaterRaw = !state.insideBuilding && !onIsland && !onLakeBridge && (isInSea(player.x) || isInLake(player.x, player.y));
       player.inWater = inWaterRaw && !state.ridingBoat;
@@ -1476,6 +1877,19 @@
       } else {
         player.x = Math.max(35, Math.min(WORLD_W - 35, player.x));
         player.y = Math.max(35, Math.min(WORLD_H - 35, player.y));
+
+        const distBall = Math.hypot(player.x - soccerBall.x, player.y - soccerBall.y);
+        if (distBall < player.r + soccerBall.r + 6) {
+          const ang = Math.atan2(soccerBall.y - player.y, soccerBall.x - player.x);
+          soccerBall.vx = Math.cos(ang) * 6.5;
+          soccerBall.vy = Math.sin(ang) * 6.5;
+        }
+        soccerBall.x += soccerBall.vx;
+        soccerBall.y += soccerBall.vy;
+        soccerBall.vx *= 0.92;
+        soccerBall.vy *= 0.92;
+        soccerBall.x = Math.max(SOCCER_FIELD.x + 18, Math.min(SOCCER_FIELD.x + SOCCER_FIELD.w - 18, soccerBall.x));
+        soccerBall.y = Math.max(SOCCER_FIELD.y + 18, Math.min(SOCCER_FIELD.y + SOCCER_FIELD.h - 18, soccerBall.y));
 
         if (state.ridingBoat) {
           const b = boats.find(item => item.id === state.ridingBoat);
@@ -1616,6 +2030,8 @@
         if (Math.abs(b.x - prevX) > 0.05) b.facing = b.x - prevX > 0 ? 1 : -1;
       });
 
+      updateProximityAudio();
+
       activeQuestionSpot = findNearbyQuestionSpot();
       syncQuizButtonState();
       syncDoorButtonState();
@@ -1631,18 +2047,27 @@
         currentLocationName = "Jembatan Danau";
       } else if (isInLake(player.x, player.y)) {
         currentLocationName = "Danau Lingkaran";
+      } else if (player.x >= SOCCER_FIELD.x && player.x <= SOCCER_FIELD.x + SOCCER_FIELD.w && player.y >= SOCCER_FIELD.y && player.y <= SOCCER_FIELD.y + SOCCER_FIELD.h) {
+        currentLocationName = SOCCER_FIELD.label;
+      } else if (player.x >= PARKING_LOT.x && player.x <= PARKING_LOT.x + PARKING_LOT.w && player.y >= PARKING_LOT.y && player.y <= PARKING_LOT.y + PARKING_LOT.h) {
+        currentLocationName = PARKING_LOT.label;
       } else if (Math.hypot(player.x - 970, player.y - 910) < 300) {
-        currentLocationName = "Masjid 1 (Akidah & QH)";
+        currentLocationName = "Masjid 1 (Akidah, Fiqih & Qurdis)";
       } else if (Math.hypot(player.x - 3400, player.y - 910) < 300) {
-        currentLocationName = "Masjid 2 (SKI & Fiqih)";
+        currentLocationName = "Masjid 2 (SKI & Tahfidz Juz 30)";
       } else {
-        currentLocationName = "Alun-Alun Desa";
+        currentLocationName = "Alun-Alun Kota";
       }
 
-      document.getElementById("hudStatus").textContent = `${state.isNight ? "🌙 Malam" : "☀️ Siang"} • 📍 ${currentLocationName} ${player.safe ? "🛡️ Aman" : "⚠️ Bahaya"}`;
+      const cm = String(Math.floor(state.cycleCountdown / 60)).padStart(2, "0");
+      const cs = String(state.cycleCountdown % 60).padStart(2, "0");
+      const timeLabel = state.isNight ? `🌙 Malam (Siang ${cm}:${cs})` : `☀️ Siang (Malam ${cm}:${cs})`;
+      document.getElementById("hudStatus").textContent = `${timeLabel} • 📍 ${currentLocationName} ${player.safe ? "🛡️ Aman" : "⚠️ Bahaya"}`;
+
       broadcastState({
-        type: "POS", name: state.name, role: state.role, gender: state.gender, subject: state.subject, skin: state.skin,
-        x: player.x, y: player.y, facing: player.facing, moving: player.moving, walkPhase: player.walkPhase,
+        type: "POS", clientId, name: state.name, role: state.role, gender: state.gender, subject: state.subject, skin: state.skin,
+        x: player.x, y: player.y, insideBuilding: state.insideBuilding, micOn: state.micOn,
+        facing: player.facing, moving: player.moving, walkPhase: player.walkPhase,
         score: state.score, quizScore: state.quizScore, bonusScore: state.bonusScore,
         correctCount: state.correctCount, trashCount: state.trashCount, grandmaCount: state.grandmaCount
       });
@@ -1654,6 +2079,215 @@
     }
     window.addEventListener("resize", resize);
     resize();
+
+    function drawCompassArrow() {
+      if (state.insideBuilding || state.role !== "student") return;
+      let targetX = null, targetY = null, arrowColor = "#fde047";
+
+      if (state.escortingGrandma) {
+        targetX = grandma.dropOffX;
+        targetY = grandma.dropOffY;
+        arrowColor = "#4ade80";
+      } else if (state.correctCount < 3) {
+        const mySpots = QUESTION_SPOTS.filter(sp => sp.indoor === null && sp.subj === state.subject);
+        const pool = mySpots.length > 0 ? mySpots : QUESTION_SPOTS.filter(sp => sp.indoor === null);
+        let best = null, bestD = Infinity;
+        pool.forEach(sp => {
+          const d = Math.hypot(sp.x - player.x, sp.y - player.y);
+          if (d < bestD) { bestD = d; best = sp; }
+        });
+        if (best && bestD > 95) {
+          targetX = best.x;
+          targetY = best.y;
+          arrowColor = "#fde047";
+        }
+      }
+
+      if (targetX === null || targetY === null) return;
+      const ang = Math.atan2(targetY - player.y, targetX - player.x);
+      const distR = 38;
+      const ax = player.x + Math.cos(ang) * distR;
+      const ay = player.y + Math.sin(ang) * distR;
+
+      ctx.save();
+      ctx.translate(ax, ay);
+      ctx.rotate(ang);
+      ctx.fillStyle = arrowColor;
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(8, 0);
+      ctx.lineTo(-5, -5.5);
+      ctx.lineTo(-2.5, 0);
+      ctx.lineTo(-5, 5.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawSidewalks() {
+      ctx.save();
+      ctx.fillStyle = "#cbd5e1";
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 2;
+
+      ctx.fillRect(0, 2292, SEA_X - 28, 28);
+      ctx.strokeRect(0, 2292, SEA_X - 28, 28);
+      ctx.fillRect(0, 2480, SEA_X - 28, 28);
+      ctx.strokeRect(0, 2480, SEA_X - 28, 28);
+
+      ctx.fillRect(2292, 0, 28, WORLD_H);
+      ctx.strokeRect(2292, 0, 28, WORLD_H);
+      ctx.fillRect(2480, 0, 28, WORLD_H);
+      ctx.strokeRect(2480, 0, 28, WORLD_H);
+
+      ctx.fillRect(2720, 1925, 30, 145);
+      ctx.strokeRect(2720, 1925, 30, 145);
+      ctx.fillRect(2980, 1915, 30, 155);
+      ctx.strokeRect(2980, 1915, 30, 155);
+
+      ctx.strokeStyle = "rgba(100, 116, 139, 0.35)";
+      ctx.lineWidth = 1;
+      for (let tx = 40; tx < SEA_X - 50; tx += 45) {
+        ctx.beginPath();
+        ctx.moveTo(tx, 2292); ctx.lineTo(tx, 2320);
+        ctx.moveTo(tx, 2480); ctx.lineTo(tx, 2508);
+        ctx.stroke();
+      }
+
+      PARK_BENCHES.forEach(bn => {
+        ctx.fillStyle = "#92400e";
+        ctx.strokeStyle = "#451a03";
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(bn.x - 14, bn.y + 4, 28, 8);
+        ctx.strokeRect(bn.x - 14, bn.y + 4, 28, 8);
+        ctx.fillStyle = "#334155";
+        ctx.fillRect(bn.x - 12, bn.y + 12, 4, 5);
+        ctx.fillRect(bn.x + 8, bn.y + 12, 4, 5);
+      });
+
+      ZONE_SIGNS.forEach(zs => {
+        ctx.fillStyle = "#1e293b";
+        ctx.strokeStyle = "#facc15";
+        ctx.lineWidth = 1.6;
+        ctx.fillRect(zs.x - 95, zs.y - 16, 190, 20);
+        ctx.strokeRect(zs.x - 95, zs.y - 16, 190, 20);
+        ctx.fillStyle = "#fef08a";
+        ctx.font = "bold 9.5px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(zs.text, zs.x, zs.y - 3);
+      });
+
+      ctx.restore();
+    }
+
+    function drawParkingLot() {
+      ctx.save();
+      ctx.fillStyle = "#475569";
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 3;
+      ctx.fillRect(PARKING_LOT.x, PARKING_LOT.y, PARKING_LOT.w, PARKING_LOT.h);
+      ctx.strokeRect(PARKING_LOT.x, PARKING_LOT.y, PARKING_LOT.w, PARKING_LOT.h);
+
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 4; i++) {
+        const sx = PARKING_LOT.x + 22 + i * 62;
+        ctx.strokeRect(sx, PARKING_LOT.y + 18, 48, 56);
+        ctx.strokeRect(sx, PARKING_LOT.y + 105, 48, 56);
+      }
+
+      ctx.fillStyle = "#38bdf8";
+      ctx.fillRect(PARKING_LOT.x + 28, PARKING_LOT.y + 26, 36, 40);
+      ctx.fillStyle = "#fb923c";
+      ctx.fillRect(PARKING_LOT.x + 90, PARKING_LOT.y + 26, 36, 40);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 12px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(PARKING_LOT.label, PARKING_LOT.x + PARKING_LOT.w / 2, PARKING_LOT.y - 8);
+      ctx.restore();
+    }
+
+    function drawFoodStall() {
+      ctx.save();
+      ctx.fillStyle = "#fef3c7";
+      ctx.strokeStyle = "#92400e";
+      ctx.lineWidth = 2.5;
+      ctx.fillRect(FOOD_STALL.x, FOOD_STALL.y, FOOD_STALL.w, FOOD_STALL.h);
+      ctx.strokeRect(FOOD_STALL.x, FOOD_STALL.y, FOOD_STALL.w, FOOD_STALL.h);
+
+      const stripeColors = ["#ef4444", "#ffffff"];
+      const sw = (FOOD_STALL.w + 16) / 8;
+      for (let i = 0; i < 8; i++) {
+        ctx.fillStyle = stripeColors[i % 2];
+        ctx.fillRect(FOOD_STALL.x - 8 + i * sw, FOOD_STALL.y - 24, sw, 26);
+      }
+      ctx.strokeStyle = "#78350f";
+      ctx.strokeRect(FOOD_STALL.x - 8, FOOD_STALL.y - 24, FOOD_STALL.w + 16, 26);
+
+      ctx.fillStyle = "#f59e0b";
+      ctx.fillRect(FOOD_STALL.x + 22, FOOD_STALL.y + 34, 76, 36);
+      ctx.fillStyle = "#10b981";
+      ctx.beginPath(); ctx.arc(FOOD_STALL.x + 42, FOOD_STALL.y + 52, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ef4444";
+      ctx.beginPath(); ctx.arc(FOOD_STALL.x + 72, FOOD_STALL.y + 52, 8, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = "#78350f";
+      ctx.fillRect(FOOD_STALL.doorX - 18, FOOD_STALL.doorY - 32, 36, 32);
+
+      ctx.fillStyle = "#fef08a";
+      ctx.font = "bold 12px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(FOOD_STALL.label, FOOD_STALL.x + FOOD_STALL.w / 2, FOOD_STALL.y + FOOD_STALL.h + 18);
+      ctx.restore();
+    }
+
+    function drawSoccerField() {
+      ctx.save();
+      const fx = SOCCER_FIELD.x;
+      const fy = SOCCER_FIELD.y;
+      const fw = SOCCER_FIELD.w;
+      const fh = SOCCER_FIELD.h;
+
+      ctx.fillStyle = "#16a34a";
+      ctx.strokeStyle = "#f8fafc";
+      ctx.lineWidth = 3.5;
+      ctx.fillRect(fx, fy, fw, fh);
+      ctx.strokeRect(fx, fy, fw, fh);
+
+      ctx.beginPath();
+      ctx.moveTo(fx + fw / 2, fy);
+      ctx.lineTo(fx + fw / 2, fy + fh);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(fx + fw / 2, fy + fh / 2, 54, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeRect(fx, fy + fh * 0.25, 76, fh * 0.5);
+      ctx.strokeRect(fx + fw - 76, fy + fh * 0.25, 76, fh * 0.5);
+
+      ctx.fillStyle = "rgba(255,255,255,0.25)";
+      ctx.fillRect(fx - 22, fy + fh * 0.36, 22, fh * 0.28);
+      ctx.strokeRect(fx - 22, fy + fh * 0.36, 22, fh * 0.28);
+      ctx.fillRect(fx + fw, fy + fh * 0.36, 22, fh * 0.28);
+      ctx.strokeRect(fx + fw, fy + fh * 0.36, 22, fh * 0.28);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(soccerBall.x, soccerBall.y, soccerBall.r, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 13px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(SOCCER_FIELD.label, fx + fw / 2, fy - 10);
+      ctx.restore();
+    }
 
     function drawMountain(mt) {
       ctx.save();
@@ -1736,39 +2370,51 @@
       ctx.fillRect(b.x, b.y, b.w, b.h);
       ctx.strokeRect(b.x, b.y, b.w, b.h);
 
-      ctx.fillStyle = "rgba(15, 23, 42, 0.16)";
-      ctx.fillRect(b.x, b.y + b.h - 28, b.w, 28);
+      if (b.style === "modern_villa") {
+        ctx.fillStyle = b.roof;
+        ctx.fillRect(b.x - 10, b.y - 18, b.w + 20, 22);
+        ctx.strokeRect(b.x - 10, b.y - 18, b.w + 20, 22);
+        ctx.fillStyle = "#38bdf8";
+        ctx.fillRect(b.x + 22, b.y + 28, 68, 44);
+        ctx.strokeRect(b.x + 22, b.y + 28, 68, 44);
+        ctx.fillRect(b.x + b.w - 90, b.y + 28, 68, 44);
+        ctx.strokeRect(b.x + b.w - 90, b.y + 28, 68, 44);
+      } else if (b.style === "ruko_shop" || b.style === "boutique") {
+        ctx.fillStyle = b.roof;
+        ctx.fillRect(b.x - 8, b.y - 24, b.w + 16, 28);
+        ctx.strokeRect(b.x - 8, b.y - 24, b.w + 16, 28);
+        ctx.fillStyle = "#fde047";
+        ctx.fillRect(b.x + 26, b.y + 12, b.w - 52, 20);
+        ctx.strokeRect(b.x + 26, b.y + 12, b.w - 52, 20);
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 10px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(b.type === "costume" ? "TOKO BAJU" : "RUKO KOTA", b.x + b.w / 2, b.y + 25);
 
-      ctx.fillStyle = b.roof;
-      ctx.beginPath();
-      ctx.moveTo(b.x - 16, b.y + 4);
-      ctx.lineTo(b.x + b.w / 2, b.y - 56);
-      ctx.lineTo(b.x + b.w + 16, b.y + 4);
-      ctx.closePath();
-      ctx.fill(); ctx.stroke();
-
-      ctx.strokeStyle = "rgba(255,255,255,0.22)";
-      ctx.lineWidth = 1.5;
-      for (let ry = b.y - 38; ry < b.y - 4; ry += 11) {
+        [[b.x + 22, b.y + 44], [b.x + b.w - 66, b.y + 44]].forEach(([wx, wy]) => {
+          ctx.fillStyle = state.isNight ? "#fde047" : "#bae6fd";
+          ctx.fillRect(wx, wy, 44, 34);
+          ctx.strokeRect(wx, wy, 44, 34);
+        });
+      } else {
+        ctx.fillStyle = b.roof;
         ctx.beginPath();
-        ctx.moveTo(b.x + 12, ry);
-        ctx.lineTo(b.x + b.w - 12, ry);
-        ctx.stroke();
+        ctx.moveTo(b.x - 18, b.y + 4);
+        ctx.lineTo(b.x + b.w / 2, b.y - 58);
+        ctx.lineTo(b.x + b.w + 18, b.y + 4);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        [[b.x + 24, b.y + 34], [b.x + b.w - 64, b.y + 34]].forEach(([wx, wy]) => {
+          ctx.fillStyle = state.isNight ? "#fde047" : "#bae6fd";
+          ctx.fillRect(wx, wy, 40, 36);
+          ctx.strokeRect(wx, wy, 40, 36);
+          ctx.beginPath();
+          ctx.moveTo(wx + 20, wy); ctx.lineTo(wx + 20, wy + 36);
+          ctx.moveTo(wx, wy + 18); ctx.lineTo(wx + 40, wy + 18);
+          ctx.stroke();
+        });
       }
-
-      [[b.x + 24, b.y + 34], [b.x + b.w - 64, b.y + 34]].forEach(([wx, wy]) => {
-        ctx.fillStyle = state.isNight ? "#fde047" : "#bae6fd";
-        ctx.strokeStyle = "#0f172a";
-        ctx.lineWidth = 2;
-        ctx.fillRect(wx, wy, 40, 36);
-        ctx.strokeRect(wx, wy, 40, 36);
-        ctx.beginPath();
-        ctx.moveTo(wx + 20, wy); ctx.lineTo(wx + 20, wy + 36);
-        ctx.moveTo(wx, wy + 18); ctx.lineTo(wx + 40, wy + 18);
-        ctx.stroke();
-        ctx.fillStyle = "#ea580c";
-        ctx.fillRect(wx + 8, wy + 36, 24, 7);
-      });
 
       ctx.fillStyle = "#64748b";
       ctx.fillRect(b.doorX - 24, b.doorY - 4, 48, 8);
@@ -1777,8 +2423,6 @@
       ctx.lineWidth = 2.2;
       ctx.fillRect(b.doorX - 18, b.doorY - 42, 36, 38);
       ctx.strokeRect(b.doorX - 18, b.doorY - 42, 36, 38);
-      ctx.strokeRect(b.doorX - 12, b.doorY - 36, 10, 12);
-      ctx.strokeRect(b.doorX + 2, b.doorY - 36, 10, 12);
       ctx.fillStyle = "#facc15";
       ctx.beginPath();
       ctx.arc(b.doorX + 12, b.doorY - 21, 3, 0, Math.PI * 2);
@@ -1820,11 +2464,6 @@
       ctx.fillStyle = "#d97706";
       ctx.fillRect(bx, by + 2, bw, 6);
       ctx.fillRect(bx, by + bh - 8, bw, 6);
-      for (let px = bx + 12; px < bx + bw; px += 42) {
-        ctx.fillStyle = "#78350f";
-        ctx.fillRect(px - 3, by, 6, 10);
-        ctx.fillRect(px - 3, by + bh - 10, 6, 10);
-      }
 
       ctx.fillStyle = "#fef08a";
       ctx.font = "bold 11px sans-serif";
@@ -1956,7 +2595,7 @@
 
       ctx.beginPath();
       ctx.arc(0, 0, sp.reach, 0, Math.PI * 2);
-      ctx.fillStyle = isNear ? "rgba(250, 204, 21, 0.20)" : "rgba(250, 204, 21, 0.07)";
+      ctx.fillStyle = isNear ? "rgba(250, 204, 21, 0.22)" : "rgba(250, 204, 21, 0.07)";
       ctx.fill();
       ctx.setLineDash([6, 6]);
       ctx.strokeStyle = isNear ? "#fde047" : "rgba(254, 240, 138, 0.45)";
@@ -1982,11 +2621,11 @@
       ctx.textBaseline = "alphabetic";
       ctx.font = "bold 11px sans-serif";
       ctx.fillStyle = "#ffffff";
-      ctx.fillText(isNear ? `${sp.label} (Siap Jawab!)` : sp.label, 0, -sp.r - 8);
+      ctx.fillText(isNear ? `${sp.label} (Klik Soal!)` : sp.label, 0, -sp.r - 8);
       ctx.restore();
     }
 
-    function drawCharacter(x, y, skinId, label, phase, isMoving, facing, isTeacher, micDistance, gender = "male") {
+    function drawCharacter(x, y, skinId, label, phase, isMoving, facing, isTeacher, micDistance, gender = "male", micActive = false) {
       const s = SKINS.find(item => item.id === skinId) || SKINS[0];
       const dir = facing === -1 ? -1 : 1;
       const isMuslimah = !isTeacher && gender === "female";
@@ -2002,6 +2641,14 @@
         ctx.fillStyle = "rgba(56, 189, 248, 0.12)";
         ctx.fill();
         ctx.strokeStyle = "rgba(56, 189, 248, 0.5)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      if (micActive) {
+        ctx.beginPath();
+        ctx.arc(0, 0, 28 + Math.sin(phase * 2) * 3, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(74, 222, 128, 0.75)";
         ctx.lineWidth = 2;
         ctx.stroke();
       }
@@ -2136,11 +2783,16 @@
       ctx.fillStyle = isTeacher ? "#38bdf8" : "#ffffff";
       ctx.fillText(label, 0, -34);
 
-      if (micDistance !== null && micDistance < 380) {
-        const vol = Math.max(10, Math.round((1 - micDistance / 380) * 100));
-        ctx.font = "10px sans-serif";
-        ctx.fillStyle = "#4ade80";
-        ctx.fillText(`🔊 ${vol}%`, 0, -47);
+      if (micActive) {
+        ctx.font = "bold 10px sans-serif";
+        if (micDistance !== null) {
+          const volPct = Math.round(computeProximityGain(x, y, state.insideBuilding) * 100);
+          ctx.fillStyle = volPct > 0 ? "#4ade80" : "#94a3b8";
+          ctx.fillText(volPct > 0 ? `🎙️ Terdengar (${volPct}%)` : "🔇 Di luar jangkauan", 0, -47);
+        } else {
+          ctx.fillStyle = "#4ade80";
+          ctx.fillText("🎙️ Mic ON (Radius 380px)", 0, -47);
+        }
       }
       ctx.restore();
     }
@@ -2355,11 +3007,6 @@
           ctx.lineWidth = 1.5;
           ctx.strokeRect(140, sy, 520, 45);
         }
-        const chandelier = ctx.createRadialGradient(400, 260, 10, 400, 260, 260);
-        chandelier.addColorStop(0, "rgba(254, 240, 138, 0.35)");
-        chandelier.addColorStop(1, "rgba(254, 240, 138, 0)");
-        ctx.fillStyle = chandelier;
-        ctx.fillRect(100, 100, 600, 420);
       } else if (isCostume) {
         ctx.fillStyle = "#be185d";
         ctx.fillRect(320, 190, 160, 90);
@@ -2369,7 +3016,7 @@
         ctx.fillStyle = "#fff";
         ctx.font = "bold 14px sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText("👗 LEMARI & KASIR KOSTUM", 400, 228);
+        ctx.fillText("👗 LEMARI & KASIR TOKO BAJU", 400, 228);
         ctx.font = "12px sans-serif";
         ctx.fillText("(Tekan Interaksi untuk Beli/Ganti)", 400, 252);
       } else {
@@ -2398,7 +3045,7 @@
       ctx.fillText(`🛡️ ${b ? b.name : "Ruangan"} (Aman dari Malam)`, 400, 122);
       ctx.fillText("PINTU KELUAR (Tekan Interaksi)", 400, 495);
 
-      drawCharacter(player.x, player.y, state.skin, state.name, player.walkPhase, player.moving, player.facing, state.role === "teacher", null, state.gender);
+      drawCharacter(player.x, player.y, state.skin, state.name, player.walkPhase, player.moving, player.facing, state.role === "teacher", null, state.gender, state.micOn);
       ctx.restore();
       drawMinimap();
     }
@@ -2463,9 +3110,25 @@
       ctx.lineWidth = 14;
       ctx.stroke();
 
+      ctx.strokeStyle = "rgba(186, 230, 253, 0.28)";
+      ctx.lineWidth = 1.6;
+      const waveShift = Math.sin(nowMs * 0.002) * 14;
+      for (let wy = 400; wy < WORLD_H - 300; wy += 420) {
+        ctx.beginPath();
+        ctx.moveTo(SEA_X + 120 + waveShift, wy);
+        ctx.quadraticCurveTo(SEA_X + 150 + waveShift, wy - 7, SEA_X + 180 + waveShift, wy);
+        ctx.stroke();
+      }
+      for (let ly = LAKE.y - 340; ly <= LAKE.y + 340; ly += 220) {
+        ctx.beginPath();
+        ctx.moveTo(LAKE.x - 160 - waveShift, ly);
+        ctx.quadraticCurveTo(LAKE.x - 130 - waveShift, ly - 6, LAKE.x - 100 - waveShift, ly);
+        ctx.stroke();
+      }
+
       drawLakeBridge();
 
-      IPAS_SPOTS.forEach(sp => {
+      WATER_ISLAND_SPOTS.forEach(sp => {
         ctx.fillStyle = "#f59e0b";
         ctx.beginPath();
         ctx.arc(sp.x, sp.y, sp.r + 32, 0, Math.PI * 2);
@@ -2475,15 +3138,17 @@
         ctx.stroke();
       });
 
-      ctx.fillStyle = "#94a3b8";
-      ctx.fillRect(0, 2310, SEA_X - 28, 180);
-      ctx.fillRect(2310, 0, 180, WORLD_H);
       ctx.fillStyle = "#334155";
       ctx.fillRect(0, 2320, SEA_X - 28, 160);
       ctx.fillRect(2320, 0, 160, WORLD_H);
       ctx.fillStyle = "#f8fafc";
       for (let rx = 40; rx < SEA_X - 50; rx += 95) ctx.fillRect(rx, 2396, 48, 8);
       for (let ry = 40; ry < WORLD_H - 40; ry += 95) ctx.fillRect(2396, ry, 8, 48);
+
+      drawSidewalks();
+      drawParkingLot();
+      drawFoodStall();
+      drawSoccerField();
 
       streetLamps.forEach(drawStreetLamp);
 
@@ -2650,16 +3315,29 @@
 
       bots.forEach((b, i) => {
         const dist = Math.hypot(player.x - b.x, player.y - b.y);
-        drawCharacter(b.x, b.y, b.skin, b.name, nowMs * 0.0095 + (b.phase || i), true, b.facing || 1, b.role === "teacher", dist, b.gender || "male");
+        drawCharacter(b.x, b.y, b.skin, b.name, nowMs * 0.0095 + (b.phase || i), true, b.facing || 1, b.role === "teacher", dist, b.gender || "male", false);
       });
 
       Object.values(remotePeers).forEach(rp => {
-        if (rp.name === state.name) return;
+        if (rp.name === state.name || rp.insideBuilding) return;
         const dist = Math.hypot(player.x - rp.x, player.y - rp.y);
-        drawCharacter(rp.x, rp.y, rp.skin, rp.name, rp.walkPhase || nowMs * 0.0095, !!rp.moving, rp.facing || 1, rp.role === "teacher", dist, rp.gender || "male");
+        drawCharacter(rp.x, rp.y, rp.skin, rp.name, rp.walkPhase || nowMs * 0.0095, !!rp.moving, rp.facing || 1, rp.role === "teacher", dist, rp.gender || "male", !!rp.micOn);
       });
 
-      drawCharacter(player.x, player.y, state.skin, state.name, player.walkPhase, player.moving, player.facing, state.role === "teacher", null, state.gender);
+      drawCharacter(player.x, player.y, state.skin, state.name, player.walkPhase, player.moving, player.facing, state.role === "teacher", null, state.gender, state.micOn);
+      drawCompassArrow();
+
+      birds.forEach(bd => {
+        const flap = Math.sin(bd.wing) * 4;
+        ctx.save();
+        ctx.translate(bd.x, bd.y);
+        ctx.strokeStyle = "#f8fafc";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-7, flap); ctx.quadraticCurveTo(-3, -3, 0, 0); ctx.quadraticCurveTo(3, -3, 7, flap);
+        ctx.stroke();
+        ctx.restore();
+      });
 
       ctx.restore();
 
