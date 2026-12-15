@@ -3,121 +3,100 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Superheronya Allah - Peta Lingkungan Kota & Alam</title>
+<title>Peta Dunia Lingkungan Kota & Alam - Hidup 2D</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
   body {
-    background: #1c241b;
+    background: #141b15;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     overflow: hidden;
     width: 100vw;
     height: 100vh;
   }
-  canvas {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-  /* Panel Status Atas */
-  #hudTop {
+  canvas { display: block; width: 100%; height: 100%; }
+
+  #hud {
     position: fixed;
     top: 10px;
     left: 12px;
-    right: 12px;
     display: flex;
     flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
     gap: 8px;
-    z-index: 10;
+    z-index: 15;
     pointer-events: none;
   }
-  .hud-card {
+  .pill {
     pointer-events: auto;
-    background: rgba(247, 230, 196, 0.96);
-    border: 3px solid #6e4723;
+    background: rgba(248, 235, 205, 0.94);
+    border: 2.5px solid #6b4423;
     border-radius: 10px;
-    padding: 6px 14px;
-    color: #3d240e;
+    padding: 6px 12px;
+    color: #2f1b0c;
+    font-size: 12px;
     font-weight: 700;
-    font-size: clamp(12px, 1.8vw, 15px);
-    box-shadow: 0 4px 10px rgba(0,0,0,0.35);
+    box-shadow: 0 3px 8px rgba(0,0,0,0.35);
     display: flex;
     align-items: center;
-    gap: 10px;
-  }
-  #zoneToast {
-    position: fixed;
-    top: 58px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: rgba(28, 46, 33, 0.92);
-    color: #fff9e6;
-    border: 2px solid #d4af37;
-    border-radius: 20px;
-    padding: 5px 16px;
-    font-size: 13px;
-    font-weight: 600;
-    z-index: 10;
-    white-space: nowrap;
-  }
-  .btn-ui {
-    background: #6e4723;
-    color: #fff8e7;
-    border: 2px solid #e3be84;
-    border-radius: 8px;
-    padding: 6px 11px;
-    font-size: 12px;
-    font-weight: bold;
-    cursor: pointer;
-  }
-  .btn-ui:active { transform: scale(0.95); }
-
-  /* Tombol Aksi Misi di Kanan Bawah */
-  #actionPanel {
-    position: fixed;
-    bottom: 20px;
-    right: 18px;
-    display: flex;
-    flex-direction: column;
     gap: 8px;
-    z-index: 10;
   }
-  .btn-action {
-    background: linear-gradient(180deg, #2e8b57 0%, #1e633c 100%);
-    color: #fff;
-    border: 2px solid #b7f0cc;
-    border-radius: 12px;
-    padding: 10px 16px;
-    font-size: 13px;
+  .btn {
+    background: #6b4423;
+    color: #fff8e8;
+    border: 1.5px solid #e5c38b;
+    border-radius: 7px;
+    padding: 4px 9px;
+    font-size: 11px;
     font-weight: 700;
     cursor: pointer;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.4);
-    text-align: left;
   }
-  .btn-action:disabled {
-    background: #6c757d;
-    border-color: #adb5bd;
-    opacity: 0.7;
-    cursor: not-allowed;
+  .btn:active { transform: scale(0.96); }
+
+  #statusBanner {
+    position: fixed;
+    top: 56px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(22, 34, 25, 0.9);
+    color: #fff8dc;
+    border: 2px solid #d4af37;
+    border-radius: 18px;
+    padding: 5px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    z-index: 15;
+    white-space: nowrap;
   }
 
-  /* D-Pad Kontrol HP */
+  /* Minimap */
+  #minimapWrap {
+    position: fixed;
+    top: 10px;
+    right: 12px;
+    background: rgba(25, 35, 27, 0.92);
+    border: 3px solid #8c5e32;
+    border-radius: 10px;
+    padding: 5px;
+    z-index: 15;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+  }
+  #minimap { display: block; border-radius: 6px; }
+
+  /* D-Pad */
   #dpad {
     position: fixed;
     bottom: 18px;
     left: 18px;
-    width: 130px;
-    height: 130px;
-    z-index: 10;
-    opacity: 0.88;
+    width: 132px;
+    height: 132px;
+    z-index: 15;
+    opacity: 0.9;
   }
   .dpad-btn {
     position: absolute;
     width: 42px;
     height: 42px;
-    background: rgba(38, 52, 39, 0.9);
-    border: 2px solid #e6c88a;
+    background: rgba(34, 48, 36, 0.92);
+    border: 2px solid #e5c38b;
     border-radius: 10px;
     color: #fff;
     font-size: 18px;
@@ -127,94 +106,95 @@
     justify-content: center;
     touch-action: none;
   }
-  .dpad-btn:active { background: #8c6239; }
-  #btnUp { top: 0; left: 44px; }
-  #btnDown { bottom: 0; left: 44px; }
-  #btnLeft { top: 44px; left: 0; }
-  #btnRight { top: 44px; right: 0; }
+  #btnUp { top: 0; left: 45px; }
+  #btnDown { bottom: 0; left: 45px; }
+  #btnLeft { top: 45px; left: 0; }
+  #btnRight { top: 45px; right: 0; }
 
-  /* Modal Kuis & Skin */
-  .modal-backdrop {
+  /* Tombol Aksi */
+  #actions {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    z-index: 15;
+  }
+  .act-btn {
+    background: linear-gradient(180deg, #2d8a56 0%, #1d5e39 100%);
+    color: #fff;
+    border: 2px solid #b9f2d0;
+    border-radius: 11px;
+    padding: 8px 13px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.4);
+  }
+  .act-btn:disabled {
+    background: #5f676e;
+    border-color: #9aa2a8;
+    opacity: 0.65;
+    cursor: not-allowed;
+  }
+
+  /* Modal Soal */
+  #modalBackdrop {
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,0.65);
+    background: rgba(0,0,0,0.68);
     display: none;
     align-items: center;
     justify-content: center;
     z-index: 30;
     padding: 16px;
   }
-  .modal-box {
+  .modal-card {
     background: #fdf6e4;
-    border: 4px solid #6e4723;
+    border: 4px solid #6b4423;
     border-radius: 14px;
     max-width: 440px;
     width: 100%;
-    padding: 20px;
-    color: #2f1d0d;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    padding: 18px;
+    color: #2c190b;
   }
-  .modal-box h2 { font-size: 18px; margin-bottom: 10px; color: #1e633c; }
-  .modal-box p { font-size: 14px; margin-bottom: 14px; line-height: 1.45; }
-  .quiz-opt {
+  .modal-card h3 { color: #1d5e39; margin-bottom: 10px; }
+  .opt-btn {
     display: block;
     width: 100%;
     text-align: left;
     background: #fff;
-    border: 2px solid #8c6239;
+    border: 2px solid #8c5e32;
     border-radius: 8px;
-    padding: 10px 12px;
+    padding: 9px 12px;
     margin-bottom: 8px;
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
-    color: #2f1d0d;
-  }
-  .quiz-opt:hover { background: #faecc8; }
-  .skin-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: #fff;
-    border: 2px solid #b58d5c;
-    border-radius: 10px;
-    padding: 10px 12px;
-    margin-bottom: 10px;
-    font-size: 13px;
-  }
-  .btn-close {
-    margin-top: 8px;
-    background: #6e4723;
-    color: #fff;
-    border: none;
-    border-radius: 8px;
-    padding: 8px 14px;
-    font-weight: bold;
-    cursor: pointer;
-    float: right;
+    color: #2c190b;
   }
 </style>
 </head>
 <body>
 
-<div id="hudTop">
-  <div class="hud-card">
-    <span>⭐ Poin: <strong id="scoreVal">0</strong></span>
-    <span>🗑️ Sampah: <strong id="trashVal">0/8</strong></span>
-    <span>👵 Nenek: <strong id="grandmaVal">0/2</strong></span>
+<div id="hud">
+  <div class="pill">
+    <span>⭐ Poin: <strong id="uiScore">0</strong></span>
+    <span>🗑️ Dibawa: <strong id="uiBag">0</strong></span>
+    <span>👵 Nenek: <strong id="uiGrandma">0/2</strong></span>
+    <span>🌓 <strong id="uiTime">Siang</strong></span>
   </div>
-  <div class="hud-card">
-    <button class="btn-ui" onclick="openSkinModal()">🦸 Skin Superhero</button>
-    <button class="btn-ui" onclick="toggleOverview()">🔍 Peta Penuh</button>
+  <div class="pill">
+    <button class="btn" onclick="toggleTime()">Ganti Siang/Malam</button>
+    <button class="btn" id="btnSound" onclick="toggleAudio()">🔊 Suara: ON</button>
   </div>
 </div>
 
-<div id="zoneToast">📍 Jelajahi peta &amp; jadilah Superheronya Allah!</div>
+<div id="statusBanner">📍 Jelajahi dunia luas — Waspada buaya, hiu &amp; malam hari!</div>
 
-<div id="actionPanel">
-  <button class="btn-action" id="btnPickTrash" disabled onclick="pickNearestTrash()">🗑️ Pungut Sampah (+15)</button>
-  <button class="btn-action" id="btnHelpGrandma" disabled onclick="helpNearestGrandma()">👵 Bantu Menyeberang (+25)</button>
-  <button class="btn-action" id="btnOpenQuiz" disabled onclick="openQuizModal()">📖 Kuis Akidah (+20)</button>
+<div id="minimapWrap">
+  <canvas id="minimap" width="168" height="98"></canvas>
 </div>
 
 <div id="dpad">
@@ -224,794 +204,1005 @@
   <div class="dpad-btn" id="btnRight">▶</div>
 </div>
 
-<!-- Modal Kuis Akidah Akhlak -->
-<div class="modal-backdrop" id="quizModal">
-  <div class="modal-box">
-    <h2>📖 Kuis Akidah Akhlak &amp; Lingkungan</h2>
-    <p id="quizQuestion"></p>
-    <div id="quizOptions"></div>
-    <button class="btn-close" onclick="closeModal('quizModal')">Tutup</button>
+<div id="actions">
+  <button class="act-btn" id="actDoor" disabled onclick="interactDoor()">🚪 Masuk/Keluar Rumah</button>
+  <button class="act-btn" id="actBoat" disabled onclick="interactBoat()">⛵ Naik/Turun Kapal</button>
+  <button class="act-btn" id="actTrash" disabled onclick="interactTrash()">🗑️ Pungut / Buang Sampah</button>
+  <button class="act-btn" id="actGrandma" disabled onclick="interactGrandma()">👵 Antar / Tuntun Nenek</button>
+  <button class="act-btn" id="actQuiz" disabled onclick="openQuiz()">❓ Jawab Soal</button>
+</div>
+
+<div id="modalBackdrop">
+  <div class="modal-card">
+    <h3>❓ Soal Lingkungan &amp; Akidah</h3>
+    <p id="qText" style="margin-bottom:12px;font-size:14px;"></p>
+    <div id="qOpts"></div>
+    <button class="btn" style="margin-top:6px;float:right;" onclick="closeQuiz()">Tutup</button>
   </div>
 </div>
 
-<!-- Modal Skin Superhero -->
-<div class="modal-backdrop" id="skinModal">
-  <div class="modal-box">
-    <h2>🦸 Koleksi Skin Superhero</h2>
-    <p>Kumpulkan poin dari memungut sampah, membantu nenek, dan menjawab kuis untuk membuka skin pahlawan lingkungan!</p>
-    <div id="skinList"></div>
-    <button class="btn-close" onclick="closeModal('skinModal')">Tutup</button>
-  </div>
-</div>
-
-<canvas id="worldCanvas"></canvas>
+<canvas id="gameCanvas"></canvas>
 
 <script>
-const canvas = document.getElementById('worldCanvas');
-const ctx = canvas.getContext('2d');
-const zoneToast = document.getElementById('zoneToast');
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+const mmCanvas = document.getElementById("minimap");
+const mmCtx = mmCanvas.getContext("2d");
+const statusBanner = document.getElementById("statusBanner");
 
-const WORLD_W = 2400;
-const WORLD_H = 1350;
-
-let overviewMode = false;
-let animTime = 0;
-let score = 0;
-let activeSkin = 'student';
+// Dunia Sangat Luas
+const WORLD_W = 3600;
+const WORLD_H = 2100;
 
 function resize() {
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
 }
-window.addEventListener('resize', resize);
+window.addEventListener("resize", resize);
 resize();
 
-function toggleOverview() { overviewMode = !overviewMode; }
-function closeModal(id) { document.getElementById(id).style.display = 'none'; }
-
 // ==========================================
-// 1. DATA OBJEK, COLLISION, ZONA & MISI
+// 1. SISTEM AUDIO (MUSIK SIANG/MALAM & TAWA POCONG)
 // ==========================================
-const colliders = [
-  { x: 0, y: 0, w: 720, h: 250 },
-  { x: 1750, y: 0, w: 650, h: 240 },
-  { x: 760, y: 230, w: 540, h: 270 },
-  { x: 520, y: 460, w: 300, h: 175 },
-  { x: 1520, y: 400, w: 280, h: 190 },
-  { x: 1960, y: 380, w: 290, h: 210 },
-  { x: 1530, y: 1035, w: 210, h: 120 },
-  { x: 1915, y: 1060, w: 70, h: 140 },
-  { x: 0, y: 1230, w: 1480, h: 120 },
-  { x: 1880, y: 1230, w: 520, h: 120 }
-];
+let audioEnabled = true;
+let audioCtx = null;
+let bgmTimer = null;
+let isNight = false;
+let dayPhase = 0; // 0..1 siklus otomatis
 
-const zones = [
-  { name: "W-01: Pegunungan, Hutan Pinus & Gua Tambang", x: 100, y: 120, w: 580, h: 280 },
-  { name: "W-02: Danau Alam, Pulau Kecil & Kincir Air", x: 740, y: 180, w: 640, h: 380 },
-  { name: "W-03: Bukit Sawah Terasering & Reruntuhan Kuno", x: 1420, y: 80, w: 920, h: 270 },
-  { name: "W-04: Kawasan Sekolah & Permukiman Barat", x: 80, y: 450, w: 880, h: 680 },
-  { name: "W-05: Rumah Sakit Umum & Masjid Agung", x: 1480, y: 360, w: 840, h: 320 },
-  { name: "W-06: Pusat Kota, Alun-Alun Pasar & Balai Kota", x: 1320, y: 740, w: 620, h: 430 },
-  { name: "W-07: Permukiman Timur & Area Parkir", x: 1960, y: 740, w: 400, h: 410 },
-  { name: "W-08: Pelabuhan, Dermaga Kayu & Mercusuar", x: 1450, y: 1150, w: 560, h: 190 },
-  { name: "W-09: Pesisir Pantai & Perairan Selatan", x: 80, y: 1140, w: 1350, h: 200 }
-];
-
-// 8 Titik Sampah di Berbagai Wilayah
-const trashItems = [
-  { id: 1, x: 430, y: 720, collected: false },
-  { id: 2, x: 830, y: 540, collected: false },
-  { id: 3, x: 1140, y: 660, collected: false },
-  { id: 4, x: 1490, y: 830, collected: false },
-  { id: 5, x: 1760, y: 920, collected: false },
-  { id: 6, x: 1960, y: 720, collected: false },
-  { id: 7, x: 1420, y: 1195, collected: false },
-  { id: 8, x: 760, y: 1195, collected: false }
-];
-
-// 2 Nenek Menunggu Menyeberang di Jalan
-const grandmas = [
-  { id: 1, x: 485, y: 690, targetX: 485, targetY: 750, helped: false },
-  { id: 2, x: 1910, y: 690, targetX: 1910, targetY: 750, helped: false }
-];
-
-// Pos Kuis Akidah Akhlak (3 Pos)
-const quizSpots = [
-  { id: 1, x: 675, y: 655, label: "Pos Kuis Sekolah", done: false },
-  { id: 2, x: 2050, y: 635, label: "Pos Kuis Masjid", done: false },
-  { id: 3, x: 980, y: 520, label: "Pos Kuis Alam & Danau", done: false }
-];
-
-const quizBank = [
-  {
-    q: "Menjaga kebersihan lingkungan sekitar adalah wujud syukur dan tanggung jawab kita karena...",
-    opts: [
-      "Alam adalah ciptaan Allah yang wajib kita rawat bersama",
-      "Supaya cepat mendapat pujian orang lain saja",
-      "Agar sampah menumpuk di sungai"
-    ],
-    ans: 0
-  },
-  {
-    q: "Ketika melihat nenek kesulitan menyeberang jalan, sikap terpuji yang sesuai akhlak mulia adalah...",
-    opts: [
-      "Membiarkannya menunggu sendiri",
-      "Membantunya menyeberang dengan hati-hati dan sopan",
-      "Berlari melewatinya tanpa peduli"
-    ],
-    ans: 1
-  },
-  {
-    q: "Bagaimana sikap 'Superheronya Allah' terhadap hewan, tumbuhan, dan air di sekitar?",
-    opts: [
-      "Menebang pohon sembarangan dan membuang sampah ke air",
-      "Merawat tumbuhan, tidak menyakiti hewan, dan menghemat air",
-      "Mengabaikan lingkungan karena bukan tugas kita"
-    ],
-    ans: 1
+function ensureAudio() {
+  if (!audioEnabled) return null;
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
   }
-];
+  if (audioCtx && audioCtx.state === "suspended") {
+    audioCtx.resume().catch(() => {});
+  }
+  return audioCtx;
+}
 
-const skins = [
-  { id: 'student', name: 'Siswa Cendikia', req: 0, cape: null, suit: '#ffffff', accent: '#c83e31' },
-  { id: 'green_ranger', name: 'Penjaga Hutan & Air', req: 40, cape: '#2ecc71', suit: '#27ae60', accent: '#f1c40f' },
-  { id: 'sky_hero', name: 'Ksatria Peduli Kota', req: 80, cape: '#3498db', suit: '#2980b9', accent: '#ffffff' },
-  { id: 'allah_superhero', name: 'Superheronya Allah', req: 130, cape: '#f1c40f', suit: '#1e633c', accent: '#ffd700' }
-];
+function playTone(freq, dur, type = "sine", vol = 0.035, delay = 0) {
+  const ac = ensureAudio();
+  if (!ac) return;
+  const now = ac.currentTime + delay;
+  const osc = ac.createOscillator();
+  const gain = ac.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, now);
+  gain.gain.setValueAtTime(0.001, now);
+  gain.gain.exponentialRampToValueAtTime(vol, now + 0.03);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+  osc.connect(gain);
+  gain.connect(ac.destination);
+  osc.start(now);
+  osc.stop(now + dur + 0.02);
+}
 
-const player = {
-  x: 1035,
-  y: 735,
-  r: 16,
-  speed: 4.4,
-  walkCycle: 0
+// Suara ketawa menyeramkan saat pocong mulai mengejar
+let lastLaughTime = 0;
+function playCreepyLaugh() {
+  if (!audioEnabled) return;
+  const nowSec = performance.now() / 1000;
+  if (nowSec - lastLaughTime < 3.2) return;
+  lastLaughTime = nowSec;
+
+  const notes = [420, 465, 390, 510, 360, 480];
+  notes.forEach((f, idx) => {
+    playTone(f, 0.14, "sawtooth", 0.045, idx * 0.13);
+  });
+}
+
+function startBgmLoop() {
+  if (bgmTimer) clearInterval(bgmTimer);
+  let step = 0;
+  const calmScale = [523.25, 587.33, 659.25, 783.99, 659.25, 587.33]; // C5 D5 E5 G5
+  const horrorScale = [146.83, 138.59, 130.81, 185.0, 123.47, 155.56]; // Rendah & tegang
+
+  bgmTimer = setInterval(() => {
+    if (!audioEnabled) return;
+    if (!isNight) {
+      const n = calmScale[step % calmScale.length];
+      playTone(n, 0.45, "triangle", 0.025, 0);
+    } else {
+      const h = horrorScale[step % horrorScale.length];
+      playTone(h, 0.65, "sawtooth", 0.022, 0);
+    }
+    step++;
+  }, 550);
+}
+
+window.toggleAudio = () => {
+  audioEnabled = !audioEnabled;
+  document.getElementById("btnSound").textContent = audioEnabled ? "🔊 Suara: ON" : "🔇 Suara: OFF";
+  if (audioEnabled) {
+    ensureAudio();
+    startBgmLoop();
+  }
 };
 
+window.toggleTime = () => {
+  isNight = !isNight;
+  document.getElementById("uiTime").textContent = isNight ? "Malam" : "Siang";
+  startBgmLoop();
+};
+
+startBgmLoop();
+
+// ==========================================
+// 2. DATA DUNIA LUAS, RUMAH, JALAN, AIR & MISI
+// ==========================================
+let score = 0;
+let trashBag = 0;
+let insideHouse = null; // ID rumah jika di dalam
+
+const player = {
+  x: 1550,
+  y: 1120,
+  r: 15,
+  baseSpeed: 4.8,
+  vx: 0,
+  vy: 0,
+  walk: 0,
+  mood: "normal", // 'normal' | 'scared' | 'happy'
+  onBoat: null
+};
+
+const spawnPoint = { x: 1550, y: 1120 };
+
+// Rumah yang bisa dimasuki lewat pintu
+const houses = [
+  { id: "h1", x: 320, y: 760, w: 150, h: 105, roof: "#c84b31", doorX: 395, doorY: 865, name: "Rumah Warga Barat 1" },
+  { id: "h2", x: 540, y: 760, w: 150, h: 105, roof: "#356890", doorX: 615, doorY: 865, name: "Rumah Warga Barat 2" },
+  { id: "h3", x: 320, y: 1220, w: 150, h: 105, roof: "#d88e32", doorX: 395, doorY: 1325, name: "Rumah Warga Selatan" },
+  { id: "h4", x: 2980, y: 820, w: 160, h: 110, roof: "#c84b31", doorX: 3060, doorY: 930, name: "Rumah Warga Timur 1" },
+  { id: "h5", x: 3210, y: 820, w: 160, h: 110, roof: "#2d8a56", doorX: 3290, doorY: 930, name: "Rumah Warga Timur 2" }
+];
+
+// Tiang lampu jalan (menyala saat malam)
+const streetLamps = [
+  { x: 250, y: 1015 }, { x: 680, y: 1015 }, { x: 1150, y: 1015 },
+  { x: 1950, y: 1015 }, { x: 2450, y: 1015 }, { x: 2950, y: 1015 },
+  { x: 250, y: 1585 }, { x: 1150, y: 1585 }, { x: 2100, y: 1585 }, { x: 3050, y: 1585 }
+];
+
+// Tempat pembuangan sampah (TPS)
+const trashBins = [
+  { x: 760, y: 1055, label: "TPS Sekolah" },
+  { x: 2220, y: 1055, label: "TPS Kota" },
+  { x: 1820, y: 1625, label: "TPS Pantai" }
+];
+
+// Sampah berserakan
+const trashes = [
+  { x: 690, y: 1120, taken: false }, { x: 920, y: 940, taken: false },
+  { x: 1350, y: 820, taken: false }, { x: 2150, y: 1150, taken: false },
+  { x: 2520, y: 1260, taken: false }, { x: 1320, y: 1670, taken: false },
+  { x: 2050, y: 1680, taken: false }, { x: 2780, y: 1660, taken: false }
+];
+
+// Nenek & lokasi selesai menyeberang
+const grandmas = [
+  { id: 1, x: 860, y: 1030, dropX: 860, dropY: 1155, state: "waiting" }, // 'waiting' | 'following' | 'done'
+  { id: 2, x: 2480, y: 1030, dropX: 2480, dropY: 1155, state: "waiting" }
+];
+
+// Pos soal
+const quizPoints = [
+  { id: 1, x: 980, y: 760, title: "Soal 1: Akidah & Alam", q: "Menjaga alam sekitar sebagai wujud syukur kepada Allah termasuk...", opts: ["Akhlak terpuji (mahmudah)", "Sikap boros dan lalai", "Perbuatan merusak"], ans: 0, solved: false },
+  { id: 2, x: 1560, y: 520, title: "Soal 2: Air & Kehidupan", q: "Air danau dan sungai sangat bermanfaat bagi makhluk hidup, maka kita harus...", opts: ["Membuang sampah ke dalamnya", "Menjaganya agar tetap bersih dan tidak tercemar", "Membiarkannya kotor"], ans: 1, solved: false },
+  { id: 3, x: 2360, y: 1220, title: "Soal 3: Peduli Sesama", q: "Menolong nenek menyeberang jalan dengan aman menunjukkan...", opts: ["Kepedulian dan akhlak mulia", "Sikap tergesa-gesa", "Acuh tak acuh"], ans: 0, solved: false },
+  { id: 4, x: 1880, y: 1730, title: "Soal 4: Laut & Keselamatan", q: "Saat menjelajah laut yang dalam dan berombak, sebaiknya kita...", opts: ["Berenang tanpa pengaman", "Menggunakan kapal/perahu dan berhati-hati", "Melompat sembarangan"], ans: 1, solved: false }
+];
+
+// Area Danau & Laut
+const lakeRect = { x: 1120, y: 240, w: 760, h: 460 }; // Danau di bagian atas-tengah
+const seaY = 1760; // Laut luas di bagian bawah daratan (1760..2100)
+
+// Buaya berkeliling acak di danau
+const crocodiles = Array.from({ length: 5 }, (_, i) => ({
+  x: lakeRect.x + 120 + i * 130,
+  y: lakeRect.y + 110 + (i % 3) * 100,
+  vx: (i % 2 === 0 ? 1 : -1) * 1.4,
+  vy: (i % 2 === 0 ? 0.9 : -0.9),
+  dirTimer: 60 + i * 25
+}));
+
+// Kapal yang bisa dinaiki & dikemudikan (ada asap & bendera bergerak)
+const boats = [
+  { x: 1500, y: 1840, vx: 0, vy: 0, angle: 0, smoke: [], flagPhase: 0 },
+  { x: 2250, y: 1860, vx: 0, vy: 0, angle: 0, smoke: [], flagPhase: 1.5 }
+];
+
+// 10 Ikan Hiu di Laut
+const sharks = Array.from({ length: 10 }, (_, i) => ({
+  x: 250 + i * 320,
+  y: seaY + 55 + (i % 4) * 65,
+  vx: (i % 2 === 0 ? 1 : -1) * 2.1,
+  vy: (i % 2 === 0 ? 0.7 : -0.7),
+  finPhase: i * 0.8
+}));
+
+// Pocong mengejar dengan melompat-lompat, mata merah menyala, kecepatannya sedikit lebih lambat dari lari pemain
+const pocongs = [
+  { x: 520, y: 1060, hopPhase: 0, speed: 3.75 },
+  { x: 2780, y: 1060, hopPhase: 1.8, speed: 3.75 },
+  { x: 1400, y: 1520, hopPhase: 3.1, speed: 3.75 }
+];
+
+// Kendaraan berlalu-lalang di jalan lintas (mobil & motor 2D)
+const vehicles = [
+  { type: "car", x: 150, y: 1035, vx: 3.6, color: "#d9483b" },
+  { type: "car", x: 950, y: 1035, vx: 3.9, color: "#2e7ab8" },
+  { type: "moto", x: 1850, y: 1035, vx: 4.5, color: "#f1c40f" },
+  { type: "car", x: 3100, y: 1065, vx: -3.7, color: "#2d8a56" },
+  { type: "moto", x: 2200, y: 1065, vx: -4.4, color: "#e67e22" },
+  { type: "car", x: 500, y: 1605, vx: 3.8, color: "#8e44ad" },
+  { type: "moto", x: 2700, y: 1635, vx: -4.3, color: "#c0392b" }
+];
+
+// NPC tanpa nama (tidak terlalu banyak, bergerak bebas ke berbagai arah)
+const npcs = Array.from({ length: 9 }, (_, i) => ({
+  x: 420 + (i % 5) * 620,
+  y: 920 + Math.floor(i / 5) * 520,
+  vx: 0,
+  vy: 0,
+  timer: 30 + i * 20,
+  walk: 0,
+  shirt: ["#e67e22", "#3498db", "#2ecc71", "#9b59b6", "#f39c12"][i % 5]
+}));
+
+// Angin & Burung
+const windStreaks = Array.from({ length: 18 }, (_, i) => ({
+  x: Math.random() * WORLD_W,
+  y: 120 + Math.random() * 1550,
+  len: 45 + Math.random() * 55,
+  spd: 6 + Math.random() * 5
+}));
+
+const birds = Array.from({ length: 7 }, (_, i) => ({
+  x: 300 + i * 420,
+  y: 180 + (i % 3) * 90,
+  vx: 2.2 + (i % 2) * 0.7,
+  wing: i * 1.2
+}));
+
+// ==========================================
+// 3. KONTROL PEMAIN & INTERAKSI
+// ==========================================
 const keys = {};
-window.addEventListener('keydown', e => {
+window.addEventListener("keydown", e => {
   const k = e.key.toLowerCase();
   keys[k] = true;
-  if (k === ' ') {
-    if (!document.getElementById('btnPickTrash').disabled) pickNearestTrash();
-    else if (!document.getElementById('btnHelpGrandma').disabled) helpNearestGrandma();
-    else if (!document.getElementById('btnOpenQuiz').disabled) openQuizModal();
+  if (k === "e" || k === " ") {
+    if (!document.getElementById("actDoor").disabled) window.interactDoor();
+    else if (!document.getElementById("actBoat").disabled) window.interactBoat();
+    else if (!document.getElementById("actTrash").disabled) window.interactTrash();
+    else if (!document.getElementById("actGrandma").disabled) window.interactGrandma();
+    else if (!document.getElementById("actQuiz").disabled) window.openQuiz();
   }
 });
-window.addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+window.addEventListener("keyup", e => keys[e.key.toLowerCase()] = false);
 
-function bindDpad(id, keyName) {
+function bindPad(id, k) {
   const el = document.getElementById(id);
-  el.addEventListener('touchstart', e => { e.preventDefault(); keys[keyName] = true; });
-  el.addEventListener('touchend', e => { e.preventDefault(); keys[keyName] = false; });
-  el.addEventListener('mousedown', () => keys[keyName] = true);
-  el.addEventListener('mouseup', () => keys[keyName] = false);
-  el.addEventListener('mouseleave', () => keys[keyName] = false);
+  el.addEventListener("touchstart", e => { e.preventDefault(); keys[k] = true; });
+  el.addEventListener("touchend", e => { e.preventDefault(); keys[k] = false; });
+  el.addEventListener("mousedown", () => keys[k] = true);
+  el.addEventListener("mouseup", () => keys[k] = false);
+  el.addEventListener("mouseleave", () => keys[k] = false);
 }
-bindDpad('btnUp', 'arrowup');
-bindDpad('btnDown', 'arrowdown');
-bindDpad('btnLeft', 'arrowleft');
-bindDpad('btnRight', 'arrowright');
+bindPad("btnUp", "arrowup");
+bindPad("btnDown", "arrowdown");
+bindPad("btnLeft", "arrowleft");
+bindPad("btnRight", "arrowright");
 
-// ==========================================
-// 2. LOGIKA MISI, KUIS & SKIN
-// ==========================================
+function near(ax, ay, bx, by, dist) {
+  return Math.hypot(ax - bx, ay - by) <= dist;
+}
+
+window.interactDoor = () => {
+  if (insideHouse) {
+    player.x = insideHouse.doorX;
+    player.y = insideHouse.doorY + 18;
+    insideHouse = null;
+    statusBanner.textContent = "🚪 Keluar dari rumah.";
+    return;
+  }
+  const h = houses.find(hm => near(player.x, player.y, hm.doorX, hm.doorY, 52));
+  if (h) {
+    insideHouse = h;
+    player.x = h.x + h.w / 2;
+    player.y = h.y + h.h / 2 + 10;
+    player.mood = "normal";
+    statusBanner.textContent = `🏠 Masuk ke ${h.name} (Aman dari kejaran luar)`;
+  }
+};
+
+window.interactBoat = () => {
+  if (player.onBoat) {
+    const b = player.onBoat;
+    player.onBoat = null;
+    // Turun ke daratan pantai terdekat jika dekat pantai, atau di samping kapal
+    player.x = b.x;
+    player.y = Math.min(b.y - 45, seaY - 16);
+    statusBanner.textContent = "⛵ Turun dari kapal.";
+    return;
+  }
+  const b = boats.find(bt => near(player.x, player.y, bt.x, bt.y, 68));
+  if (b) {
+    player.onBoat = b;
+    player.x = b.x;
+    player.y = b.y;
+    statusBanner.textContent = "⛵ Menaiki kapal! Kamu memegang kemudi.";
+  }
+};
+
+window.interactTrash = () => {
+  const bin = trashBins.find(tb => near(player.x, player.y, tb.x, tb.y, 65));
+  if (bin && trashBag > 0) {
+    const gain = trashBag * 15;
+    score += gain;
+    trashBag = 0;
+    player.mood = "happy";
+    updateHud();
+    statusBanner.textContent = `♻️ Sampah dibuang di ${bin.label}! +${gain} Poin`;
+    return;
+  }
+  const tr = trashes.find(t => !t.taken && near(player.x, player.y, t.x, t.y, 55));
+  if (tr) {
+    tr.taken = true;
+    trashBag += 1;
+    updateHud();
+    statusBanner.textContent = "🗑️ Sampah dipungut! Buang ke tempat sampah (TPS) untuk poin.";
+  }
+};
+
+window.interactGrandma = () => {
+  const active = grandmas.find(g => g.state === "following");
+  if (active && near(player.x, player.y, active.dropX, active.dropY, 65)) {
+    active.state = "done";
+    active.x = active.dropX;
+    active.y = active.dropY;
+    score += 30;
+    player.mood = "happy";
+    updateHud();
+    statusBanner.textContent = "👵 Nenek tiba di lokasi tujuan dengan selamat! +30 Poin";
+    return;
+  }
+  const g = grandmas.find(gm => gm.state === "waiting" && near(player.x, player.y, gm.x, gm.y, 65));
+  if (g) {
+    g.state = "following";
+    statusBanner.textContent = "👵 Nenek ikut menyeberang! Antar ke tanda lokasi tujuan.";
+  }
+};
+
+let activeQuiz = null;
+window.openQuiz = () => {
+  const qp = quizPoints.find(q => !q.solved && near(player.x, player.y, q.x, q.y, 65));
+  if (!qp) return;
+  activeQuiz = qp;
+  document.getElementById("qText").textContent = qp.q;
+  const box = document.getElementById("qOpts");
+  box.innerHTML = "";
+  qp.opts.forEach((txt, idx) => {
+    const b = document.createElement("button");
+    b.className = "opt-btn";
+    b.textContent = txt;
+    b.onclick = () => {
+      if (idx === qp.ans) {
+        qp.solved = true;
+        score += 25;
+        player.mood = "happy";
+        updateHud();
+        statusBanner.textContent = "✅ Jawaban benar! +25 Poin";
+      } else {
+        statusBanner.textContent = "❌ Belum tepat, coba lagi nanti!";
+      }
+      window.closeQuiz();
+    };
+    box.appendChild(b);
+  });
+  document.getElementById("modalBackdrop").style.display = "flex";
+};
+
+window.closeQuiz = () => {
+  document.getElementById("modalBackdrop").style.display = "none";
+};
+
 function updateHud() {
-  document.getElementById('scoreVal').textContent = score;
-  const trashCount = trashItems.filter(t => t.collected).length;
-  const grandmaCount = grandmas.filter(g => g.helped).length;
-  document.getElementById('trashVal').textContent = `${trashCount}/${trashItems.length}`;
-  document.getElementById('grandmaVal').textContent = `${grandmaCount}/${grandmas.length}`;
+  document.getElementById("uiScore").textContent = score;
+  document.getElementById("uiBag").textContent = trashBag;
+  const doneG = grandmas.filter(g => g.state === "done").length;
+  document.getElementById("uiGrandma").textContent = `${doneG}/${grandmas.length}`;
 }
 
-function getNearest(list, maxDist = 75, filterFn = () => true) {
-  let best = null;
-  let bestD = maxDist;
-  for (const item of list) {
-    if (!filterFn(item)) continue;
-    const d = Math.hypot(player.x - item.x, player.y - item.y);
-    if (d <= bestD) {
-      bestD = d;
-      best = item;
+function respawnPenalty(reason) {
+  score = Math.max(0, score - 20);
+  player.onBoat = null;
+  insideHouse = null;
+  player.x = spawnPoint.x;
+  player.y = spawnPoint.y;
+  player.mood = "scared";
+  updateHud();
+  statusBanner.textContent = `${reason} (-20 Poin)`;
+}
+
+function inLake(x, y) {
+  return x > lakeRect.x && x < lakeRect.x + lakeRect.w && y > lakeRect.y && y < lakeRect.y + lakeRect.h;
+}
+
+function inSea(y) {
+  return y > seaY + 12;
+}
+
+// ==========================================
+// 4. UPDATE FISIKA, HEWAN, KENDARAAN & POCONG
+// ==========================================
+let lastTime = 0;
+
+function update(dt) {
+  dayPhase = (dayPhase + dt * 0.008) % 1; // Siklus siang/malam halus
+
+  // Gerak Pemain atau Kapal
+  let dx = 0, dy = 0;
+  if (keys["w"] || keys["arrowup"]) dy -= 1;
+  if (keys["s"] || keys["arrowdown"]) dy += 1;
+  if (keys["a"] || keys["arrowleft"]) dx -= 1;
+  if (keys["d"] || keys["arrowright"]) dx += 1;
+
+  if (player.onBoat) {
+    const b = player.onBoat;
+    if (dx !== 0 || dy !== 0) {
+      const len = Math.hypot(dx, dy);
+      const spd = 4.6;
+      b.vx = (dx / len) * spd;
+      b.vy = (dy / len) * spd;
+      b.angle = Math.atan2(b.vy, b.vx);
+      b.x = Math.max(80, Math.min(WORLD_W - 80, b.x + b.vx));
+      b.y = Math.max(seaY + 28, Math.min(WORLD_H - 60, b.y + b.vy));
+      // Kepulan asap kapal
+      if (Math.random() < 0.45) {
+        b.smoke.push({ x: b.x, y: b.y - 24, r: 4, alpha: 0.75 });
+      }
+    } else {
+      b.vx = 0; b.vy = 0;
+    }
+    b.flagPhase += dt * 9;
+    b.smoke.forEach(s => { s.y -= 0.7; s.r += 0.14; s.alpha -= 0.012; });
+    b.smoke = b.smoke.filter(s => s.alpha > 0.03);
+    player.x = b.x;
+    player.y = b.y;
+  } else {
+    let spd = player.baseSpeed;
+    if (!insideHouse && inLake(player.x, player.y)) {
+      spd *= 0.48; // Menyentuh air danau memperlambat gerakan
+    }
+    if (dx !== 0 || dy !== 0) {
+      const len = Math.hypot(dx, dy);
+      player.vx = (dx / len) * spd;
+      player.vy = (dy / len) * spd;
+      player.x = Math.max(40, Math.min(WORLD_W - 40, player.x + player.vx));
+      player.y = Math.max(40, Math.min(WORLD_H - 40, player.y + player.vy));
+      player.walk += 0.26;
+    } else {
+      player.vx = 0; player.vy = 0; player.walk = 0;
     }
   }
-  return best;
-}
 
-function pickNearestTrash() {
-  const t = getNearest(trashItems, 75, item => !item.collected);
-  if (!t) return;
-  t.collected = true;
-  score += 15;
-  updateHud();
-  zoneToast.textContent = "🗑️ Sampah berhasil dipungut! +15 Poin";
-}
-
-function helpNearestGrandma() {
-  const g = getNearest(grandmas, 80, item => !item.helped);
-  if (!g) return;
-  g.helped = true;
-  g.x = g.targetX;
-  g.y = g.targetY;
-  score += 25;
-  updateHud();
-  zoneToast.textContent = "👵 Terima kasih Nak sudah membantu nenek menyeberang! +25 Poin";
-}
-
-let activeQuizSpot = null;
-function openQuizModal() {
-  const spot = getNearest(quizSpots, 85, item => !item.done);
-  if (!spot) return;
-  activeQuizSpot = spot;
-  const qIndex = (spot.id - 1) % quizBank.length;
-  const qData = quizBank[qIndex];
-
-  document.getElementById('quizQuestion').textContent = qData.q;
-  const optsEl = document.getElementById('quizOptions');
-  optsEl.innerHTML = '';
-
-  qData.opts.forEach((optText, idx) => {
-    const btn = document.createElement('button');
-    btn.className = 'quiz-opt';
-    btn.textContent = optText;
-    btn.onclick = () => {
-      if (idx === qData.ans) {
-        spot.done = true;
-        score += 20;
-        updateHud();
-        zoneToast.textContent = "🌟 Jawaban tepat! +20 Poin";
-      } else {
-        zoneToast.textContent = "💡 Coba ingat kembali akhlak menjaga lingkungan ya!";
+  // Nenek mengikuti jika sedang dituntun
+  grandmas.forEach(g => {
+    if (g.state === "following") {
+      const ang = Math.atan2(player.y - g.y, player.x - g.x);
+      const dist = Math.hypot(player.x - g.x, player.y - g.y);
+      if (dist > 34) {
+        g.x += Math.cos(ang) * 3.5;
+        g.y += Math.sin(ang) * 3.5;
       }
-      closeModal('quizModal');
-    };
-    optsEl.appendChild(btn);
+    }
   });
 
-  document.getElementById('quizModal').style.display = 'flex';
-}
+  // Buaya bergerak acak di danau & menerkam jika menyentuh air danau
+  crocodiles.forEach(c => {
+    c.dirTimer--;
+    if (c.dirTimer <= 0) {
+      c.dirTimer = 50 + Math.random() * 80;
+      const a = Math.random() * Math.PI * 2;
+      c.vx = Math.cos(a) * 1.6;
+      c.vy = Math.sin(a) * 1.6;
+    }
+    c.x += c.vx; c.y += c.vy;
+    if (c.x < lakeRect.x + 30) { c.x = lakeRect.x + 30; c.vx *= -1; }
+    if (c.x > lakeRect.x + lakeRect.w - 30) { c.x = lakeRect.x + lakeRect.w - 30; c.vx *= -1; }
+    if (c.y < lakeRect.y + 30) { c.y = lakeRect.y + 30; c.vy *= -1; }
+    if (c.y > lakeRect.y + lakeRect.h - 30) { c.y = lakeRect.y + lakeRect.h - 30; c.vy *= -1; }
 
-function openSkinModal() {
-  const listEl = document.getElementById('skinList');
-  listEl.innerHTML = '';
-  skins.forEach(sk => {
-    const unlocked = score >= sk.req;
-    const isSelected = activeSkin === sk.id;
-    const row = document.createElement('div');
-    row.className = 'skin-item';
-    row.innerHTML = `
-      <div>
-        <strong>${sk.name}</strong><br>
-        <small>${unlocked ? 'Terbuka' : 'Butuh ' + sk.req + ' Poin'}</small>
-      </div>
-    `;
-    const btn = document.createElement('button');
-    btn.className = 'btn-ui';
-    btn.disabled = !unlocked;
-    btn.textContent = isSelected ? 'Dipakai' : (unlocked ? 'Pakai' : 'Terkunci');
-    btn.onclick = () => {
-      activeSkin = sk.id;
-      openSkinModal();
-    };
-    row.appendChild(btn);
-    listEl.appendChild(row);
+    if (!insideHouse && !player.onBoat && inLake(player.x, player.y) && near(player.x, player.y, c.x, c.y, 32)) {
+      respawnPenalty("🐊 Diterkam buaya di danau!");
+    }
   });
-  document.getElementById('skinModal').style.display = 'flex';
+
+  // 10 Ikan Hiu di laut menerkam pemain tanpa kapal
+  sharks.forEach(s => {
+    s.x += s.vx; s.y += s.vy; s.finPhase += dt * 7;
+    if (s.x < 60 || s.x > WORLD_W - 60) s.vx *= -1;
+    if (s.y < seaY + 25 || s.y > WORLD_H - 35) s.vy *= -1;
+
+    if (!insideHouse && !player.onBoat && inSea(player.y) && near(player.x, player.y, s.x, s.y, 32)) {
+      respawnPenalty("🦈 Diterkam ikan hiu di laut karena tidak naik kapal!");
+    }
+  });
+
+  // Pocong mengejar dengan melompat-lompat pemain di luar rumah/bangunan (lebih lambat sedikit dari lari pemain)
+  let anyChasing = false;
+  pocongs.forEach(p => {
+    p.hopPhase += dt * 8.5;
+    const dist = Math.hypot(player.x - p.x, player.y - p.y);
+    if (!insideHouse && dist < 520) {
+      anyChasing = true;
+      const ang = Math.atan2(player.y - p.y, player.x - p.x);
+      p.x += Math.cos(ang) * p.speed;
+      p.y += Math.sin(ang) * p.speed;
+      if (dist < 280) {
+        playCreepyLaugh();
+      }
+      if (dist < 28) {
+        respawnPenalty("👻 Tertangkap pocong saat berada di luar bangunan!");
+      }
+    }
+  });
+  player.mood = anyChasing ? "scared" : (player.mood === "happy" ? "happy" : "normal");
+
+  // Kendaraan berlalu-lalang di jalan lintas
+  vehicles.forEach(v => {
+    v.x += v.vx;
+    if (v.vx > 0 && v.x > WORLD_W + 80) v.x = -80;
+    if (v.vx < 0 && v.x < -80) v.x = WORLD_W + 80;
+  });
+
+  // NPC tanpa nama berjalan bebas
+  npcs.forEach(n => {
+    n.timer--;
+    if (n.timer <= 0) {
+      n.timer = 45 + Math.random() * 90;
+      if (Math.random() < 0.35) {
+        n.vx = 0; n.vy = 0;
+      } else {
+        const a = Math.random() * Math.PI * 2;
+        n.vx = Math.cos(a) * 1.25;
+        n.vy = Math.sin(a) * 1.25;
+      }
+    }
+    n.x = Math.max(80, Math.min(WORLD_W - 80, n.x + n.vx));
+    n.y = Math.max(240, Math.min(seaY - 30, n.y + n.vy));
+    if (Math.hypot(n.vx, n.vy) > 0.1) n.walk += 0.18;
+  });
+
+  // Angin & Burung
+  windStreaks.forEach(w => {
+    w.x += w.spd;
+    if (w.x > WORLD_W + 100) { w.x = -120; w.y = 120 + Math.random() * 1550; }
+  });
+  birds.forEach(b => {
+    b.x += b.vx;
+    b.wing += dt * 10;
+    if (b.x > WORLD_W + 80) b.x = -80;
+  });
+
+  // Update tombol aksi
+  const nearDoor = insideHouse || houses.some(h => near(player.x, player.y, h.doorX, h.doorY, 52));
+  const nearBoat = player.onBoat || boats.some(b => near(player.x, player.y, b.x, b.y, 68));
+  const nearTrash = trashes.some(t => !t.taken && near(player.x, player.y, t.x, t.y, 55)) ||
+                   (trashBag > 0 && trashBins.some(tb => near(player.x, player.y, tb.x, tb.y, 65)));
+  const nearGrandma = grandmas.some(g => g.state === "waiting" && near(player.x, player.y, g.x, g.y, 65)) ||
+                      grandmas.some(g => g.state === "following" && near(player.x, player.y, g.dropX, g.dropY, 65));
+  const nearQuiz = quizPoints.some(q => !q.solved && near(player.x, player.y, q.x, q.y, 65));
+
+  document.getElementById("actDoor").disabled = !nearDoor;
+  document.getElementById("actBoat").disabled = !nearBoat;
+  document.getElementById("actTrash").disabled = !nearTrash;
+  document.getElementById("actGrandma").disabled = !nearGrandma;
+  document.getElementById("actQuiz").disabled = !nearQuiz;
 }
 
 // ==========================================
-// 3. FUNGSI GAMBAR IKON & LANSKAP DETAIL
+// 5. RENDER DUNIA, KARAKTER 2D & MINIMAP
 // ==========================================
-function drawRoundedRect(x, y, w, h, r, fill, stroke, lw = 2) {
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, r);
+function drawRounded(x, y, w, h, r, fill, stroke, lw = 2) {
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, r);
   if (fill) { ctx.fillStyle = fill; ctx.fill(); }
   if (stroke) { ctx.lineWidth = lw; ctx.strokeStyle = stroke; ctx.stroke(); }
 }
 
-function drawMountain(x, y, w, h) {
+function drawPerson2D(x, y, shirtColor, pantsColor, walkPhase, mood = "normal", isPocong = false, holdingWheel = false) {
   ctx.save();
-  ctx.beginPath();
-  ctx.moveTo(x, y + h);
-  ctx.quadraticCurveTo(x + w * 0.25, y + h * 0.2, x + w * 0.5, y);
-  ctx.quadraticCurveTo(x + w * 0.75, y + h * 0.2, x + w, y + h);
-  ctx.closePath();
-  const grad = ctx.createLinearGradient(x, y, x, y + h);
-  grad.addColorStop(0, '#9fa69b');
-  grad.addColorStop(0.55, '#7e8777');
-  grad.addColorStop(1, '#5d6b53');
-  ctx.fillStyle = grad;
-  ctx.fill();
-  ctx.lineWidth = 2.5;
-  ctx.strokeStyle = '#3f4739';
-  ctx.stroke();
+  const hop = isPocong ? Math.abs(Math.sin(walkPhase)) * 14 : Math.sin(walkPhase) * 2;
+  ctx.translate(x, y - hop);
 
-  ctx.beginPath();
-  ctx.moveTo(x + w * 0.36, y + h * 0.28);
-  ctx.lineTo(x + w * 0.5, y);
-  ctx.lineTo(x + w * 0.64, y + h * 0.28);
-  ctx.closePath();
-  ctx.fillStyle = '#e7ece4';
-  ctx.fill();
-  ctx.restore();
-}
-
-function drawMineCave(x, y) {
-  ctx.save();
-  ctx.beginPath(); ctx.arc(x, y, 42, Math.PI, 0);
-  ctx.fillStyle = '#8b7d6b'; ctx.fill();
-  ctx.lineWidth = 2.5; ctx.strokeStyle = '#4a3f32'; ctx.stroke();
-
-  ctx.beginPath(); ctx.arc(x, y, 22, Math.PI, 0);
-  ctx.fillStyle = '#261e18'; ctx.fill();
-
-  ctx.strokeStyle = '#9c6631'; ctx.lineWidth = 5;
-  ctx.beginPath();
-  ctx.moveTo(x - 22, y); ctx.lineTo(x - 22, y - 22);
-  ctx.lineTo(x + 22, y - 22); ctx.lineTo(x + 22, y);
-  ctx.stroke();
-  ctx.restore();
-}
-
-function drawPineTree(x, y, scale = 1) {
-  ctx.save();
-  ctx.translate(x, y); ctx.scale(scale, scale);
-  ctx.fillStyle = 'rgba(0,0,0,0.18)';
-  ctx.beginPath(); ctx.ellipse(0, 12, 16, 6, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#5c3a21'; ctx.fillRect(-4, 0, 8, 13);
-  const layers = [
-    { y: 2, w: 20, h: 18, c: '#265c2e' },
-    { y: -10, w: 16, h: 17, c: '#317339' },
-    { y: -21, w: 12, h: 16, c: '#3f8c47' }
-  ];
-  layers.forEach(l => {
+  if (isPocong) {
+    // Kain kafan pocong melompat-lompat + mata merah menyala
     ctx.beginPath();
-    ctx.moveTo(0, l.y - l.h); ctx.lineTo(l.w, l.y); ctx.lineTo(-l.w, l.y);
-    ctx.closePath(); ctx.fillStyle = l.c; ctx.fill();
-    ctx.lineWidth = 1.5; ctx.strokeStyle = '#1b3d20'; ctx.stroke();
-  });
-  ctx.restore();
-}
-
-function drawLeafyTree(x, y, scale = 1) {
-  ctx.save();
-  ctx.translate(x, y); ctx.scale(scale, scale);
-  ctx.fillStyle = 'rgba(0,0,0,0.18)';
-  ctx.beginPath(); ctx.ellipse(0, 14, 18, 7, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#6b4226'; ctx.fillRect(-4, 0, 8, 14);
-  const puffs = [
-    { dx: -10, dy: -6, r: 13, c: '#3d7a36' },
-    { dx: 10, dy: -6, r: 13, c: '#3d7a36' },
-    { dx: 0, dy: -16, r: 15, c: '#549e47' },
-    { dx: 0, dy: -5, r: 14, c: '#488c3e' }
-  ];
-  puffs.forEach(p => {
-    ctx.beginPath(); ctx.arc(p.dx, p.dy, p.r, 0, Math.PI * 2);
-    ctx.fillStyle = p.c; ctx.fill();
-    ctx.lineWidth = 1.5; ctx.strokeStyle = '#254d20'; ctx.stroke();
-  });
-  ctx.restore();
-}
-
-function drawTerraceFields(x, y) {
-  ctx.save();
-  for (let i = 0; i < 4; i++) {
-    const ty = y + i * 34;
-    const tw = 220 + i * 25;
-    drawRoundedRect(x - i * 10, ty, tw, 28, 12, i % 2 === 0 ? '#9cc454' : '#84ad42', '#5b7a29', 2);
-  }
-  ctx.restore();
-}
-
-function drawAncientRuins(x, y) {
-  ctx.save();
-  drawRoundedRect(x, y + 35, 130, 35, 6, '#b8b09c', '#5e584b', 2);
-  [12, 42, 76, 106].forEach((px, idx) => {
-    const ph = idx === 2 ? 24 : 42;
-    ctx.fillStyle = '#d6cfc0'; ctx.strokeStyle = '#5e584b'; ctx.lineWidth = 2;
-    ctx.fillRect(x + px, y + 35 - ph, 12, ph);
-    ctx.strokeRect(x + px, y + 35 - ph, 12, ph);
-  });
-  ctx.restore();
-}
-
-function drawWaterSystem() {
-  ctx.save();
-  ctx.strokeStyle = '#48a4d4'; ctx.lineWidth = 34; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(1460, 120); ctx.quadraticCurveTo(1380, 220, 1280, 270); ctx.stroke();
-
-  ctx.beginPath();
-  ctx.moveTo(770, 310);
-  ctx.bezierCurveTo(750, 210, 1020, 180, 1230, 230);
-  ctx.bezierCurveTo(1360, 270, 1340, 440, 1180, 490);
-  ctx.bezierCurveTo(980, 540, 740, 480, 770, 310);
-  ctx.fillStyle = '#45a3d4'; ctx.fill();
-  ctx.lineWidth = 6; ctx.strokeStyle = '#d9c698'; ctx.stroke();
-
-  // Air Terjun
-  ctx.fillStyle = '#bfe9ff'; ctx.fillRect(1245, 245, 42, 46);
-
-  // Pulau Kecil
-  ctx.beginPath(); ctx.ellipse(980, 335, 62, 40, 0, 0, Math.PI * 2);
-  ctx.fillStyle = '#7db84b'; ctx.fill();
-  ctx.lineWidth = 4; ctx.strokeStyle = '#e0cc99'; ctx.stroke();
-  drawLeafyTree(980, 322, 1.15);
-
-  // Sungai ke Laut
-  ctx.beginPath();
-  ctx.moveTo(1060, 495);
-  ctx.bezierCurveTo(1080, 650, 960, 780, 1030, 930);
-  ctx.bezierCurveTo(1090, 1050, 1050, 1140, 1050, 1240);
-  ctx.lineWidth = 54; ctx.strokeStyle = '#d9c698'; ctx.stroke();
-  ctx.lineWidth = 42; ctx.strokeStyle = '#45a3d4'; ctx.stroke();
-
-  // Pantai & Laut
-  ctx.fillStyle = '#ead6a7'; ctx.fillRect(0, 1170, WORLD_W, 75);
-  ctx.fillStyle = '#338ec2'; ctx.fillRect(0, 1230, WORLD_W, 120);
-  ctx.restore();
-}
-
-function drawWatermill(x, y) {
-  ctx.save();
-  drawRoundedRect(x, y, 64, 54, 6, '#b87a44', '#4d2e14', 2.5);
-  ctx.beginPath(); ctx.moveTo(x - 6, y + 4); ctx.lineTo(x + 32, y - 22); ctx.lineTo(x + 70, y + 4); ctx.closePath();
-  ctx.fillStyle = '#8c4428'; ctx.fill(); ctx.stroke();
-
-  ctx.translate(x - 8, y + 32);
-  ctx.rotate(animTime * 1.5);
-  ctx.strokeStyle = '#5c3312'; ctx.lineWidth = 4;
-  ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.stroke();
-  for (let i = 0; i < 6; i++) {
-    ctx.rotate(Math.PI / 3);
-    ctx.beginPath(); ctx.moveTo(-22, 0); ctx.lineTo(22, 0); ctx.stroke();
-  }
-  ctx.restore();
-}
-
-function drawRoadsAndRails() {
-  ctx.save();
-  ctx.strokeStyle = '#696e73'; ctx.lineWidth = 44; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(120, 690); ctx.lineTo(2280, 690);
-  ctx.moveTo(120, 1110); ctx.lineTo(2280, 1110);
-  ctx.moveTo(460, 440); ctx.lineTo(460, 1110);
-  ctx.moveTo(1360, 690); ctx.lineTo(1360, 1110);
-  ctx.moveTo(1910, 440); ctx.lineTo(1910, 1110);
-  ctx.stroke();
-
-  ctx.strokeStyle = '#f2f2f2'; ctx.lineWidth = 2.5; ctx.setLineDash([14, 14]); ctx.stroke(); ctx.setLineDash([]);
-
-  // Rel Kereta
-  ctx.beginPath();
-  ctx.moveTo(2380, 350); ctx.lineTo(1520, 350);
-  ctx.quadraticCurveTo(1320, 350, 1290, 560); ctx.lineTo(1290, 1220);
-  ctx.strokeStyle = '#5c432c'; ctx.lineWidth = 14; ctx.stroke();
-  ctx.strokeStyle = '#cfd6dc'; ctx.lineWidth = 2; ctx.stroke();
-
-  // Jembatan
-  drawRoundedRect(989, 664, 92, 52, 6, '#a66b38', '#3e2918', 3);
-  drawRoundedRect(1004, 1084, 92, 52, 6, '#b5b8ba', '#3e2918', 3);
-  ctx.restore();
-}
-
-function drawSchool(x, y) {
-  ctx.save();
-  drawRoundedRect(x - 10, y - 10, 320, 195, 12, '#a3c96b', '#5e7d32', 2.5);
-  ctx.beginPath(); ctx.ellipse(x + 175, y + 142, 78, 28, 0, 0, Math.PI * 2);
-  ctx.fillStyle = '#cf6d53'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
-
-  drawRoundedRect(x + 20, y + 25, 220, 75, 4, '#f2dfc1', '#5c3d24', 2.5);
-  ctx.beginPath(); ctx.moveTo(x + 12, y + 28); ctx.lineTo(x + 40, y + 2); ctx.lineTo(x + 220, y + 2); ctx.lineTo(x + 248, y + 28); ctx.closePath();
-  ctx.fillStyle = '#c4513b'; ctx.fill(); ctx.stroke();
-
-  drawRoundedRect(x + 105, y - 18, 50, 118, 4, '#f7e9d2', '#5c3d24', 2.5);
-  ctx.beginPath(); ctx.arc(x + 130, y + 4, 13, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); ctx.stroke();
-  ctx.restore();
-}
-
-function drawHospital(x, y) {
-  ctx.save();
-  drawRoundedRect(x - 10, y - 10, 300, 210, 12, '#aeb5ba', '#5c6369', 2.5);
-  drawRoundedRect(x + 15, y + 25, 240, 85, 6, '#f4f7f9', '#4a5560', 2.5);
-  drawRoundedRect(x + 95, y + 5, 80, 105, 6, '#ffffff', '#4a5560', 2.5);
-  ctx.fillStyle = '#d93838';
-  ctx.fillRect(x + 129, y + 16, 12, 32);
-  ctx.fillRect(x + 119, y + 26, 32, 12);
-
-  ctx.beginPath(); ctx.arc(x + 215, y + 148, 30, 0, Math.PI * 2);
-  ctx.fillStyle = '#737a80'; ctx.fill(); ctx.strokeStyle = '#f1c40f'; ctx.lineWidth = 3; ctx.stroke();
-  ctx.fillStyle = '#fff'; ctx.font = 'bold 24px Arial'; ctx.fillText('H', x + 206, y + 156);
-  ctx.restore();
-}
-
-function drawMosque(x, y) {
-  ctx.save();
-  drawRoundedRect(x - 10, y - 10, 310, 230, 12, '#e3d9c3', '#7a6c52', 2.5);
-  drawRoundedRect(x + 55, y + 55, 180, 90, 8, '#f7f1e1', '#5e5038', 2.5);
-  ctx.beginPath(); ctx.arc(x + 145, y + 55, 48, Math.PI, 0);
-  ctx.fillStyle = '#2d8a56'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#194f30'; ctx.stroke();
-
-  [x + 25, x + 239].forEach(mx => {
-    drawRoundedRect(mx, y + 5, 26, 140, 4, '#f7f1e1', '#5e5038', 2.5);
-    ctx.beginPath(); ctx.arc(mx + 13, y + 5, 13, Math.PI, 0); ctx.fillStyle = '#2d8a56'; ctx.fill(); ctx.stroke();
-  });
-  ctx.restore();
-}
-
-function drawCitySquare(x, y) {
-  ctx.save();
-  drawRoundedRect(x, y, 420, 260, 16, '#d49a6a', '#7a4d2b', 3);
-  ctx.beginPath(); ctx.arc(x + 210, y + 125, 42, 0, Math.PI * 2);
-  ctx.fillStyle = '#c4c9cc'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#5c6266'; ctx.stroke();
-  ctx.beginPath(); ctx.arc(x + 210, y + 125, 32, 0, Math.PI * 2); ctx.fillStyle = '#4fb3e8'; ctx.fill();
-
-  const stalls = [
-    { sx: x + 65, sy: y + 40, c: '#d9483b' },
-    { sx: x + 180, sy: y + 28, c: '#e69d2e' },
-    { sx: x + 295, sy: y + 40, c: '#3b82c4' },
-    { sx: x + 65, sy: y + 165, c: '#3b9c58' },
-    { sx: x + 295, sy: y + 165, c: '#d9483b' }
-  ];
-  stalls.forEach(st => {
-    drawRoundedRect(st.sx, st.sy + 16, 62, 34, 4, '#e3ba86', '#5e3b1e', 2);
-    drawRoundedRect(st.sx - 4, st.sy, 70, 22, 5, st.c, '#4a2511', 2);
-  });
-  ctx.restore();
-}
-
-function drawTownHall(x, y) {
-  ctx.save();
-  drawRoundedRect(x, y + 24, 190, 82, 6, '#edd9b9', '#593b22', 2.5);
-  ctx.beginPath(); ctx.moveTo(x - 8, y + 26); ctx.lineTo(x + 95, y - 12); ctx.lineTo(x + 198, y + 26); ctx.closePath();
-  ctx.fillStyle = '#a84a32'; ctx.fill(); ctx.stroke();
-  ctx.restore();
-}
-
-function drawHouse(x, y, roofColor = '#c84b31') {
-  ctx.save();
-  drawRoundedRect(x - 10, y - 6, 105, 86, 8, '#8ec255', '#58822b', 1.5);
-  drawRoundedRect(x + 8, y + 24, 68, 44, 4, '#faeed9', '#4f3822', 2);
-  ctx.beginPath(); ctx.moveTo(x + 2, y + 26); ctx.lineTo(x + 42, y + 2); ctx.lineTo(x + 82, y + 26); ctx.closePath();
-  ctx.fillStyle = roofColor; ctx.fill(); ctx.stroke();
-  ctx.restore();
-}
-
-function drawHarborAndLighthouse() {
-  ctx.save();
-  drawRoundedRect(1560, 1185, 220, 32, 4, '#a86e3b', '#4d2e12', 2.5);
-  drawRoundedRect(1600, 1215, 34, 95, 4, '#a86e3b', '#4d2e12', 2.5);
-  drawRoundedRect(1710, 1215, 34, 95, 4, '#a86e3b', '#4d2e12', 2.5);
-
-  const lx = 1950, ly = 1190;
-  drawRoundedRect(lx - 32, ly - 15, 64, 26, 6, '#9ba1a6', '#454a4f', 2.5);
-  const stripes = ['#ffffff', '#d63e3e', '#ffffff', '#d63e3e', '#ffffff'];
-  stripes.forEach((col, i) => {
-    const sy = ly - 35 - i * 20;
-    const sw = 42 - i * 4;
-    drawRoundedRect(lx - sw / 2, sy, sw, 20, 2, col, '#4a2020', 2);
-  });
-  drawRoundedRect(lx - 13, ly - 135, 26, 20, 4, '#ffe66d', '#4a2020', 2);
-  ctx.restore();
-}
-
-// Gambar Sampah, Nenek & Pos Kuis
-function drawMissions() {
-  // Sampah
-  trashItems.forEach(t => {
-    if (t.collected) return;
-    ctx.save();
-    ctx.translate(t.x, t.y + Math.sin(animTime * 4 + t.id) * 2);
-    ctx.fillStyle = '#e74c3c';
-    ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
-    ctx.fillStyle = '#fff'; ctx.font = 'bold 10px Arial';
-    ctx.fillText('🗑️', -6, 4);
-    ctx.restore();
-  });
-
-  // Nenek
-  grandmas.forEach(g => {
-    ctx.save();
-    ctx.translate(g.x, g.y);
-    drawRoundedRect(-8, -3, 16, 15, 4, '#9b59b6', '#222', 1.5);
-    ctx.beginPath(); ctx.arc(0, -11, 8.5, 0, Math.PI * 2);
-    ctx.fillStyle = '#f5cba7'; ctx.fill(); ctx.stroke();
-    // Sanggul abu-abu
-    ctx.beginPath(); ctx.arc(0, -18, 5, 0, Math.PI * 2);
-    ctx.fillStyle = '#bdc3c7'; ctx.fill();
-    if (!g.helped) {
-      ctx.fillStyle = '#fff8dc'; ctx.font = 'bold 11px Arial';
-      ctx.fillText('👵!', -10, -26);
-    }
-    ctx.restore();
-  });
-
-  // Pos Kuis
-  quizSpots.forEach(q => {
-    ctx.save();
-    ctx.translate(q.x, q.y);
-    ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2);
-    ctx.fillStyle = q.done ? '#2ecc71' : '#f39c12';
-    ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#222'; ctx.stroke();
-    ctx.fillStyle = '#fff'; ctx.font = 'bold 13px Arial';
-    ctx.fillText(q.done ? '✓' : '?', -4, 5);
-    ctx.restore();
-  });
-}
-
-function drawPlayer() {
-  const skinObj = skins.find(s => s.id === activeSkin) || skins[0];
-  ctx.save();
-  ctx.translate(player.x, player.y);
-  const bob = Math.sin(player.walkCycle) * 2.5;
-
-  ctx.fillStyle = 'rgba(0,0,0,0.28)';
-  ctx.beginPath(); ctx.ellipse(0, 14, 12, 5, 0, 0, Math.PI * 2); ctx.fill();
-
-  // Jubah Superhero jika memakai skin superhero
-  if (skinObj.cape) {
-    ctx.beginPath();
-    ctx.moveTo(-10, -3 + bob);
-    ctx.lineTo(10, -3 + bob);
-    ctx.lineTo(14 + Math.sin(animTime * 6) * 3, 14 + bob);
-    ctx.lineTo(-14 - Math.sin(animTime * 6) * 3, 14 + bob);
+    ctx.moveTo(-12, -16);
+    ctx.lineTo(12, -16);
+    ctx.lineTo(15, 16);
+    ctx.lineTo(0, 12);
+    ctx.lineTo(-15, 16);
     ctx.closePath();
-    ctx.fillStyle = skinObj.cape;
+    ctx.fillStyle = "#f4f6f5";
     ctx.fill();
-    ctx.strokeStyle = '#222'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#8a948e";
+    ctx.stroke();
+
+    // Mata merah menyala
+    ctx.fillStyle = "#ff1e1e";
+    ctx.shadowColor = "#ff0000";
+    ctx.shadowBlur = 10;
+    ctx.beginPath();
+    ctx.arc(-5, -6, 3.3, 0, Math.PI * 2);
+    ctx.arc(5, -6, 3.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.restore();
+    return;
   }
 
-  drawRoundedRect(-9, -4 + bob, 18, 16, 4, skinObj.suit, '#222', 1.8);
-  ctx.fillStyle = skinObj.accent;
-  ctx.fillRect(-9, 5 + bob, 18, 7);
+  // Kaki bergerak
+  const legSwing = Math.sin(walkPhase) * 6;
+  ctx.strokeStyle = pantsColor;
+  ctx.lineWidth = 4.5;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(-4, 6); ctx.lineTo(-4 - legSwing, 16);
+  ctx.moveTo(4, 6); ctx.lineTo(4 + legSwing, 16);
+  ctx.stroke();
 
-  ctx.beginPath(); ctx.arc(0, -13 + bob, 10, 0, Math.PI * 2);
-  ctx.fillStyle = '#f5cba7'; ctx.fill(); ctx.lineWidth = 1.8; ctx.strokeStyle = '#222'; ctx.stroke();
+  // Badan
+  drawRounded(-9, -6, 18, 14, 4, shirtColor, "#222", 1.8);
 
-  ctx.beginPath(); ctx.arc(0, -15 + bob, 10, Math.PI, 0);
-  ctx.fillStyle = '#2c221e'; ctx.fill();
+  // Tangan bergerak (atau memegang kemudi kapal)
+  const armSwing = holdingWheel ? 0 : -Math.sin(walkPhase) * 6;
+  ctx.strokeStyle = "#f5cba7";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(-9, -3); ctx.lineTo(-14, 4 + armSwing);
+  ctx.moveTo(9, -3); ctx.lineTo(14, 4 - armSwing);
+  ctx.stroke();
 
-  ctx.fillStyle = '#111';
-  ctx.fillRect(-4, -14 + bob, 2.5, 3);
-  ctx.fillRect(2, -14 + bob, 2.5, 3);
+  // Kepala & Ekspresi
+  ctx.beginPath();
+  ctx.arc(0, -15, 9.5, 0, Math.PI * 2);
+  ctx.fillStyle = "#f5cba7";
+  ctx.fill();
+  ctx.lineWidth = 1.8;
+  ctx.strokeStyle = "#222";
+  ctx.stroke();
+
+  // Rambut
+  ctx.beginPath();
+  ctx.arc(0, -17, 9.5, Math.PI, 0);
+  ctx.fillStyle = "#2d221c";
+  ctx.fill();
+
+  // Mata & Ekspresi
+  ctx.fillStyle = "#111";
+  ctx.fillRect(-4.5, -16, 2.3, 2.8);
+  ctx.fillRect(2.2, -16, 2.3, 2.8);
+
+  ctx.strokeStyle = "#222";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  if (mood === "happy") {
+    ctx.arc(0, -12, 4, 0.15 * Math.PI, 0.85 * Math.PI);
+  } else if (mood === "scared") {
+    ctx.arc(0, -10.5, 2.5, 0, Math.PI * 2);
+  } else {
+    ctx.moveTo(-3, -11.5); ctx.lineTo(3, -11.5);
+  }
+  ctx.stroke();
   ctx.restore();
 }
 
-// ==========================================
-// 4. UPDATE & RENDER LOOP
-// ==========================================
-let currentZoneText = "";
+function drawVehicle2D(v) {
+  ctx.save();
+  ctx.translate(v.x, v.y);
+  if (v.vx < 0) ctx.scale(-1, 1);
 
-function update(dt) {
-  animTime += dt;
-
-  let dx = 0, dy = 0;
-  if (keys['w'] || keys['arrowup']) dy -= 1;
-  if (keys['s'] || keys['arrowdown']) dy += 1;
-  if (keys['a'] || keys['arrowleft']) dx -= 1;
-  if (keys['d'] || keys['arrowright']) dx += 1;
-
-  if (dx !== 0 || dy !== 0) {
-    const len = Math.hypot(dx, dy);
-    dx = (dx / len) * player.speed;
-    dy = (dy / len) * player.speed;
-
-    const nextX = Math.max(25, Math.min(WORLD_W - 25, player.x + dx));
-    const nextY = Math.max(25, Math.min(WORLD_H - 25, player.y + dy));
-
-    if (!hitsCollider(nextX, player.y)) player.x = nextX;
-    if (!hitsCollider(player.x, nextY)) player.y = nextY;
-    player.walkCycle += 0.25;
+  if (v.type === "car") {
+    // Mobil 2D berlekuk halus + roda bulat
+    drawRounded(-24, -13, 48, 20, 7, v.color, "#222", 2);
+    drawRounded(-12, -22, 24, 11, 5, "#bfe6ff", "#222", 1.8);
+    ctx.fillStyle = "#222";
+    ctx.beginPath();
+    ctx.arc(-13, 8, 6.5, 0, Math.PI * 2);
+    ctx.arc(13, 8, 6.5, 0, Math.PI * 2);
+    ctx.fill();
   } else {
-    player.walkCycle = 0;
+    // Motor 2D
+    ctx.strokeStyle = v.color;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(-12, 4); ctx.lineTo(2, -6); ctx.lineTo(12, 4);
+    ctx.stroke();
+    ctx.fillStyle = "#222";
+    ctx.beginPath();
+    ctx.arc(-13, 7, 6, 0, Math.PI * 2);
+    ctx.arc(13, 7, 6, 0, Math.PI * 2);
+    ctx.fill();
   }
-
-  // Aktifkan tombol aksi jika dekat misi
-  document.getElementById('btnPickTrash').disabled = !getNearest(trashItems, 75, item => !item.collected);
-  document.getElementById('btnHelpGrandma').disabled = !getNearest(grandmas, 80, item => !item.helped);
-  document.getElementById('btnOpenQuiz').disabled = !getNearest(quizSpots, 85, item => !item.done);
-
-  const foundZone = zones.find(z =>
-    player.x >= z.x && player.x <= z.x + z.w &&
-    player.y >= z.y && player.y <= z.y + z.h
-  );
-  const label = foundZone ? `📍 ${foundZone.name}` : "📍 Jalan Penghubung Kota & Alam";
-  if (label !== currentZoneText) {
-    currentZoneText = label;
-    zoneToast.textContent = label;
-  }
+  ctx.restore();
 }
 
-function hitsCollider(px, py) {
-  return colliders.some(c =>
-    px + player.r > c.x && px - player.r < c.x + c.w &&
-    py + player.r > c.y && py - player.r < c.y + c.h
-  );
+function drawBoat2D(b) {
+  ctx.save();
+  // Kepulan asap
+  b.smoke.forEach(s => {
+    ctx.fillStyle = `rgba(235, 240, 245, ${s.alpha})`;
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+  });
+
+  ctx.translate(b.x, b.y);
+  // Lambung kapal kayu melengkung
+  ctx.beginPath();
+  ctx.moveTo(-34, -4);
+  ctx.quadraticCurveTo(0, 18, 34, -4);
+  ctx.lineTo(26, 10);
+  ctx.lineTo(-26, 10);
+  ctx.closePath();
+  ctx.fillStyle = "#9e5c2b";
+  ctx.fill();
+  ctx.lineWidth = 2.2;
+  ctx.strokeStyle = "#3e220d";
+  ctx.stroke();
+
+  // Tiang & Bendera bergerak
+  ctx.strokeStyle = "#4d2e16";
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(-12, -2); ctx.lineTo(-12, -32); ctx.stroke();
+  const wave = Math.sin(b.flagPhase) * 5;
+  ctx.fillStyle = "#e74c3c";
+  ctx.beginPath();
+  ctx.moveTo(-12, -32);
+  ctx.lineTo(10, -27 + wave);
+  ctx.lineTo(-12, -21);
+  ctx.closePath();
+  ctx.fill();
+
+  // Roda kemudi / stir kapal
+  ctx.strokeStyle = "#f1c40f";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.arc(10, -10, 7, 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
 }
 
 function render() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.save();
 
-  if (overviewMode) {
-    const scale = Math.min(canvas.width / WORLD_W, canvas.height / WORLD_H);
-    const ox = (canvas.width - WORLD_W * scale) / 2;
-    const oy = (canvas.height - WORLD_H * scale) / 2;
-    ctx.translate(ox, oy);
-    ctx.scale(scale, scale);
-  } else {
-    const camScale = Math.max(0.85, Math.min(canvas.width / 1150, 1.25));
-    const camX = Math.max(0, Math.min(WORLD_W - canvas.width / camScale, player.x - (canvas.width / camScale) / 2));
-    const camY = Math.max(0, Math.min(WORLD_H - canvas.height / camScale, player.y - (canvas.height / camScale) / 2));
-    ctx.scale(camScale, camScale);
-    ctx.translate(-camX, -camY);
+  // Kamera lebih dekat & mengikuti karakter dengan halus
+  const camZoom = 1.22;
+  const viewW = canvas.width / camZoom;
+  const viewH = canvas.height / camZoom;
+  const camX = Math.max(0, Math.min(WORLD_W - viewW, player.x - viewW / 2));
+  const camY = Math.max(0, Math.min(WORLD_H - viewH, player.y - viewH / 2));
+
+  ctx.scale(camZoom, camZoom);
+  ctx.translate(-camX, -camY);
+
+  // Daratan Luas
+  ctx.fillStyle = "#8ec056";
+  ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+  // Danau & Sungai
+  drawRounded(lakeRect.x, lakeRect.y, lakeRect.w, lakeRect.h, 80, "#42a2d4", "#d9c596", 7);
+  // Pulau kecil di tengah danau
+  ctx.beginPath(); ctx.ellipse(1500, 470, 72, 46, 0, 0, Math.PI * 2);
+  ctx.fillStyle = "#78b546"; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = "#e0cb99"; ctx.stroke();
+
+  // Pantai & Laut Luas
+  ctx.fillStyle = "#e8d3a2";
+  ctx.fillRect(0, seaY - 30, WORLD_W, 45);
+  ctx.fillStyle = "#2d89bd";
+  ctx.fillRect(0, seaY + 12, WORLD_W, WORLD_H - seaY);
+
+  // Jalan Lintas + Pembatas Jalan + Pagar
+  ctx.fillStyle = "#676c72";
+  ctx.fillRect(0, 1018, WORLD_W, 64);
+  ctx.fillRect(0, 1588, WORLD_W, 64);
+
+  // Pembatas jalan & pagar di sisi jalan
+  ctx.strokeStyle = "#f4f4f4";
+  ctx.lineWidth = 2.5;
+  ctx.setLineDash([16, 16]);
+  ctx.beginPath();
+  ctx.moveTo(0, 1050); ctx.lineTo(WORLD_W, 1050);
+  ctx.moveTo(0, 1620); ctx.lineTo(WORLD_W, 1620);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Pagar kayu di sekitar area pemukiman
+  ctx.strokeStyle = "#7c4d25";
+  ctx.lineWidth = 3;
+  for (let fx = 280; fx <= 720; fx += 24) {
+    ctx.beginPath(); ctx.moveTo(fx, 985); ctx.lineTo(fx, 1002); ctx.stroke();
   }
 
-  ctx.fillStyle = '#95c45c'; ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+  // Rumah + Pintu Interaktif
+  houses.forEach(h => {
+    drawRounded(h.x, h.y + 22, h.w, h.h - 22, 6, "#faeed9", "#4f3722", 2.2);
+    ctx.beginPath();
+    ctx.moveTo(h.x - 8, h.y + 24); ctx.lineTo(h.x + h.w / 2, h.y - 6); ctx.lineTo(h.x + h.w + 8, h.y + 24);
+    ctx.closePath(); ctx.fillStyle = h.roof; ctx.fill(); ctx.strokeStyle = "#3d2716"; ctx.lineWidth = 2; ctx.stroke();
 
-  drawMountain(10, 20, 240, 190);
-  drawMountain(190, 10, 270, 210);
-  drawMountain(410, 35, 220, 175);
-  drawMineCave(255, 195);
-  drawMineCave(420, 225);
+    // Pintu
+    drawRounded(h.doorX - 12, h.doorY - 26, 24, 26, 3, "#7a461e", "#2e1808", 2);
+    ctx.fillStyle = "#fff8dc"; ctx.font = "bold 10px Arial";
+    ctx.fillText("PINTU", h.doorX - 15, h.doorY - 31);
+  });
 
-  drawMountain(1820, 25, 250, 195);
-  drawMountain(2020, 10, 280, 215);
-  drawMountain(2210, 45, 200, 170);
+  // Tiang lampu jalan
+  streetLamps.forEach(l => {
+    ctx.strokeStyle = "#3b4045"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(l.x, l.y); ctx.lineTo(l.x, l.y - 44); ctx.stroke();
+    ctx.beginPath(); ctx.arc(l.x, l.y - 47, 6, 0, Math.PI * 2);
+    ctx.fillStyle = isNight ? "#fff078" : "#dce3e8";
+    ctx.fill();
+    if (isNight) {
+      const grad = ctx.createRadialGradient(l.x, l.y - 47, 4, l.x, l.y - 47, 85);
+      grad.addColorStop(0, "rgba(255, 235, 120, 0.45)");
+      grad.addColorStop(1, "rgba(255, 235, 120, 0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(l.x, l.y - 47, 85, 0, Math.PI * 2); ctx.fill();
+    }
+  });
 
-  drawTerraceFields(1510, 145);
-  drawAncientRuins(2160, 165);
+  // Tempat pembuangan sampah (TPS) & sampah
+  trashBins.forEach(tb => {
+    drawRounded(tb.x - 16, tb.y - 18, 32, 24, 4, "#2e8b57", "#18472c", 2);
+    ctx.fillStyle = "#fff"; ctx.font = "bold 10px Arial"; ctx.fillText("TPS", tb.x - 10, tb.y - 3);
+  });
+  trashes.forEach(t => {
+    if (t.taken) return;
+    ctx.fillStyle = "#e74c3c";
+    ctx.beginPath(); ctx.arc(t.x, t.y, 7, 0, Math.PI * 2); ctx.fill();
+  });
 
-  drawWaterSystem();
-  drawWatermill(1115, 515);
-  drawRoadsAndRails();
+  // Nenek & lokasi selesai diseberangkan
+  grandmas.forEach(g => {
+    // Penanda tujuan menyeberang
+    ctx.strokeStyle = "#f1c40f"; ctx.lineWidth = 2; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.arc(g.dropX, g.dropY, 18, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#fff8dc"; ctx.font = "bold 10px Arial";
+    ctx.fillText("TUJUAN", g.dropX - 18, g.dropY + 28);
 
-  const pineCoords = [
-    [90, 255], [150, 275], [560, 245], [630, 220], [690, 265],
-    [1360, 220], [1420, 260], [1810, 245], [2310, 285], [2340, 440]
-  ];
-  pineCoords.forEach(([px, py]) => drawPineTree(px, py, 1.15));
+    drawPerson2D(g.x, g.y, "#9b59b6", "#4a2c5a", animTime * 4, "normal", false, false);
+  });
 
-  const leafyCoords = [
-    [495, 360], [875, 560], [935, 610], [1160, 615],
-    [1435, 595], [1855, 610], [2295, 620], [495, 880], [2310, 960]
-  ];
-  leafyCoords.forEach(([lx, ly]) => drawLeafyTree(lx, ly, 1.05));
+  // Pos soal
+  quizPoints.forEach(q => {
+    ctx.beginPath(); ctx.arc(q.x, q.y, 16, 0, Math.PI * 2);
+    ctx.fillStyle = q.solved ? "#2ecc71" : "#f39c12";
+    ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "#222"; ctx.stroke();
+    ctx.fillStyle = "#fff"; ctx.font = "bold 13px Arial";
+    ctx.fillText(q.solved ? "✓" : "?", q.x - 4, q.y + 5);
+  });
 
-  drawHouse(110, 470, '#c84b31');
-  drawHouse(265, 470, '#356890');
-  drawHouse(110, 575, '#d88e32');
-  drawHouse(265, 575, '#c84b31');
-  drawHouse(110, 745, '#356890');
-  drawHouse(265, 745, '#d88e32');
-  drawHouse(110, 860, '#c84b31');
-  drawHouse(265, 860, '#356890');
-  drawHouse(110, 980, '#d88e32');
-  drawHouse(265, 980, '#c84b31');
-  drawHouse(745, 880, '#356890');
-  drawHouse(865, 880, '#d88e32');
+  // Kendaraan berlalu-lalang
+  vehicles.forEach(drawVehicle2D);
 
-  drawSchool(525, 465);
-  drawHospital(1525, 405);
-  drawMosque(1965, 385);
-  drawCitySquare(1425, 755);
-  drawTownHall(1540, 1035);
+  // Buaya di danau
+  crocodiles.forEach(c => {
+    ctx.save(); ctx.translate(c.x, c.y);
+    ctx.fillStyle = "#2f6b2f";
+    drawRounded(-18, -7, 36, 14, 6, "#2f6b2f", "#183b18", 1.8);
+    ctx.fillStyle = "#ff5252";
+    ctx.fillRect(10, -4, 4, 3);
+    ctx.restore();
+  });
 
-  drawHouse(1995, 760, '#c84b31');
-  drawHouse(2145, 760, '#356890');
-  drawHouse(1995, 880, '#d88e32');
-  drawHouse(2145, 880, '#c84b31');
+  // Kapal
+  boats.forEach(drawBoat2D);
 
-  drawHarborAndLighthouse();
-  drawMissions();
-  drawPlayer();
+  // 10 Ikan Hiu di laut
+  sharks.forEach(s => {
+    ctx.save(); ctx.translate(s.x, s.y);
+    if (s.vx < 0) ctx.scale(-1, 1);
+    ctx.fillStyle = "#5d6d7e";
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 20, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Sirip punggung hiu
+    ctx.beginPath();
+    ctx.moveTo(-4, -6); ctx.lineTo(2, -16 + Math.sin(s.finPhase) * 2); ctx.lineTo(8, -6);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  });
+
+  // NPC tanpa nama
+  npcs.forEach(n => drawPerson2D(n.x, n.y, n.shirt, "#34495e", n.walk));
+
+  // Pocong mengejar
+  pocongs.forEach(p => drawPerson2D(p.x, p.y, "#fff", "#fff", p.hopPhase, "normal", true, false));
+
+  // Pemain utama (jika di dalam rumah, tampilkan indikator di dalam rumah)
+  if (insideHouse) {
+    drawPerson2D(player.x, player.y, "#ffffff", "#c83e31", player.walk, player.mood, false, false);
+    ctx.fillStyle = "rgba(255,248,220,0.9)";
+    ctx.font = "bold 11px Arial";
+    ctx.fillText("Di Dalam Rumah", player.x - 36, player.y - 32);
+  } else {
+    drawPerson2D(player.x, player.y, "#ffffff", "#c83e31", player.walk, player.mood, false, Boolean(player.onBoat));
+  }
+
+  // Burung terbang & angin
+  birds.forEach(b => {
+    ctx.strokeStyle = "#222"; ctx.lineWidth = 2;
+    const flap = Math.sin(b.wing) * 6;
+    ctx.beginPath();
+    ctx.moveTo(b.x - 10, b.y + flap); ctx.lineTo(b.x, b.y); ctx.lineTo(b.x + 10, b.y + flap);
+    ctx.stroke();
+  });
+
+  ctx.strokeStyle = "rgba(255,255,255,0.38)"; ctx.lineWidth = 1.6;
+  windStreaks.forEach(w => {
+    ctx.beginPath();
+    ctx.moveTo(w.x, w.y);
+    ctx.quadraticCurveTo(w.x + w.len * 0.5, w.y - 6, w.x + w.len, w.y);
+    ctx.stroke();
+  });
+
+  // Overlay gelap malam hari (kecuali saat di dalam rumah)
+  if (isNight && !insideHouse) {
+    ctx.fillStyle = "rgba(10, 18, 38, 0.42)";
+    ctx.fillRect(camX, camY, viewW, viewH);
+  }
 
   ctx.restore();
+
+  // Render Minimap
+  renderMinimap();
 }
 
-let lastTime = 0;
-function loop(timestamp) {
-  const dt = (timestamp - lastTime) / 1000 || 0;
-  lastTime = timestamp;
+function renderMinimap() {
+  const sx = mmCanvas.width / WORLD_W;
+  const sy = mmCanvas.height / WORLD_H;
+  mmCtx.clearRect(0, 0, mmCanvas.width, mmCanvas.height);
+
+  mmCtx.fillStyle = "#6fa342";
+  mmCtx.fillRect(0, 0, mmCanvas.width, mmCanvas.height);
+
+  // Danau & Laut di minimap
+  mmCtx.fillStyle = "#3998cc";
+  mmCtx.fillRect(lakeRect.x * sx, lakeRect.y * sy, lakeRect.w * sx, lakeRect.h * sy);
+  mmCtx.fillStyle = "#2779ab";
+  mmCtx.fillRect(0, seaY * sy, mmCanvas.width, (WORLD_H - seaY) * sy);
+
+  // Titik soal
+  quizPoints.forEach(q => {
+    mmCtx.fillStyle = q.solved ? "#2ecc71" : "#f1c40f";
+    mmCtx.beginPath(); mmCtx.arc(q.x * sx, q.y * sy, 3.2, 0, Math.PI * 2); mmCtx.fill();
+  });
+
+  // Posisi & arah pemain
+  const px = player.x * sx;
+  const py = player.y * sy;
+  mmCtx.fillStyle = "#ff2e2e";
+  mmCtx.beginPath(); mmCtx.arc(px, py, 4, 0, Math.PI * 2); mmCtx.fill();
+  if (Math.hypot(player.vx, player.vy) > 0.1) {
+    const ang = Math.atan2(player.vy, player.vx);
+    mmCtx.strokeStyle = "#fff";
+    mmCtx.lineWidth = 1.5;
+    mmCtx.beginPath();
+    mmCtx.moveTo(px, py);
+    mmCtx.lineTo(px + Math.cos(ang) * 9, py + Math.sin(ang) * 9);
+    mmCtx.stroke();
+  }
+}
+
+function loop(ts) {
+  const dt = Math.min(0.05, (ts - lastTime) / 1000 || 0.016);
+  lastTime = ts;
   update(dt);
   render();
   requestAnimationFrame(loop);
