@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Zoids: Battle Legends — Playable Build</title>
+  <title>Zoids Biomechanical Action: Garage & Open World</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
@@ -20,8 +20,9 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background-color: #0b1320;
+      background-color: #09111e;
       font-family: 'Rajdhani', sans-serif;
+      color: #e2e8f0;
     }
     .font-orbitron { font-family: 'Orbitron', sans-serif; }
     #game-container {
@@ -36,17 +37,17 @@
       height: 100%;
     }
     .hud-panel {
-      background: rgba(8, 22, 42, 0.84);
+      background: rgba(8, 20, 38, 0.86);
       border: 1px solid rgba(56, 189, 248, 0.65);
     }
     .hud-panel-enemy {
-      background: rgba(45, 10, 20, 0.84);
+      background: rgba(45, 10, 18, 0.86);
       border: 1px solid rgba(248, 113, 113, 0.65);
     }
     .hp-bar-bg {
-      background: rgba(0, 0, 0, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      transform: skewX(-18deg);
+      background: rgba(0, 0, 0, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      transform: skewX(-16deg);
       overflow: hidden;
     }
     .hp-bar-fill {
@@ -54,13 +55,22 @@
       transition: width 0.1s ease-out;
     }
     .radar-wrap {
-      background: radial-gradient(circle, rgba(6, 48, 28, 0.92) 0%, rgba(2, 20, 14, 0.98) 100%);
+      background: radial-gradient(circle, rgba(6, 48, 28, 0.94) 0%, rgba(2, 18, 12, 0.98) 100%);
       border: 2px solid #22c55e;
+    }
+    #aim-cursor {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      z-index: 19;
+      display: none;
     }
     #lock-reticle {
       position: absolute;
-      width: 82px;
-      height: 82px;
+      width: 78px;
+      height: 78px;
       pointer-events: none;
       transform: translate(-50%, -50%);
       z-index: 18;
@@ -71,22 +81,6 @@
       inset: 10px;
       border: 2px solid #38bdf8;
       transform: rotate(45deg);
-    }
-    #speed-lines {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 12;
-      opacity: 0;
-      transition: opacity 0.12s ease-out;
-      background: repeating-conic-gradient(
-        from 0deg,
-        transparent 0deg 4deg,
-        rgba(186, 230, 253, 0.22) 4deg 5deg,
-        transparent 5deg 11deg
-      );
-      mask-image: radial-gradient(circle, transparent 45%, black 88%);
-      -webkit-mask-image: radial-gradient(circle, transparent 45%, black 88%);
     }
     .damage-popup {
       position: absolute;
@@ -99,98 +93,109 @@
       transform: translate(-50%, -50%);
     }
     @keyframes floatUp {
-      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.8); }
-      25% { transform: translate(-50%, -95%) scale(1.25); }
-      100% { opacity: 0; transform: translate(-50%, -175%) scale(0.9); }
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.85); }
+      25% { transform: translate(-50%, -95%) scale(1.2); }
+      100% { opacity: 0; transform: translate(-50%, -170%) scale(0.9); }
     }
-    .action-btn {
-      background: rgba(15, 23, 42, 0.9);
+    .w-slot-btn {
+      background: rgba(10, 22, 42, 0.92);
       border: 2px solid rgba(56, 189, 248, 0.75);
-      transition: transform 0.08s;
+      transition: transform 0.08s, border-color 0.12s;
     }
-    .action-btn:active { transform: scale(0.9); }
-    .btn-slash { border-color: #facc15; }
-    .btn-cannon { border-color: #38bdf8; }
-    .btn-dash { border-color: #4ade80; }
-    .zoid-card.active {
-      border-color: #38bdf8;
-      background: rgba(14, 165, 233, 0.24);
+    .w-slot-btn:active { transform: scale(0.9); }
+    .w-slot-btn.cooldown { opacity: 0.55; }
+    .chip-active {
+      border-color: #38bdf8 !important;
+      background: rgba(14, 165, 233, 0.25) !important;
     }
+    .scroll-thin::-webkit-scrollbar { width: 5px; height: 5px; }
+    .scroll-thin::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.5); border-radius: 999px; }
   </style>
 </head>
 <body>
   <div id="game-container">
-    <div id="speed-lines"></div>
+    <!-- Aim Cursor (follows pointer/aim offset) -->
+    <div id="aim-cursor">
+      <div class="w-full h-full rounded-full border-2 border-amber-300/90 flex items-center justify-center">
+        <div class="w-1.5 h-1.5 rounded-full bg-amber-300"></div>
+      </div>
+    </div>
 
     <div id="lock-reticle">
       <div class="reticle-diamond"></div>
       <div class="absolute -top-5 left-1/2 -translate-x-1/2 text-[9px] font-orbitron font-bold text-cyan-300 tracking-widest whitespace-nowrap">
-        LOCK
+        AIM LOCK
       </div>
       <div id="lock-dist" class="absolute -bottom-5 left-1/2 -translate-x-1/2 text-[10px] font-orbitron font-bold text-white whitespace-nowrap">
-        24m
+        25m
       </div>
     </div>
 
     <div id="damage-layer" class="absolute inset-0 pointer-events-none z-20 overflow-hidden"></div>
+    <div id="banner-toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-30 px-4 py-2 rounded-lg hud-panel border-amber-300 text-amber-200 font-orbitron text-xs sm:text-sm font-bold tracking-wider text-center pointer-events-none"></div>
 
-    <!-- HUD -->
-    <div id="hud" class="absolute inset-0 pointer-events-none z-20 hidden flex-col justify-between p-2.5 sm:p-4">
+    <!-- =================================================================== -->
+    <!-- IN-GAME HUD                                                         -->
+    <!-- =================================================================== -->
+    <div id="hud" class="hidden absolute inset-0 pointer-events-none z-20 flex-col justify-between p-2 sm:p-3.5">
+      <!-- Top Row -->
       <div class="flex items-start justify-between gap-2">
-        <!-- Player Status -->
         <div class="hud-panel rounded-lg p-2 sm:p-2.5 w-[44%] max-w-[320px]">
-          <div class="flex items-center justify-between text-[11px] sm:text-sm font-orbitron font-bold text-cyan-300 tracking-wider mb-1">
-            <span id="player-name-hud" class="truncate">BLADE LIGER</span>
-            <span id="player-hp-text" class="text-white ml-1">1000</span>
+          <div class="flex items-center justify-between text-[11px] sm:text-sm font-orbitron font-bold text-cyan-300 mb-1">
+            <span id="hud-zoid-name" class="truncate">BLADE LIGER</span>
+            <span id="hud-hp-text" class="text-white ml-1">1050</span>
           </div>
           <div class="hp-bar-bg h-3 sm:h-3.5 w-full rounded-sm mb-1.5">
-            <div id="player-hp-bar" class="hp-bar-fill bg-gradient-to-r from-cyan-400 via-emerald-400 to-lime-300" style="width: 100%;"></div>
+            <div id="hud-hp-bar" class="hp-bar-fill bg-gradient-to-r from-cyan-400 via-emerald-400 to-lime-300" style="width: 100%;"></div>
           </div>
           <div class="flex items-center justify-between text-[9px] sm:text-[11px] font-orbitron text-yellow-300 mb-0.5">
-            <span>BOOST</span>
-            <span id="player-boost-text">100%</span>
+            <span>BOOST / SKY</span>
+            <span id="hud-boost-text">100%</span>
           </div>
           <div class="hp-bar-bg h-1.5 sm:h-2 w-full rounded-sm">
-            <div id="player-boost-bar" class="hp-bar-fill bg-gradient-to-r from-amber-500 via-yellow-400 to-yellow-200" style="width: 100%;"></div>
+            <div id="hud-boost-bar" class="hp-bar-fill bg-gradient-to-r from-amber-500 via-yellow-400 to-yellow-200" style="width: 100%;"></div>
+          </div>
+          <div id="hud-mode-biome" class="mt-1 text-[10px] font-orbitron text-emerald-300 tracking-wider truncate">
+            OPEN WORLD • MARKAS
           </div>
         </div>
 
-        <!-- Timer & Controls -->
         <div class="flex flex-col items-center gap-1">
-          <div class="hud-panel rounded-lg px-3 py-1 sm:px-5 sm:py-1.5 text-center border-cyan-300/80">
-            <div class="text-[8px] sm:text-[10px] font-orbitron text-cyan-200 tracking-[0.25em] leading-none">TIME</div>
-            <div id="match-timer" class="font-orbitron font-black text-lg sm:text-2xl text-white tracking-wider leading-tight">03:00</div>
+          <div class="hud-panel rounded-lg px-3 py-1 sm:px-4 sm:py-1.5 text-center">
+            <div id="hud-subtimer-label" class="text-[8px] sm:text-[9px] font-orbitron text-cyan-200 tracking-[0.2em] leading-none">JINAK</div>
+            <div id="hud-timer" class="font-orbitron font-black text-base sm:text-xl text-white tracking-wider leading-tight">2/4</div>
           </div>
-          <div class="flex items-center gap-1 pointer-events-auto flex-wrap justify-center">
-            <button id="aim-btn" class="hud-panel rounded-full px-2.5 py-0.5 text-[9px] sm:text-[10px] font-orbitron font-bold text-emerald-300 border-emerald-400/70 hover:text-white transition cursor-pointer">
-              ◎ AUTO-AIM: ON
+          <div class="flex items-center gap-1 pointer-events-auto flex-wrap justify-center max-w-[340px]">
+            <button id="hud-aim-btn" class="hud-panel rounded-full px-2 py-0.5 text-[9px] sm:text-[10px] font-orbitron font-bold text-emerald-300 cursor-pointer">
+              ◎ AIM: ON
             </button>
-            <button id="cam-btn" class="hud-panel rounded-full px-2.5 py-0.5 text-[9px] sm:text-[10px] font-orbitron font-bold text-cyan-200 border-cyan-400/70 hover:text-white transition cursor-pointer">
+            <button id="hud-cam-btn" class="hud-panel rounded-full px-2 py-0.5 text-[9px] sm:text-[10px] font-orbitron font-bold text-cyan-200 cursor-pointer">
               🎥 CHASE
             </button>
-            <button id="gfx-btn" class="hud-panel rounded-full px-2.5 py-0.5 text-[9px] sm:text-[10px] font-orbitron font-bold text-lime-300 border-lime-400/70 hover:text-white transition cursor-pointer">
-              ⚡ GFX: MED
+            <button id="hud-gfx-btn" class="hud-panel rounded-full px-2 py-0.5 text-[9px] sm:text-[10px] font-orbitron font-bold text-lime-300 cursor-pointer">
+              ⚡ MED
             </button>
-            <button id="hangar-btn" class="hud-panel rounded-full px-2.5 py-0.5 text-[9px] sm:text-[10px] font-orbitron font-bold text-amber-300 border-amber-400/70 hover:text-white transition cursor-pointer">
-              ⚙ ZOIDS
+            <button id="hud-garage-btn" class="hud-panel rounded-full px-2 py-0.5 text-[9px] sm:text-[10px] font-orbitron font-bold text-amber-300 cursor-pointer">
+              🏠 GARAGE
             </button>
-            <button id="mute-btn" class="hud-panel rounded-full px-2 py-0.5 text-[9px] sm:text-[10px] font-orbitron text-cyan-200 hover:text-white transition cursor-pointer">
+            <button id="hud-mute-btn" class="hud-panel rounded-full px-2 py-0.5 text-[9px] sm:text-[10px] font-orbitron text-cyan-200 cursor-pointer">
               🔊
             </button>
           </div>
         </div>
 
-        <!-- Enemy HP & Radar -->
         <div class="flex items-start gap-2 w-[44%] max-w-[350px] justify-end">
-          <div class="hud-panel-enemy rounded-lg p-2.5 flex-1 max-w-[225px] hidden sm:block">
-            <div class="flex items-center justify-between text-xs font-orbitron font-bold text-red-400 tracking-wider mb-1">
-              <span id="enemy-hp-text" class="text-white">1000</span>
-              <span class="truncate ml-1">LIGHTNING SAIX</span>
+          <div id="target-box" class="hud-panel-enemy rounded-lg p-2 sm:p-2.5 flex-1 max-w-[225px] hidden sm:block">
+            <div class="flex items-center justify-between text-[11px] font-orbitron font-bold text-red-400 mb-1">
+              <span id="target-hp-text" class="text-white">800</span>
+              <span id="target-name-text" class="truncate ml-1">LIGHTNING SAIX</span>
             </div>
-            <div class="hp-bar-bg h-3.5 w-full rounded-sm">
-              <div id="enemy-hp-bar-desktop" class="hp-bar-fill bg-gradient-to-l from-red-600 via-red-500 to-orange-400 ml-auto" style="width: 100%;"></div>
+            <div class="hp-bar-bg h-3 w-full rounded-sm">
+              <div id="target-hp-bar" class="hp-bar-fill bg-gradient-to-l from-red-600 via-red-500 to-orange-400 ml-auto" style="width: 100%;"></div>
             </div>
-            <div id="enemy-state-text" class="text-[10px] font-orbitron text-red-300 text-right mt-1 tracking-widest">TARGET LOCK</div>
+            <div id="target-status-text" class="text-[9px] font-orbitron text-amber-300 text-right mt-1 tracking-wider">
+              KALAHKAN = JINAK!
+            </div>
           </div>
 
           <div class="flex flex-col items-end gap-1">
@@ -199,121 +204,189 @@
             </div>
             <div class="hud-panel-enemy rounded p-1.5 w-28 sm:hidden">
               <div class="flex justify-between text-[9px] font-orbitron text-red-400 font-bold mb-0.5">
-                <span>SAIX</span>
-                <span id="enemy-hp-text-mobile" class="text-white">1000</span>
+                <span id="target-name-mobile" class="truncate">TARGET</span>
+                <span id="target-hp-mobile" class="text-white ml-1">800</span>
               </div>
               <div class="hp-bar-bg h-2 w-full rounded-sm">
-                <div id="enemy-hp-bar-mobile" class="hp-bar-fill bg-gradient-to-r from-red-600 to-orange-400" style="width: 100%;"></div>
+                <div id="target-hp-bar-mobile" class="hp-bar-fill bg-gradient-to-r from-red-600 to-orange-400" style="width: 100%;"></div>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Bottom Row -->
-      <div class="flex items-end justify-between w-full">
-        <div class="flex flex-col items-start gap-2">
-          <div id="joystick-zone" class="pointer-events-auto relative w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-slate-950/45 border-2 border-cyan-400/55 flex items-center justify-center">
-            <div class="w-16 h-16 rounded-full border border-cyan-300/30 pointer-events-none"></div>
-            <div id="joystick-knob" class="absolute w-12 h-12 rounded-full bg-gradient-to-br from-cyan-300/90 to-blue-600/90 border-2 border-white pointer-events-none"></div>
+      <!-- Bottom Row: Joystick + 5 Weapon Buttons + Sky/Dash -->
+      <div class="flex items-end justify-between w-full gap-2">
+        <div class="flex flex-col items-start gap-2 pointer-events-auto">
+          <div class="flex items-end gap-2">
+            <div id="joystick-zone" class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-slate-950/55 border-2 border-cyan-400/60 flex items-center justify-center">
+              <div class="w-14 h-14 rounded-full border border-cyan-300/30 pointer-events-none"></div>
+              <div id="joystick-knob" class="absolute w-11 h-11 rounded-full bg-gradient-to-br from-cyan-300 to-blue-600 border-2 border-white pointer-events-none"></div>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <button id="btn-sky" class="w-slot-btn rounded-lg px-2.5 py-2 text-sky-300 border-sky-400 font-orbitron font-bold text-[10px] sm:text-xs cursor-pointer">
+                ✈ TERBANG
+              </button>
+              <button id="btn-dash" class="w-slot-btn rounded-lg px-2.5 py-2 text-green-300 border-green-400 font-orbitron font-bold text-[10px] sm:text-xs cursor-pointer">
+                ⚡ DASH
+              </button>
+            </div>
           </div>
-          <div class="hidden md:flex hud-panel rounded px-2.5 py-1 text-[11px] font-orbitron text-cyan-200/95 gap-2.5">
-            <span><b class="text-white">WASD</b> Move</span>
-            <span><b class="text-yellow-300">J/SPC/L-Click</b> Slash</span>
-            <span><b class="text-cyan-300">K/E/R-Click</b> Shoot</span>
-            <span><b class="text-green-300">Shift/L</b> Dash</span>
-            <span><b class="text-sky-300">C</b> Cockpit</span>
+          <div class="hidden lg:flex hud-panel rounded px-2.5 py-1 text-[10px] font-orbitron text-cyan-200 gap-2">
+            <span><b class="text-white">WASD</b> Gerak</span>
+            <span><b class="text-amber-300">Geser/Mouse</b> Arah Kepala & Aim</span>
+            <span><b class="text-yellow-300">1-5</b> Senjata</span>
+            <span><b class="text-sky-300">SPACE</b> Terbang</span>
+            <span><b class="text-green-300">SHIFT</b> Dash</span>
           </div>
         </div>
 
-        <div class="flex flex-col items-end gap-2">
-          <div class="hud-panel rounded-lg px-2.5 py-1.5 sm:px-3.5 sm:py-2 flex items-center gap-3 text-[10px] sm:text-xs font-orbitron">
-            <div class="flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-yellow-300"></span>
-              <div class="flex flex-col items-end">
-                <span class="text-yellow-300 font-bold leading-none">LASER BLADE</span>
-                <span id="blade-cd-text" class="text-emerald-300 leading-tight">READY</span>
-              </div>
-            </div>
-            <div class="w-px h-6 bg-cyan-500/40"></div>
-            <div class="flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-cyan-300"></span>
-              <div class="flex flex-col items-end">
-                <span class="text-cyan-300 font-bold leading-none">SHOCK CANNON</span>
-                <span id="cannon-cd-text" class="text-emerald-300 leading-tight">READY</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="pointer-events-auto flex items-end gap-2.5">
-            <button id="btn-dash" class="action-btn btn-dash rounded-full w-14 h-14 sm:w-16 sm:h-16 flex flex-col items-center justify-center text-green-300 font-orbitron font-bold text-[10px] sm:text-xs cursor-pointer">
-              <span>DASH</span>
-              <span class="text-[8px] opacity-80">SHIFT</span>
+        <div class="flex flex-col items-end gap-1.5 pointer-events-auto">
+          <div class="grid grid-cols-5 gap-1.5 sm:gap-2">
+            <button data-slot="0" class="w-slot-btn weapon-pad rounded-xl w-12 h-14 sm:w-16 sm:h-18 flex flex-col items-center justify-center p-1 cursor-pointer">
+              <span class="text-[9px] font-orbitron text-slate-400">[1]</span>
+              <span id="slot-label-0" class="text-[9px] sm:text-[11px] font-orbitron font-black text-yellow-300 text-center leading-tight">BLADE</span>
+              <span id="slot-cd-0" class="text-[8px] font-orbitron text-emerald-300 mt-0.5">RDY</span>
             </button>
-            <button id="btn-cannon" class="action-btn btn-cannon rounded-full w-16 h-16 sm:w-18 sm:h-18 flex flex-col items-center justify-center text-cyan-300 font-orbitron font-bold text-[11px] sm:text-xs cursor-pointer">
-              <span>SHOOT</span>
-              <span class="text-[8px] opacity-80">AUTO-AIM</span>
+            <button data-slot="1" class="w-slot-btn weapon-pad rounded-xl w-12 h-14 sm:w-16 sm:h-18 flex flex-col items-center justify-center p-1 cursor-pointer">
+              <span class="text-[9px] font-orbitron text-slate-400">[2]</span>
+              <span id="slot-label-1" class="text-[9px] sm:text-[11px] font-orbitron font-black text-cyan-300 text-center leading-tight">CANNON</span>
+              <span id="slot-cd-1" class="text-[8px] font-orbitron text-emerald-300 mt-0.5">RDY</span>
             </button>
-            <button id="btn-slash" class="action-btn btn-slash rounded-full w-20 h-20 sm:w-22 sm:h-22 flex flex-col items-center justify-center text-yellow-300 font-orbitron font-black text-xs sm:text-sm cursor-pointer">
-              <span>SLASH</span>
-              <span class="text-[9px] opacity-80">COMBO</span>
+            <button data-slot="2" class="w-slot-btn weapon-pad rounded-xl w-12 h-14 sm:w-16 sm:h-18 flex flex-col items-center justify-center p-1 cursor-pointer">
+              <span class="text-[9px] font-orbitron text-slate-400">[3]</span>
+              <span id="slot-label-2" class="text-[9px] sm:text-[11px] font-orbitron font-black text-purple-300 text-center leading-tight">SNIPER</span>
+              <span id="slot-cd-2" class="text-[8px] font-orbitron text-emerald-300 mt-0.5">RDY</span>
+            </button>
+            <button data-slot="3" class="w-slot-btn weapon-pad rounded-xl w-12 h-14 sm:w-16 sm:h-18 flex flex-col items-center justify-center p-1 cursor-pointer">
+              <span class="text-[9px] font-orbitron text-slate-400">[4]</span>
+              <span id="slot-label-3" class="text-[9px] sm:text-[11px] font-orbitron font-black text-orange-300 text-center leading-tight">SCATTER</span>
+              <span id="slot-cd-3" class="text-[8px] font-orbitron text-emerald-300 mt-0.5">RDY</span>
+            </button>
+            <button data-slot="4" class="w-slot-btn weapon-pad rounded-xl w-12 h-14 sm:w-16 sm:h-18 flex flex-col items-center justify-center p-1 cursor-pointer">
+              <span class="text-[9px] font-orbitron text-slate-400">[5]</span>
+              <span id="slot-label-4" class="text-[9px] sm:text-[11px] font-orbitron font-black text-rose-300 text-center leading-tight">EMP</span>
+              <span id="slot-cd-4" class="text-[8px] font-orbitron text-emerald-300 mt-0.5">RDY</span>
             </button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Title + Zoid Selector -->
-    <div id="title-overlay" class="absolute inset-0 z-30 flex flex-col items-center justify-center bg-slate-950/70 p-4 text-center">
-      <div class="mb-2 px-3.5 py-1 rounded-full border border-emerald-300/70 bg-emerald-950/70 text-emerald-200 font-orbitron text-xs tracking-[0.24em]">
-        PLAYABLE TEST BUILD
-      </div>
-      <h1 class="font-orbitron font-black text-4xl sm:text-6xl text-transparent bg-clip-text bg-gradient-to-b from-white via-cyan-200 to-blue-500 tracking-tight leading-none">
-        ZOIDS
-      </h1>
-      <h2 class="font-orbitron font-bold text-base sm:text-2xl text-yellow-300 tracking-[0.2em] mt-1">
-        BATTLE LEGENDS
-      </h2>
+    <!-- =================================================================== -->
+    <!-- MY GARAGE (HOME BASE SCREEN)                                        -->
+    <!-- =================================================================== -->
+    <div id="garage-overlay" class="absolute inset-0 z-30 flex flex-col justify-between p-2.5 sm:p-4 bg-gradient-to-b from-slate-950/75 via-slate-950/30 to-slate-950/85 pointer-events-none">
+      <div class="flex items-center justify-between gap-2 pointer-events-auto flex-wrap">
+        <div class="hud-panel rounded-xl px-3 py-2 flex items-center gap-3">
+          <div>
+            <div class="text-[10px] font-orbitron text-amber-300 tracking-widest">MARKAS PRIBADI</div>
+            <h1 class="font-orbitron font-black text-lg sm:text-2xl text-white leading-none">ZOIDS GARAGE</h1>
+          </div>
+          <div class="h-7 w-px bg-cyan-500/40"></div>
+          <div class="text-xs font-orbitron text-emerald-300">
+            ZOIDS JINAK: <span id="garage-tamed-count" class="text-white font-bold">2/4</span>
+          </div>
+        </div>
 
-      <div class="mt-4 mb-5 grid grid-cols-2 gap-2.5 max-w-md w-full text-left">
-        <button type="button" data-zoid="blade_liger" class="zoid-card active rounded-lg p-2.5 border border-slate-600 bg-slate-900/80 transition cursor-pointer">
-          <div class="font-orbitron font-bold text-xs sm:text-sm text-cyan-300">BLADE LIGER</div>
-          <div class="text-[11px] text-slate-300 mt-0.5">Blue/Gold • Balanced Speed & Slash</div>
-        </button>
-        <button type="button" data-zoid="liger_zero" class="zoid-card rounded-lg p-2.5 border border-slate-600 bg-slate-900/80 transition cursor-pointer">
-          <div class="font-orbitron font-bold text-xs sm:text-sm text-amber-300">LIGER ZERO</div>
-          <div class="text-[11px] text-slate-300 mt-0.5">White/Gold • Faster Sprint & Damage</div>
-        </button>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button id="garage-gfx-btn" class="hud-panel rounded-lg px-2.5 py-1.5 text-[10px] font-orbitron font-bold text-lime-300 cursor-pointer">
+            ⚡ GFX: MED
+          </button>
+          <button id="garage-mute-btn" class="hud-panel rounded-lg px-2.5 py-1.5 text-xs font-orbitron text-cyan-200 cursor-pointer">
+            🔊
+          </button>
+        </div>
       </div>
 
-      <button id="start-btn" class="font-orbitron font-black text-lg sm:text-2xl px-11 py-4 rounded-lg bg-gradient-to-r from-cyan-400 via-blue-500 to-cyan-400 text-slate-950 border-2 border-white hover:scale-105 active:scale-95 transition tracking-widest cursor-pointer">
-        START BATTLE
-      </button>
+      <div class="flex flex-col md:flex-row items-stretch md:items-end justify-between gap-2.5 my-auto max-h-[68vh]">
+        <div class="hud-panel rounded-xl p-2.5 sm:p-3 w-full md:w-[330px] pointer-events-auto overflow-y-auto scroll-thin max-h-[34vh] md:max-h-[56vh]">
+          <div class="text-[11px] font-orbitron font-bold text-cyan-300 mb-1.5">1. PILIH ZOIDS (TERMASUK HASIL TAMING)</div>
+          <div id="garage-zoid-list" class="grid grid-cols-2 gap-1.5 mb-3"></div>
+
+          <div class="text-[11px] font-orbitron font-bold text-amber-300 mb-1.5">2. PILIH SKIN ZIRAH</div>
+          <div id="garage-skin-list" class="grid grid-cols-2 gap-1.5"></div>
+        </div>
+
+        <div class="hud-panel rounded-xl p-2.5 sm:p-3 w-full md:w-[390px] pointer-events-auto overflow-y-auto scroll-thin max-h-[34vh] md:max-h-[56vh]">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-orbitron font-bold text-yellow-300">3. BONGKAR PASANG 5 SENJATA</span>
+            <span class="text-[10px] font-orbitron text-cyan-200" id="active-slot-edit-label">EDIT SLOT 1</span>
+          </div>
+
+          <div id="garage-5slots" class="grid grid-cols-5 gap-1 mb-2.5"></div>
+
+          <div class="text-[10px] font-orbitron text-slate-300 mb-1">KLIK SENJATA UNTUK MEMASANG / MENGGANTI:</div>
+          <div id="weapon-catalog" class="grid grid-cols-2 gap-1.5"></div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-center gap-3 pointer-events-auto flex-wrap">
+        <button id="btn-openworld" class="font-orbitron font-black text-sm sm:text-lg px-6 py-3.5 rounded-xl bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 text-slate-950 border-2 border-white hover:scale-105 active:scale-95 transition cursor-pointer">
+          🌍 MODE OPEN WORLD & TAMING
+        </button>
+        <button id="btn-arena" class="font-orbitron font-black text-sm sm:text-lg px-6 py-3.5 rounded-xl bg-gradient-to-r from-amber-400 via-orange-400 to-yellow-300 text-slate-950 border-2 border-white hover:scale-105 active:scale-95 transition cursor-pointer">
+          ⚔ MODE ARENA BATTLE
+        </button>
+      </div>
     </div>
 
-    <!-- Result Overlay -->
-    <div id="result-overlay" class="absolute inset-0 z-30 hidden flex-col items-center justify-center bg-slate-950/80 p-4 text-center">
-      <div id="result-badge" class="font-orbitron text-xs tracking-[0.3em] px-4 py-1 rounded-full border mb-3"></div>
-      <h2 id="result-title" class="font-orbitron font-black text-4xl sm:text-6xl tracking-wider mb-2">VICTORY</h2>
-      <p id="result-subtitle" class="text-slate-200 font-orbitron text-sm sm:text-lg mb-6"></p>
+    <!-- =================================================================== -->
+    <!-- RESULT OVERLAY                                                      -->
+    <!-- =================================================================== -->
+    <div id="result-overlay" class="hidden absolute inset-0 z-30 flex-col items-center justify-center bg-slate-950/80 p-4 text-center">
+      <div id="result-badge" class="font-orbitron text-xs tracking-[0.25em] px-4 py-1 rounded-full border mb-2"></div>
+      <h2 id="result-title" class="font-orbitron font-black text-3xl sm:text-5xl tracking-wider mb-2">VICTORY</h2>
+      <p id="result-subtitle" class="text-slate-200 font-orbitron text-xs sm:text-base mb-6 max-w-md"></p>
       <div class="flex gap-3 flex-wrap justify-center">
-        <button id="rematch-btn" class="font-orbitron font-black text-lg px-9 py-3.5 rounded-lg bg-gradient-to-r from-yellow-400 to-amber-500 text-slate-950 border-2 border-white cursor-pointer">
-          REMATCH
+        <button id="result-retry-btn" class="font-orbitron font-black text-sm sm:text-base px-7 py-3 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 border-2 border-white cursor-pointer">
+          MAIN LAGI
         </button>
-        <button id="back-hangar-btn" class="font-orbitron font-bold text-base px-6 py-3.5 rounded-lg bg-slate-800 text-cyan-200 border border-cyan-400/70 cursor-pointer">
-          CHANGE ZOIDS
+        <button id="result-garage-btn" class="font-orbitron font-bold text-sm sm:text-base px-6 py-3 rounded-xl bg-slate-800 text-amber-300 border border-amber-400/70 cursor-pointer">
+          KEMBALI KE GARAGE
         </button>
       </div>
     </div>
   </div>
 
   <script>
+    const SKINS = {
+      royal_blue: { id: 'royal_blue', name: 'Royal Blue', primary: 0x1d5fbf, trim: 0xf1f5f9, accent: 0xf5b82e, glow: 0x38bdf8 },
+      schneider_gold: { id: 'schneider_gold', name: 'Liger Gold', primary: 0xe2e8f0, trim: 0x38bdf8, accent: 0xfacc15, glow: 0xfde047 },
+      crimson_blaze: { id: 'crimson_blaze', name: 'Crimson Blaze', primary: 0xdc2626, trim: 0xfef08a, accent: 0x1e293b, glow: 0xff5533 },
+      stealth_shadow: { id: 'stealth_shadow', name: 'Stealth Night', primary: 0x1e293b, trim: 0x64748b, accent: 0x22d3ee, glow: 0x22d3ee }
+    };
+
+    const WEAPONS = {
+      none: { id: 'none', name: 'KOSONG', short: 'EMPTY', color: 'text-slate-500', cd: 0.2, desc: 'Slot dilepas' },
+      laser_blade: { id: 'laser_blade', name: 'Laser Blade / Claw', short: 'BLADE', color: 'text-yellow-300', cd: 0.42, dmg: 115, range: 13.5, desc: 'Tebasan/terkaman jarak dekat + dorongan' },
+      shock_cannon: { id: 'shock_cannon', name: 'Shock Cannon', short: 'CANNON', color: 'text-cyan-300', cd: 0.45, dmg: 60, speed: 86, desc: 'Tembakan kembar terarah aim/target' },
+      rail_sniper: { id: 'rail_sniper', name: 'Rail Sniper', short: 'SNIPER', color: 'text-purple-300', cd: 1.1, dmg: 155, speed: 132, desc: 'Proyektil kecepatan tinggi & damage besar' },
+      plasma_scatter: { id: 'plasma_scatter', name: 'Plasma Scatter', short: 'SCATTER', color: 'text-orange-300', cd: 0.85, dmg: 40, speed: 76, pellets: 5, desc: '5 proyektil menyebar jarak dekat/menengah' },
+      emp_pulse: { id: 'emp_pulse', name: 'EMP Pulse', short: 'EMP', color: 'text-rose-300', cd: 1.4, dmg: 90, radius: 15.5, desc: 'Gelombang kejut area + dorong musuh' }
+    };
+
+    const ZOIDS_CATALOG = {
+      blade_liger: { id: 'blade_liger', name: 'BLADE LIGER', kind: 'liger', speed: 28, hp: 1050, dmgMult: 1.05, defaultSkin: 'royal_blue' },
+      liger_zero: { id: 'liger_zero', name: 'LIGER ZERO', kind: 'liger', speed: 31, hp: 1000, dmgMult: 1.18, defaultSkin: 'schneider_gold' },
+      lightning_saix: { id: 'lightning_saix', name: 'LIGHTNING SAIX', kind: 'saix', speed: 33, hp: 980, dmgMult: 1.12, defaultSkin: 'crimson_blaze' },
+      shadow_fox: { id: 'shadow_fox', name: 'SHADOW FOX', kind: 'saix', speed: 34, hp: 950, dmgMult: 1.12, defaultSkin: 'stealth_shadow' }
+    };
+
+    const playerProfile = {
+      selectedZoid: 'blade_liger',
+      selectedSkin: 'royal_blue',
+      tamedZoids: ['blade_liger', 'liger_zero'],
+      weaponSlots: ['laser_blade', 'shock_cannon', 'rail_sniper', 'plasma_scatter', 'emp_pulse']
+    };
+
+    let editingSlotIndex = 0;
+
     class SoundFX {
       constructor() {
         this.ctx = null;
         this.muted = false;
         this.masterGain = null;
-        this.noiseBuffer = null;
       }
       init() {
         if (!this.ctx) {
@@ -321,201 +394,175 @@
           if (!AudioCtx) return;
           this.ctx = new AudioCtx();
           this.masterGain = this.ctx.createGain();
-          this.masterGain.gain.value = this.muted ? 0 : 0.75;
+          this.masterGain.gain.value = this.muted ? 0 : 0.7;
           this.masterGain.connect(this.ctx.destination);
-
-          const len = this.ctx.sampleRate;
-          this.noiseBuffer = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
-          const ch = this.noiseBuffer.getChannelData(0);
-          for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
         }
-        if (this.ctx && this.ctx.state === 'suspended') {
-          this.ctx.resume().catch(() => {});
-        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
       }
       toggleMute() {
         this.muted = !this.muted;
         if (this.masterGain && this.ctx) {
-          this.masterGain.gain.setTargetAtTime(this.muted ? 0 : 0.75, this.ctx.currentTime, 0.03);
+          this.masterGain.gain.setTargetAtTime(this.muted ? 0 : 0.7, this.ctx.currentTime, 0.03);
         }
         return this.muted;
       }
-      playFootstep(intensity = 1) {
-        if (this.muted || !this.ctx) return;
-        const t = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(112 + intensity * 15, t);
-        osc.frequency.exponentialRampToValueAtTime(38, t + 0.075);
-        gain.gain.setValueAtTime(0.08 * Math.min(1.2, intensity), t);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
-        osc.connect(gain); gain.connect(this.masterGain);
-        osc.start(t); osc.stop(t + 0.085);
-      }
-      playBladeWhoosh(combo = 1) {
+      playSlash() {
         if (this.muted || !this.ctx) return;
         const t = this.ctx.currentTime;
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
         osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(combo === 3 ? 980 : 680, t);
-        osc.frequency.exponentialRampToValueAtTime(120, t + 0.18);
-        gain.gain.setValueAtTime(0.18, t);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+        osc.frequency.setValueAtTime(780, t);
+        osc.frequency.exponentialRampToValueAtTime(125, t + 0.18);
+        gain.gain.setValueAtTime(0.16, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.19);
         osc.connect(gain); gain.connect(this.masterGain);
-        osc.start(t); osc.stop(t + 0.21);
+        osc.start(t); osc.stop(t + 0.2);
       }
-      playMetalClash(heavy = false) {
+      playShot(freqStart = 920, dur = 0.14, type = 'sawtooth') {
+        if (this.muted || !this.ctx) return;
+        const t = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freqStart, t);
+        osc.frequency.exponentialRampToValueAtTime(160, t + dur);
+        gain.gain.setValueAtTime(0.13, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur + 0.02);
+        osc.connect(gain); gain.connect(this.masterGain);
+        osc.start(t); osc.stop(t + dur + 0.03);
+      }
+      playEmp() {
+        if (this.muted || !this.ctx) return;
+        const t = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(340, t);
+        osc.frequency.exponentialRampToValueAtTime(65, t + 0.32);
+        gain.gain.setValueAtTime(0.2, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+        osc.connect(gain); gain.connect(this.masterGain);
+        osc.start(t); osc.stop(t + 0.35);
+      }
+      playHit(heavy = false) {
         if (this.muted || !this.ctx) return;
         const t = this.ctx.currentTime;
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
         osc.type = 'square';
-        osc.frequency.setValueAtTime(heavy ? 880 : 660, t);
-        osc.frequency.exponentialRampToValueAtTime(180, t + (heavy ? 0.25 : 0.16));
-        gain.gain.setValueAtTime(heavy ? 0.16 : 0.11, t);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + (heavy ? 0.26 : 0.18));
+        osc.frequency.setValueAtTime(heavy ? 880 : 620, t);
+        osc.frequency.exponentialRampToValueAtTime(170, t + 0.16);
+        gain.gain.setValueAtTime(heavy ? 0.16 : 0.1, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
         osc.connect(gain); gain.connect(this.masterGain);
-        osc.start(t); osc.stop(t + 0.27);
+        osc.start(t); osc.stop(t + 0.19);
       }
-      playLaserShot(isPlayer = true) {
+      playTamedFanfare() {
         if (this.muted || !this.ctx) return;
         const t = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = isPlayer ? 'sawtooth' : 'square';
-        osc.frequency.setValueAtTime(isPlayer ? 920 : 1180, t);
-        osc.frequency.exponentialRampToValueAtTime(170, t + 0.14);
-        gain.gain.setValueAtTime(isPlayer ? 0.13 : 0.08, t);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
-        osc.connect(gain); gain.connect(this.masterGain);
-        osc.start(t); osc.stop(t + 0.16);
-      }
-      playBoosterDash() {
-        if (this.muted || !this.ctx || !this.noiseBuffer) return;
-        const t = this.ctx.currentTime;
-        const noise = this.ctx.createBufferSource();
-        noise.buffer = this.noiseBuffer;
-        const filter = this.ctx.createBiquadFilter();
-        filter.type = 'bandpass';
-        filter.frequency.setValueAtTime(420, t);
-        filter.frequency.exponentialRampToValueAtTime(1900, t + 0.12);
-        const gain = this.ctx.createGain();
-        gain.gain.setValueAtTime(0.18, t);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
-        noise.connect(filter); filter.connect(gain); gain.connect(this.masterGain);
-        noise.start(t); noise.stop(t + 0.23);
-      }
-      playVictoryChime(win = true) {
-        if (this.muted || !this.ctx) return;
-        const t = this.ctx.currentTime;
-        const notes = win ? [523.25, 659.25, 783.99, 1046.5] : [392, 349.23, 311.13, 261.63];
-        notes.forEach((n, i) => {
+        [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
           osc.type = 'triangle';
-          osc.frequency.setValueAtTime(n, t + i * 0.11);
-          gain.gain.setValueAtTime(0.14, t + i * 0.11);
-          gain.gain.exponentialRampToValueAtTime(0.001, t + i * 0.11 + 0.35);
+          osc.frequency.setValueAtTime(n, t + i * 0.1);
+          gain.gain.setValueAtTime(0.15, t + i * 0.1);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + i * 0.1 + 0.32);
           osc.connect(gain); gain.connect(this.masterGain);
-          osc.start(t + i * 0.11); osc.stop(t + i * 0.11 + 0.36);
+          osc.start(t + i * 0.1); osc.stop(t + i * 0.1 + 0.34);
         });
       }
     }
     const sfx = new SoundFX();
 
-    function createAsphaltTexture() {
-      const c = document.createElement('canvas');
-      c.width = 512; c.height = 512;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#252c36'; ctx.fillRect(0, 0, 512, 512);
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
-      ctx.lineWidth = 2;
-      for (let i = 0; i <= 512; i += 64) {
-        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 512); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(512, i); ctx.stroke();
-      }
-      ctx.fillStyle = 'rgba(250, 204, 21, 0.75)';
-      for (let y = 0; y < 512; y += 64) ctx.fillRect(252, y + 12, 8, 36);
-      const tex = new THREE.CanvasTexture(c);
-      tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(6, 6);
-      return tex;
-    }
-
-    function createContactShadowTexture() {
-      const c = document.createElement('canvas');
-      c.width = 64; c.height = 64;
-      const ctx = c.getContext('2d');
-      const g = ctx.createRadialGradient(32, 32, 4, 32, 32, 30);
-      g.addColorStop(0, 'rgba(0,0,0,0.55)');
-      g.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, 64, 64);
-      return new THREE.CanvasTexture(c);
-    }
-
-    const SHARED_GEO = {
-      spark: new THREE.BoxGeometry(0.28, 0.28, 0.28),
-      dust: new THREE.DodecahedronGeometry(0.45, 0),
-      shockwave: new THREE.RingGeometry(0.65, 1.35, 20),
-      slashArc: new THREE.RingGeometry(3.2, 5.4, 18, 1, -Math.PI * 0.45, Math.PI * 0.9),
-      trail: new THREE.SphereGeometry(0.65, 6, 6),
-      boltPlayer: (() => { const g = new THREE.CylinderGeometry(0.22, 0.22, 4.2, 6); g.rotateX(Math.PI / 2); return g; })(),
-      boltEnemy: (() => { const g = new THREE.CylinderGeometry(0.22, 0.22, 4.2, 6); g.rotateX(Math.PI / 2); return g; })()
-    };
-
-    const SHARED_MAT = {
-      boltPlayer: new THREE.MeshBasicMaterial({ color: 0x38bdf8 }),
-      boltEnemy: new THREE.MeshBasicMaterial({ color: 0xff2222 }),
-      sparkYellow: new THREE.MeshBasicMaterial({ color: 0xfacc15 }),
-      sparkCyan: new THREE.MeshBasicMaterial({ color: 0x38bdf8 }),
-      sparkRed: new THREE.MeshBasicMaterial({ color: 0xff4d4d }),
-      dust: new THREE.MeshBasicMaterial({ color: 0xcbd5e1, transparent: true, opacity: 0.4 })
-    };
-
-    const ARENA_RADIUS = 58;
-    const MATCH_DURATION = 180;
+    // =========================================================================
+    // WORLD & BIOME TERRAIN HEIGHT
+    // =========================================================================
+    const WORLD_RADIUS = 135;
+    const ARENA_RADIUS = 62;
     const GFX_MODES = ['LOW', 'MED', 'HIGH'];
 
-    let scene, camera, renderer, sunLight, contactShadowTex;
-    let gameState = 'title';
-    let selectedZoidId = 'blade_liger';
-    let gfxIndex = 1; // MED default
+    let scene, camera, renderer, sunLight;
+    let gameMode = 'garage'; // 'garage' | 'openworld' | 'arena' | 'ended'
+    let gfxIndex = 1;
     let cockpitCam = false;
     let autoAimEnabled = true;
-    let matchTimer = MATCH_DURATION;
-    let hitStopTimer = 0;
+    let flyingMode = false;
+    let arenaTimer = 180;
     let lastTime = performance.now();
     let shakeIntensity = 0;
+    let toastTimeout = null;
+
+    // Aim offset controlled by dragging/moving pointer (-1..1)
+    let aimOffsetX = 0;
+    let aimOffsetY = 0;
+    let isAimDragging = false;
+    let lastAimPointer = { x: 0, y: 0 };
 
     const keys = {};
     const joyVec = { x: 0, y: 0 };
 
-    let playerZoid, lightningSaix;
+    let playerZoid;
+    let arenaBoss = null;
+    const wildZoids = [];
     const projectiles = [];
     const particles = [];
-    const trails = [];
-    const shockwaves = [];
     const slashArcs = [];
+    const shockwaves = [];
+
+    const SHARED_GEO = {
+      spark: new THREE.BoxGeometry(0.34, 0.34, 0.34),
+      shockwave: new THREE.RingGeometry(0.7, 1.4, 20),
+      slashArc: new THREE.RingGeometry(3.5, 5.8, 18, 1, -Math.PI * 0.45, Math.PI * 0.9),
+      bolt: (() => { const g = new THREE.CylinderGeometry(0.24, 0.24, 4.4, 6); g.rotateX(Math.PI / 2); return g; })(),
+      sniper: (() => { const g = new THREE.CylinderGeometry(0.16, 0.16, 7.8, 6); g.rotateX(Math.PI / 2); return g; })(),
+      pellet: new THREE.SphereGeometry(0.36, 6, 6)
+    };
+
+    const SHARED_MAT = {
+      cyan: new THREE.MeshBasicMaterial({ color: 0x38bdf8 }),
+      purple: new THREE.MeshBasicMaterial({ color: 0xc084fc }),
+      orange: new THREE.MeshBasicMaterial({ color: 0xfb923c }),
+      red: new THREE.MeshBasicMaterial({ color: 0xff3b30 }),
+      yellow: new THREE.MeshBasicMaterial({ color: 0xfacc15 }),
+      gold: new THREE.MeshBasicMaterial({ color: 0xfde047 })
+    };
 
     const hudEl = document.getElementById('hud');
-    const titleOverlay = document.getElementById('title-overlay');
+    const garageOverlay = document.getElementById('garage-overlay');
     const resultOverlay = document.getElementById('result-overlay');
     const damageLayer = document.getElementById('damage-layer');
     const lockReticle = document.getElementById('lock-reticle');
     const lockDistEl = document.getElementById('lock-dist');
-    const speedLinesEl = document.getElementById('speed-lines');
+    const aimCursorEl = document.getElementById('aim-cursor');
     const radarCanvas = document.getElementById('radar-canvas');
     const radarCtx = radarCanvas.getContext('2d');
 
-    function applyGfxQuality() {
-      const mode = GFX_MODES[gfxIndex];
-      const btn = document.getElementById('gfx-btn');
-      if (btn) btn.textContent = `⚡ GFX: ${mode}`;
-      if (!renderer) return;
+    function getTerrainHeightAt(x, z) {
+      if (gameMode === 'garage') return 0.35;
+      // Gentle undulating hills in mountain & outer areas, flat near center & city
+      const distCenter = Math.hypot(x, z);
+      if (distCenter < 14) return 0.1;
+      const mountainFactor = Math.max(0, (z - 35) / 70);
+      const undulation = Math.sin(x * 0.06) * Math.cos(z * 0.06) * (0.45 + mountainFactor * 2.2);
+      return Math.max(0, undulation);
+    }
 
+    function showBanner(msg, duration = 2400) {
+      const el = document.getElementById('banner-toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => el.classList.add('hidden'), duration);
+    }
+
+    function applyGfx() {
+      const mode = GFX_MODES[gfxIndex];
+      ['hud-gfx-btn', 'garage-gfx-btn'].forEach(id => {
+        const b = document.getElementById(id);
+        if (b) b.textContent = `⚡ GFX: ${mode}`;
+      });
+      if (!renderer) return;
       if (mode === 'LOW') {
         renderer.setPixelRatio(1);
         renderer.shadowMap.enabled = false;
@@ -523,480 +570,573 @@
       } else if (mode === 'MED') {
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
         renderer.shadowMap.enabled = true;
-        if (sunLight) {
-          sunLight.castShadow = true;
-          sunLight.shadow.mapSize.width = 512;
-          sunLight.shadow.mapSize.height = 512;
-        }
+        if (sunLight) { sunLight.castShadow = true; sunLight.shadow.mapSize.width = 512; sunLight.shadow.mapSize.height = 512; }
       } else {
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
         renderer.shadowMap.enabled = true;
-        if (sunLight) {
-          sunLight.castShadow = true;
-          sunLight.shadow.mapSize.width = 1024;
-          sunLight.shadow.mapSize.height = 1024;
-        }
+        if (sunLight) { sunLight.castShadow = true; sunLight.shadow.mapSize.width = 1024; sunLight.shadow.mapSize.height = 1024; }
       }
+    }
+
+    function createGroundTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#334155'; ctx.fillRect(0, 0, 512, 512);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+      ctx.lineWidth = 2;
+      for (let i = 0; i <= 512; i += 64) {
+        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 512); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(512, i); ctx.stroke();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(18, 18);
+      return tex;
     }
 
     function initThree() {
       const container = document.getElementById('game-container');
       scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x1e3a5f);
-      scene.fog = new THREE.FogExp2(0x1e3a5f, 0.0042);
+      scene.background = new THREE.Color(0x1b365d);
+      scene.fog = new THREE.FogExp2(0x1b365d, 0.0026);
 
-      camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.5, 320);
-      camera.position.set(0, 12, 34);
+      camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.5, 440);
+      camera.position.set(14, 8, 16);
 
       renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.shadowMap.type = THREE.BasicShadowMap;
       container.appendChild(renderer.domElement);
 
-      contactShadowTex = createContactShadowTexture();
-
-      scene.add(new THREE.HemisphereLight(0xbae6fd, 0x1e293b, 1.1));
-
-      sunLight = new THREE.DirectionalLight(0xfff7ed, 1.35);
-      sunLight.position.set(55, 75, 45);
-      const d = 66;
+      scene.add(new THREE.HemisphereLight(0xcfe8ff, 0x1e293b, 1.2));
+      sunLight = new THREE.DirectionalLight(0xfff7ed, 1.4);
+      sunLight.position.set(60, 95, 50);
+      const d = 80;
       sunLight.shadow.camera.left = -d; sunLight.shadow.camera.right = d;
       sunLight.shadow.camera.top = d; sunLight.shadow.camera.bottom = -d;
       scene.add(sunLight);
 
-      applyGfxQuality();
-      buildArena();
-      playerZoid = createLigerChassis(selectedZoidId);
-      lightningSaix = createLightningSaix();
-      scene.add(playerZoid.root);
-      scene.add(lightningSaix.root);
-      resetPositions();
+      applyGfx();
+      buildOpenWorldLandmarks();
+      rebuildPlayerMesh();
 
-      window.addEventListener('resize', onResize);
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
     }
 
-    function rebuildPlayerZoid() {
-      if (playerZoid && playerZoid.root) scene.remove(playerZoid.root);
-      playerZoid = createLigerChassis(selectedZoidId);
-      scene.add(playerZoid.root);
-      document.getElementById('player-name-hud').textContent =
-        selectedZoidId === 'liger_zero' ? 'LIGER ZERO' : 'BLADE LIGER';
-    }
-
-    function onResize() {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    }
-
-    function buildArena() {
+    function buildOpenWorldLandmarks() {
       const ground = new THREE.Mesh(
-        new THREE.CircleGeometry(ARENA_RADIUS + 40, 48),
-        new THREE.MeshStandardMaterial({ map: createAsphaltTexture(), roughness: 0.85, metalness: 0.1 })
+        new THREE.CircleGeometry(WORLD_RADIUS + 50, 64),
+        new THREE.MeshStandardMaterial({ map: createGroundTexture(), roughness: 0.85, metalness: 0.1 })
       );
       ground.rotation.x = -Math.PI / 2;
       ground.receiveShadow = true;
       scene.add(ground);
 
-      const ring = new THREE.Mesh(
-        new THREE.RingGeometry(ARENA_RADIUS - 0.6, ARENA_RADIUS + 0.5, 56),
+      const garagePad = new THREE.Mesh(
+        new THREE.CylinderGeometry(11, 12, 0.35, 24),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.5, metalness: 0.6 })
+      );
+      garagePad.position.set(0, 0.17, 0);
+      garagePad.receiveShadow = true;
+      scene.add(garagePad);
+
+      const garageRing = new THREE.Mesh(
+        new THREE.RingGeometry(10.2, 10.9, 32),
         new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide })
       );
-      ring.rotation.x = -Math.PI / 2;
-      ring.position.y = 0.05;
-      scene.add(ring);
+      garageRing.rotation.x = -Math.PI / 2;
+      garageRing.position.set(0, 0.36, 0);
+      scene.add(garageRing);
 
-      const barrierMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.8 });
-      for (let i = 0; i < 16; i++) {
-        const a = (i / 16) * Math.PI * 2;
-        const bx = Math.cos(a) * (ARENA_RADIUS + 2);
-        const bz = Math.sin(a) * (ARENA_RADIUS + 2);
-        const barrier = new THREE.Mesh(new THREE.BoxGeometry(7, 2.2, 1.2), barrierMat);
-        barrier.position.set(bx, 1.1, bz);
-        barrier.lookAt(0, 1.1, 0);
-        scene.add(barrier);
+      // Desert (North)
+      const desertSand = new THREE.Mesh(
+        new THREE.CircleGeometry(34, 28),
+        new THREE.MeshStandardMaterial({ color: 0xd9a05b, roughness: 0.92 })
+      );
+      desertSand.rotation.x = -Math.PI / 2;
+      desertSand.position.set(0, 0.06, -68);
+      scene.add(desertSand);
+      for (let i = 0; i < 6; i++) {
+        const dune = new THREE.Mesh(
+          new THREE.ConeGeometry(7 + i * 0.8, 4.5 + (i % 3), 7),
+          new THREE.MeshStandardMaterial({ color: 0xe0ac69, roughness: 0.9 })
+        );
+        dune.position.set(-22 + i * 9, 2, -68 + ((i % 2) * 10 - 5));
+        scene.add(dune);
       }
 
-      const bMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.6, metalness: 0.3 });
-      for (let i = 0; i < 18; i++) {
-        const angle = (i / 18) * Math.PI * 2;
-        const dist = ARENA_RADIUS + 22 + (i % 2) * 12;
-        const w = 14, d = 14, h = 45 + (i % 5) * 16;
-        const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), bMat);
-        b.position.set(Math.cos(angle) * dist, h / 2, Math.sin(angle) * dist);
-        b.lookAt(0, h / 2, 0);
+      // City (East)
+      const cityMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.55, metalness: 0.35 });
+      for (let i = 0; i < 8; i++) {
+        const h = 22 + (i % 4) * 14;
+        const b = new THREE.Mesh(new THREE.BoxGeometry(10, h, 10), cityMat);
+        b.position.set(62 + (i % 2) * 16, h / 2, -24 + i * 7);
+        b.castShadow = true;
         scene.add(b);
       }
-    }
 
-    function buildDigitigradeLeg(hipPos, armorMat, frameMat, accentMat, isSaix = false) {
-      const hip = new THREE.Group();
-      hip.position.copy(hipPos);
-
-      const hipPod = new THREE.Mesh(
-        new THREE.CylinderGeometry(isSaix ? 0.34 : 0.46, isSaix ? 0.28 : 0.38, isSaix ? 0.5 : 0.68, 8),
-        armorMat
+      // Village (West)
+      const grassPatch = new THREE.Mesh(
+        new THREE.CircleGeometry(32, 28),
+        new THREE.MeshStandardMaterial({ color: 0x2e6f40, roughness: 0.9 })
       );
-      hipPod.rotation.z = Math.PI / 2;
-      hipPod.castShadow = true;
-      hip.add(hipPod);
+      grassPatch.rotation.x = -Math.PI / 2;
+      grassPatch.position.set(-68, 0.06, 0);
+      scene.add(grassPatch);
+      const roofMat = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.8 });
+      const wallMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.85 });
+      for (let i = 0; i < 4; i++) {
+        const hx = -72 + (i % 2) * 14;
+        const hz = -12 + Math.floor(i / 2) * 22;
+        const house = new THREE.Mesh(new THREE.BoxGeometry(7, 4.5, 7), wallMat);
+        house.position.set(hx, 2.25, hz);
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(6, 3.2, 4), roofMat);
+        roof.rotation.y = Math.PI / 4;
+        roof.position.set(hx, 6.1, hz);
+        scene.add(house); scene.add(roof);
+      }
 
-      const thighLen = isSaix ? 1.35 : 1.25;
-      const thigh = new THREE.Mesh(new THREE.BoxGeometry(isSaix ? 0.38 : 0.54, thighLen, 0.58), armorMat);
-      thigh.position.set(0, -thighLen * 0.5, 0.05);
-      thigh.castShadow = true;
-      hip.add(thigh);
-
-      const knee = new THREE.Group();
-      knee.position.set(0, -thighLen, 0.12);
-      const kneeDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, isSaix ? 0.42 : 0.56, 8), frameMat);
-      kneeDrum.rotation.z = Math.PI / 2;
-      knee.add(kneeDrum);
-      hip.add(knee);
-
-      const shinLen = isSaix ? 1.3 : 1.16;
-      const shin = new THREE.Mesh(new THREE.BoxGeometry(isSaix ? 0.3 : 0.42, shinLen, 0.38), isSaix ? accentMat : frameMat);
-      shin.position.set(0, -shinLen * 0.5, 0);
-      knee.add(shin);
-
-      const ankle = new THREE.Group();
-      ankle.position.set(0, -shinLen, 0.14);
-      const paw = new THREE.Mesh(new THREE.BoxGeometry(isSaix ? 0.56 : 0.84, 0.3, 0.88), armorMat);
-      paw.position.set(0, -0.1, 0.12);
-      paw.castShadow = true;
-      ankle.add(paw);
-
-      const clawOffsets = isSaix ? [-0.18, 0, 0.18] : [-0.28, -0.09, 0.09, 0.28];
-      clawOffsets.forEach(cx => {
-        const claw = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.48, 5), accentMat);
-        claw.rotation.x = Math.PI / 2 + 0.18;
-        claw.position.set(cx, -0.16, 0.62);
-        ankle.add(claw);
-      });
-      knee.add(ankle);
-
-      return { hip, knee, ankle };
+      // Mountain (South)
+      const rockMat = new THREE.MeshStandardMaterial({ color: 0x57534e, roughness: 0.9 });
+      for (let i = 0; i < 7; i++) {
+        const peakH = 16 + (i % 3) * 10;
+        const peak = new THREE.Mesh(new THREE.ConeGeometry(11 + (i % 2) * 4, peakH, 6), rockMat);
+        peak.position.set(-30 + i * 10, peakH / 2, 66 + ((i % 2) * 10 - 5));
+        peak.castShadow = true;
+        scene.add(peak);
+      }
     }
 
-    function createLigerChassis(variantId) {
-      const isZero = variantId === 'liger_zero';
+    // =========================================================================
+    // ARTICULATED BIOMECHANICAL ZOIDS RIG (SPINE, NECK, HEAD, JAW, EARS, LEGS, TAIL)
+    // =========================================================================
+    function createZoidMesh(zoidId, skinId, isPlayer = false) {
+      const cfg = ZOIDS_CATALOG[zoidId] || ZOIDS_CATALOG.blade_liger;
+      const skin = SKINS[skinId] || SKINS.royal_blue;
+      const isSaix = cfg.kind === 'saix';
+
       const root = new THREE.Group();
-      const shadowBlob = new THREE.Mesh(
-        new THREE.PlaneGeometry(6.5, 8.2),
-        new THREE.MeshBasicMaterial({ map: contactShadowTex, transparent: true, depthWrite: false })
+
+      const primaryMat = new THREE.MeshStandardMaterial({ color: skin.primary, roughness: 0.34, metalness: 0.58 });
+      const trimMat = new THREE.MeshStandardMaterial({ color: skin.trim, roughness: 0.36, metalness: 0.45 });
+      const accentMat = new THREE.MeshStandardMaterial({ color: skin.accent, roughness: 0.28, metalness: 0.72 });
+      const darkMat = new THREE.MeshStandardMaterial({ color: 0x27303f, roughness: 0.5, metalness: 0.72 });
+      const glowMat = new THREE.MeshBasicMaterial({ color: skin.glow });
+
+      // Articulated spine root (leans & banks smoothly with momentum)
+      const spineGroup = new THREE.Group();
+      spineGroup.position.y = 2.65;
+      root.add(spineGroup);
+
+      const torso = new THREE.Mesh(
+        new THREE.BoxGeometry(isSaix ? 1.85 : 2.3, isSaix ? 1.2 : 1.55, isSaix ? 4.8 : 4.6),
+        primaryMat
       );
-      shadowBlob.rotation.x = -Math.PI / 2;
-      shadowBlob.position.y = 0.04;
-      root.add(shadowBlob);
+      torso.castShadow = true;
+      spineGroup.add(torso);
 
-      const bodyGroup = new THREE.Group();
-      bodyGroup.position.y = 2.65;
-      root.add(bodyGroup);
+      // Shoulder armor plates (react to attacks/recoil)
+      const leftArmor = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.95, 1.8), trimMat);
+      leftArmor.position.set(-1.22, 0.32, 1.1);
+      const rightArmor = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.95, 1.8), trimMat);
+      rightArmor.position.set(1.22, 0.32, 1.1);
+      spineGroup.add(leftArmor, rightArmor);
 
-      const chestGroup = new THREE.Group();
-      chestGroup.position.set(0, 0, 0.65);
-      bodyGroup.add(chestGroup);
+      // Articulated Neck + Head + Jaw + Ear Fins (tracks aim & attack expression)
+      const neckGroup = new THREE.Group();
+      neckGroup.position.set(0, 0.45, isSaix ? 2.2 : 2.1);
+      spineGroup.add(neckGroup);
 
-      const pelvisGroup = new THREE.Group();
-      pelvisGroup.position.set(0, 0, -0.85);
-      bodyGroup.add(pelvisGroup);
-
-      const primaryMat = new THREE.MeshStandardMaterial({
-        color: isZero ? 0xe2e8f0 : 0x1d5fbf, roughness: 0.35, metalness: 0.55
-      });
-      const darkMat = new THREE.MeshStandardMaterial({ color: 0x2c323b, roughness: 0.45, metalness: 0.7 });
-      const goldMat = new THREE.MeshStandardMaterial({ color: 0xf5b82e, roughness: 0.28, metalness: 0.75 });
-      const trimMat = new THREE.MeshStandardMaterial({ color: isZero ? 0x38bdf8 : 0xf0f4f8, roughness: 0.35, metalness: 0.4 });
-      const canopyMat = new THREE.MeshBasicMaterial({ color: isZero ? 0xfbbf24 : 0x10b981 });
-      const glowEdgeMat = new THREE.MeshBasicMaterial({ color: isZero ? 0xfde047 : 0x55f2ff });
-
-      const chestCarapace = new THREE.Mesh(new THREE.BoxGeometry(2.25, 1.55, 2.7), primaryMat);
-      chestCarapace.position.set(0, 0.15, 0.2);
-      chestCarapace.castShadow = true;
-      chestGroup.add(chestCarapace);
-
-      const coreIntake = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.55, 0.45), goldMat);
-      coreIntake.position.set(0, -0.22, 1.58);
-      chestGroup.add(coreIntake);
-
-      [-0.48, 0.48].forEach(bx => {
-        const bellyCannon = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 1.8, 6), darkMat);
-        bellyCannon.rotation.x = Math.PI / 2;
-        bellyCannon.position.set(bx, -0.56, 1.5);
-        chestGroup.add(bellyCannon);
-      });
-
-      const rearCarapace = new THREE.Mesh(new THREE.BoxGeometry(1.95, 1.35, 2.3), primaryMat);
-      rearCarapace.position.set(0, 0.12, -0.75);
-      rearCarapace.castShadow = true;
-      pelvisGroup.add(rearCarapace);
-
-      [-1.4, 1.4].forEach(x => {
-        const sh = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.95, 1.7), primaryMat);
-        sh.position.set(x, 0.38, 0.45);
-        sh.rotation.z = x > 0 ? -0.15 : 0.15;
-        sh.castShadow = true;
-        chestGroup.add(sh);
-      });
+      const neckMesh = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.72, 1.1), darkMat);
+      neckMesh.position.set(0, 0.1, 0.35);
+      neckGroup.add(neckMesh);
 
       const head = new THREE.Group();
-      head.position.set(0, 0.6, 2.0);
-      chestGroup.add(head);
+      head.position.set(0, 0.22, 0.85);
+      neckGroup.add(head);
 
-      const cranium = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.85, 1.75), primaryMat);
-      cranium.castShadow = true;
+      const cranium = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.78, 1.55), primaryMat);
+      cranium.position.set(0, 0.08, 0.45);
       head.add(cranium);
 
-      const upperSnout = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.38, 1.05), trimMat);
-      upperSnout.position.set(0, -0.02, 1.12);
-      head.add(upperSnout);
+      const snout = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.34, 0.95), trimMat);
+      snout.position.set(0, -0.02, 1.35);
+      head.add(snout);
 
-      const canopy = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.28, 0.92), canopyMat);
-      canopy.position.set(0, 0.48, 0.35);
-      canopy.rotation.x = 0.25;
-      head.add(canopy);
+      // Attack jaw (opens during attack expression!)
+      const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.24, 0.88), darkMat);
+      jaw.position.set(0, -0.28, 1.25);
+      head.add(jaw);
 
-      [-0.44, 0.44].forEach(ex => {
-        const eye = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.12, 0.15), glowEdgeMat);
-        eye.position.set(ex, 0.18, 1.02);
+      // Ear fins (secondary motion on turns & leaps)
+      const leftEar = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.72, 0.95), accentMat);
+      leftEar.position.set(-0.66, 0.46, 0.15);
+      leftEar.rotation.z = 0.22;
+      const rightEar = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.72, 0.95), accentMat);
+      rightEar.position.set(0.66, 0.46, 0.15);
+      rightEar.rotation.z = -0.22;
+      head.add(leftEar, rightEar);
+
+      // Glowing eyes
+      [-0.4, 0.4].forEach(ex => {
+        const eye = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.13, 0.14), glowMat);
+        eye.position.set(ex, 0.16, 1.12);
         head.add(eye);
       });
 
-      const lowerJaw = new THREE.Group();
-      lowerJaw.position.set(0, -0.24, 0.52);
-      const jawMesh = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.25, 1.05), trimMat);
-      jawMesh.position.set(0, -0.1, 0.5);
-      lowerJaw.add(jawMesh);
-      [-0.34, 0.34].forEach(fx => {
-        const uFang = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.42, 5), goldMat);
-        uFang.rotation.x = Math.PI;
-        uFang.position.set(fx, -0.25, 1.35);
-        head.add(uFang);
-      });
-      head.add(lowerJaw);
-
-      const maneFins = [];
-      const finAngles = [0.65, -0.65, 2.05, -2.05];
-      finAngles.forEach(angle => {
-        const finPivot = new THREE.Group();
-        finPivot.position.set(0, 0.12, -0.28);
-        finPivot.rotation.z = angle;
-        const finMesh = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.55, 0.18), primaryMat);
-        finMesh.position.y = 0.95;
-        finPivot.add(finMesh);
-        const edgeGlow = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.25, 0.2), glowEdgeMat);
-        edgeGlow.position.set(0.14, 1.1, 0);
-        finPivot.add(edgeGlow);
-        head.add(finPivot);
-        maneFins.push(finPivot);
-      });
-
-      const boosters = [];
-      [-0.76, 0.76].forEach(x => {
-        const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.44, 1.95, 8), darkMat);
-        pod.rotation.x = Math.PI / 2;
-        pod.position.set(x, 1.12, -0.65);
-        bodyGroup.add(pod);
-
-        const flame = new THREE.Mesh(
-          new THREE.ConeGeometry(0.36, 2.6, 6),
-          new THREE.MeshBasicMaterial({ color: isZero ? 0xfde047 : 0x55f2ff, transparent: true, opacity: 0 })
-        );
-        flame.rotation.x = -Math.PI / 2;
-        flame.position.set(x, 1.12, -2.9);
-        bodyGroup.add(flame);
-        boosters.push(flame);
-      });
-
-      const leftBladePivot = new THREE.Group(); leftBladePivot.position.set(-1.52, 0.22, 0.15);
-      const rightBladePivot = new THREE.Group(); rightBladePivot.position.set(1.52, 0.22, 0.15);
-      const bladePlasmaMat = new THREE.MeshBasicMaterial({ color: isZero ? 0xfacc15 : 0x55f2ff });
-      [leftBladePivot, rightBladePivot].forEach((pivot, idx) => {
+      // Side blades / dorsal turret
+      const leftBlade = new THREE.Group();
+      leftBlade.position.set(-1.45, 0.22, 0.2);
+      const rightBlade = new THREE.Group();
+      rightBlade.position.set(1.45, 0.22, 0.2);
+      [leftBlade, rightBlade].forEach((piv, idx) => {
         const side = idx === 0 ? -1 : 1;
-        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.45, 1.25), goldMat);
-        pivot.add(arm);
-        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.45, 5.4), bladePlasmaMat);
-        blade.position.set(side * 0.2, 0, -2.6);
-        pivot.add(blade);
-        bodyGroup.add(pivot);
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.4, 1.2), accentMat);
+        piv.add(arm);
+        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.42, 4.8), glowMat);
+        blade.position.set(side * 0.15, 0, -2.3);
+        piv.add(blade);
+        spineGroup.add(piv);
       });
 
-      const legs = [
-        buildDigitigradeLeg(new THREE.Vector3(-1.42, -0.2, 0.8), primaryMat, darkMat, goldMat, false),
-        buildDigitigradeLeg(new THREE.Vector3(1.42, -0.2, 0.8), primaryMat, darkMat, goldMat, false),
-        buildDigitigradeLeg(new THREE.Vector3(-1.42, -0.2, -0.85), primaryMat, darkMat, goldMat, false),
-        buildDigitigradeLeg(new THREE.Vector3(1.42, -0.2, -0.85), primaryMat, darkMat, goldMat, false)
-      ];
-      legs.forEach(l => bodyGroup.add(l.hip));
+      const dorsalTurret = new THREE.Group();
+      dorsalTurret.position.set(0, 0.9, -0.35);
+      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 2.2, 8), accentMat);
+      barrel.rotation.x = Math.PI / 2;
+      barrel.position.set(0, 0.1, 0.75);
+      dorsalTurret.add(barrel);
+      spineGroup.add(dorsalTurret);
 
+      // 4 articulated legs with hydraulic suspension
+      const legs = [];
+      const legOffsets = [
+        [-1.35, -0.2, 1.45],
+        [1.35, -0.2, 1.45],
+        [-1.35, -0.2, -1.45],
+        [1.35, -0.2, -1.45]
+      ];
+      legOffsets.forEach(([lx, ly, lz]) => {
+        const hip = new THREE.Group();
+        hip.position.set(lx, ly, lz);
+        const thigh = new THREE.Mesh(new THREE.BoxGeometry(0.48, 1.2, 0.52), primaryMat);
+        thigh.position.set(0, -0.6, 0);
+        thigh.castShadow = true;
+        hip.add(thigh);
+
+        const knee = new THREE.Group();
+        knee.position.set(0, -1.2, 0.08);
+        const shin = new THREE.Mesh(new THREE.BoxGeometry(0.38, 1.15, 0.36), darkMat);
+        shin.position.set(0, -0.58, 0);
+        knee.add(shin);
+
+        const paw = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.28, 0.82), accentMat);
+        paw.position.set(0, -1.22, 0.2);
+        knee.add(paw);
+
+        hip.add(knee);
+        spineGroup.add(hip);
+        legs.push({ hip, knee, paw });
+      });
+
+      // Articulated counter-balance tail
       const tailSegments = [];
-      let parentTail = pelvisGroup;
+      let parent = spineGroup;
       for (let i = 0; i < 4; i++) {
         const seg = new THREE.Group();
-        seg.position.set(0, i === 0 ? 0.3 : 0, i === 0 ? -1.8 : -0.95);
-        const link = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.26, 0.95), darkMat);
-        link.position.set(0, 0, -0.45);
+        seg.position.set(0, 0.18, i === 0 ? -2.3 : -0.9);
+        const link = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.24, 0.9), i % 2 === 0 ? darkMat : accentMat);
+        link.position.set(0, 0, -0.42);
         seg.add(link);
-        parentTail.add(seg);
+        parent.add(seg);
         tailSegments.push(seg);
-        parentTail = seg;
+        parent = seg;
       }
 
       return {
-        id: variantId,
-        speedMult: isZero ? 1.12 : 1.0,
-        dmgMult: isZero ? 1.1 : 1.0,
-        root, bodyGroup, chestGroup, pelvisGroup, head, lowerJaw, legs, tailSegments, maneFins, boosters,
-        leftBladePivot, rightBladePivot,
-        hp: 1000, maxHp: 1000, boost: 100, maxBoost: 100,
-        vel: new THREE.Vector3(), facing: 0,
-        leanZ: 0, pitchX: 0, recoilZ: 0,
-        slashTimer: 0, slashCd: 0, comboStep: 0, cannonCd: 0,
-        dashTimer: 0, dashCd: 0, animPhase: 0, stepTimer: 0, slashHitDone: false
+        zoidId,
+        name: cfg.name,
+        maxHp: cfg.hp,
+        hp: cfg.hp,
+        baseSpeed: cfg.speed,
+        dmgMult: cfg.dmgMult,
+        root, spineGroup, neckGroup, head, jaw, leftEar, rightEar,
+        leftArmor, rightArmor, dorsalTurret, leftBlade, rightBlade,
+        legs, tailSegments,
+        vel: new THREE.Vector3(),
+        facing: 0,
+        turnRate: 0,
+        headYaw: 0,
+        headPitch: 0,
+        attackExpr: 0,
+        animPhase: Math.random() * 6,
+        slashTimer: 0,
+        slotCd: [0, 0, 0, 0, 0],
+        boost: 100,
+        dashTimer: 0,
+        aiTimer: 1.2,
+        aiDir: 1,
+        shotCd: 1.4,
+        tamed: false,
+        isPlayer
       };
     }
 
-    function createLightningSaix() {
-      const root = new THREE.Group();
-      const shadowBlob = new THREE.Mesh(
-        new THREE.PlaneGeometry(5.5, 7.6),
-        new THREE.MeshBasicMaterial({ map: contactShadowTex, transparent: true, depthWrite: false })
-      );
-      shadowBlob.rotation.x = -Math.PI / 2;
-      shadowBlob.position.y = 0.04;
-      root.add(shadowBlob);
-
-      const bodyGroup = new THREE.Group();
-      bodyGroup.position.y = 2.45;
-      root.add(bodyGroup);
-
-      const blackMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.75 });
-      const gunmetalMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.4, metalness: 0.7 });
-      const redMat = new THREE.MeshStandardMaterial({ color: 0xe02432, roughness: 0.3, metalness: 0.55 });
-      const amberGlow = new THREE.MeshBasicMaterial({ color: 0xff3c28 });
-
-      const torso = new THREE.Mesh(new THREE.BoxGeometry(1.75, 1.15, 4.8), blackMat);
-      torso.castShadow = true;
-      bodyGroup.add(torso);
-
-      [-0.95, 0.95].forEach(x => {
-        const fin = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.85, 1.8), redMat);
-        fin.position.set(x, 0.45, -1.2);
-        fin.rotation.z = x > 0 ? -0.45 : 0.45;
-        bodyGroup.add(fin);
-      });
-
-      const head = new THREE.Group();
-      head.position.set(0, 0.38, 2.75);
-      bodyGroup.add(head);
-      const headPlate = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.68, 1.9), blackMat);
-      head.add(headPlate);
-      const visor = new THREE.Mesh(new THREE.BoxGeometry(1.04, 0.2, 0.35), amberGlow);
-      visor.position.set(0, 0.14, 0.85);
-      head.add(visor);
-
-      const turret = new THREE.Group();
-      turret.position.set(0, 0.92, -0.2);
-      turret.add(new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.5, 1.35), gunmetalMat));
-      [-0.32, 0.32].forEach(x => {
-        const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 3.0, 6), redMat);
-        barrel.rotation.x = Math.PI / 2;
-        barrel.position.set(x, 0.16, 1.3);
-        turret.add(barrel);
-      });
-      bodyGroup.add(turret);
-
-      const warnRing = new THREE.Mesh(
-        new THREE.RingGeometry(2.8, 3.5, 24),
-        new THREE.MeshBasicMaterial({ color: 0xff2222, side: THREE.DoubleSide, transparent: true, opacity: 0 })
-      );
-      warnRing.rotation.x = -Math.PI / 2;
-      warnRing.position.y = 0.12;
-      root.add(warnRing);
-
-      const legs = [
-        buildDigitigradeLeg(new THREE.Vector3(-1.18, -0.2, 1.65), blackMat, gunmetalMat, redMat, true),
-        buildDigitigradeLeg(new THREE.Vector3(1.18, -0.2, 1.65), blackMat, gunmetalMat, redMat, true),
-        buildDigitigradeLeg(new THREE.Vector3(-1.18, -0.2, -1.75), blackMat, gunmetalMat, redMat, true),
-        buildDigitigradeLeg(new THREE.Vector3(1.18, -0.2, -1.75), blackMat, gunmetalMat, redMat, true)
-      ];
-      legs.forEach(l => bodyGroup.add(l.hip));
-
-      const tailSegments = [];
-      let parentTail = bodyGroup;
-      for (let i = 0; i < 4; i++) {
-        const seg = new THREE.Group();
-        seg.position.set(0, i === 0 ? 0.2 : 0, i === 0 ? -2.3 : -0.95);
-        const link = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 0.92), i % 2 === 0 ? blackMat : redMat);
-        link.position.set(0, 0, -0.45);
-        seg.add(link);
-        parentTail.add(seg);
-        tailSegments.push(seg);
-        parentTail = seg;
-      }
-
-      return {
-        root, bodyGroup, head, legs, tailSegments, turret, warnRing,
-        hp: 1000, maxHp: 1000, vel: new THREE.Vector3(), facing: Math.PI,
-        animPhase: 0, aiState: 'orbit', aiTimer: 1.5, orbitDir: 1, hitCooldown: 0
-      };
-    }
-
-    function resetPositions() {
-      playerZoid.root.position.set(0, 0, 22);
-      playerZoid.facing = Math.PI;
-      playerZoid.root.rotation.y = playerZoid.facing;
-      playerZoid.hp = playerZoid.maxHp;
-      playerZoid.boost = playerZoid.maxBoost;
-      playerZoid.vel.set(0, 0, 0);
-      playerZoid.leanZ = 0; playerZoid.pitchX = 0; playerZoid.recoilZ = 0;
-      playerZoid.slashTimer = 0; playerZoid.slashCd = 0; playerZoid.cannonCd = 0;
-      playerZoid.dashTimer = 0; playerZoid.dashCd = 0; playerZoid.comboStep = 0;
-
-      lightningSaix.root.position.set(0, 0, -22);
-      lightningSaix.facing = 0;
-      lightningSaix.root.rotation.y = lightningSaix.facing;
-      lightningSaix.hp = lightningSaix.maxHp;
-      lightningSaix.vel.set(0, 0, 0);
-      lightningSaix.aiState = 'orbit';
-      lightningSaix.aiTimer = 1.4;
-      lightningSaix.hitCooldown = 0;
-      lightningSaix.warnRing.material.opacity = 0;
-
-      [...projectiles, ...particles, ...trails, ...shockwaves, ...slashArcs].forEach(obj => scene.remove(obj.mesh));
-      projectiles.length = 0; particles.length = 0; trails.length = 0; shockwaves.length = 0; slashArcs.length = 0;
-      damageLayer.innerHTML = '';
-      matchTimer = MATCH_DURATION;
+    function rebuildPlayerMesh() {
+      const oldPos = playerZoid ? playerZoid.root.position.clone() : new THREE.Vector3(0, 0.35, 0);
+      if (playerZoid && playerZoid.root) scene.remove(playerZoid.root);
+      playerZoid = createZoidMesh(playerProfile.selectedZoid, playerProfile.selectedSkin, true);
+      playerZoid.root.position.copy(oldPos);
+      scene.add(playerZoid.root);
+      refreshWeaponSlotButtons();
       updateHUD();
     }
 
-    function spawnSparks(pos, color = 0xfacc15, count = 10) {
-      const mat = color === 0xfacc15 ? SHARED_MAT.sparkYellow : (color === 0x38bdf8 ? SHARED_MAT.sparkCyan : SHARED_MAT.sparkRed);
+    // =========================================================================
+    // GARAGE UI
+    // =========================================================================
+    function renderGarageUI() {
+      document.getElementById('garage-tamed-count').textContent =
+        `${playerProfile.tamedZoids.length}/${Object.keys(ZOIDS_CATALOG).length}`;
+
+      const zoidListEl = document.getElementById('garage-zoid-list');
+      zoidListEl.innerHTML = '';
+      Object.values(ZOIDS_CATALOG).forEach(z => {
+        const unlocked = playerProfile.tamedZoids.includes(z.id);
+        const active = playerProfile.selectedZoid === z.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `rounded-lg p-2 border text-left transition ${
+          active ? 'chip-active border-cyan-400' : (unlocked ? 'border-slate-600 bg-slate-900/80 cursor-pointer' : 'border-slate-800 bg-slate-950/60 opacity-55')
+        }`;
+        btn.innerHTML = `
+          <div class="font-orbitron font-bold text-[10px] sm:text-xs ${unlocked ? 'text-cyan-300' : 'text-slate-500'} truncate">${z.name}</div>
+          <div class="text-[10px] text-slate-300">${unlocked ? `SPD ${z.speed} • HP ${z.hp}` : 'Jinakkan di Open World'}</div>
+        `;
+        if (unlocked) {
+          btn.addEventListener('click', () => {
+            sfx.init();
+            playerProfile.selectedZoid = z.id;
+            rebuildPlayerMesh();
+            renderGarageUI();
+          });
+        }
+        zoidListEl.appendChild(btn);
+      });
+
+      const skinListEl = document.getElementById('garage-skin-list');
+      skinListEl.innerHTML = '';
+      Object.values(SKINS).forEach(sk => {
+        const active = playerProfile.selectedSkin === sk.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `rounded-lg p-2 border text-left transition cursor-pointer ${
+          active ? 'chip-active border-amber-400' : 'border-slate-600 bg-slate-900/80'
+        }`;
+        btn.innerHTML = `
+          <div class="font-orbitron font-bold text-[10px] sm:text-xs text-amber-300 truncate">${sk.name}</div>
+          <div class="text-[10px] text-slate-300">Zirah & Plasma</div>
+        `;
+        btn.addEventListener('click', () => {
+          sfx.init();
+          playerProfile.selectedSkin = sk.id;
+          rebuildPlayerMesh();
+          renderGarageUI();
+        });
+        skinListEl.appendChild(btn);
+      });
+
+      document.getElementById('active-slot-edit-label').textContent = `EDIT SLOT ${editingSlotIndex + 1}`;
+      const slotsEl = document.getElementById('garage-5slots');
+      slotsEl.innerHTML = '';
+      playerProfile.weaponSlots.forEach((wId, idx) => {
+        const w = WEAPONS[wId] || WEAPONS.none;
+        const isEditing = editingSlotIndex === idx;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `rounded-lg p-1.5 border text-center transition cursor-pointer ${
+          isEditing ? 'chip-active border-yellow-300' : 'border-slate-600 bg-slate-900/85'
+        }`;
+        btn.innerHTML = `
+          <div class="text-[9px] font-orbitron text-slate-400">S${idx + 1}</div>
+          <div class="text-[9px] font-orbitron font-bold ${w.color} truncate">${w.short}</div>
+        `;
+        btn.addEventListener('click', () => {
+          editingSlotIndex = idx;
+          renderGarageUI();
+        });
+        slotsEl.appendChild(btn);
+      });
+
+      const catEl = document.getElementById('weapon-catalog');
+      catEl.innerHTML = '';
+      Object.values(WEAPONS).forEach(w => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'rounded-lg p-2 border border-slate-600 bg-slate-900/80 hover:border-cyan-400 text-left transition cursor-pointer';
+        btn.innerHTML = `
+          <div class="font-orbitron font-bold text-[10px] sm:text-xs ${w.color}">${w.name}</div>
+          <div class="text-[10px] text-slate-300 leading-tight mt-0.5">${w.desc}</div>
+        `;
+        btn.addEventListener('click', () => {
+          sfx.init();
+          playerProfile.weaponSlots[editingSlotIndex] = w.id;
+          editingSlotIndex = (editingSlotIndex + 1) % 5;
+          refreshWeaponSlotButtons();
+          renderGarageUI();
+        });
+        catEl.appendChild(btn);
+      });
+    }
+
+    function refreshWeaponSlotButtons() {
+      playerProfile.weaponSlots.forEach((wId, idx) => {
+        const w = WEAPONS[wId] || WEAPONS.none;
+        const lbl = document.getElementById(`slot-label-${idx}`);
+        if (lbl) {
+          lbl.textContent = w.short;
+          lbl.className = `text-[9px] sm:text-[11px] font-orbitron font-black ${w.color} text-center leading-tight`;
+        }
+      });
+    }
+
+    // =========================================================================
+    // MODE TRANSITIONS
+    // =========================================================================
+    function clearEntities() {
+      wildZoids.forEach(wz => scene.remove(wz.root));
+      wildZoids.length = 0;
+      if (arenaBoss && arenaBoss.root) { scene.remove(arenaBoss.root); arenaBoss = null; }
+      [...projectiles, ...particles, ...slashArcs, ...shockwaves].forEach(obj => scene.remove(obj.mesh));
+      projectiles.length = 0; particles.length = 0; slashArcs.length = 0; shockwaves.length = 0;
+      damageLayer.innerHTML = '';
+      flyingMode = false;
+      aimOffsetX = 0; aimOffsetY = 0;
+      playerZoid.hp = playerZoid.maxHp;
+      playerZoid.boost = 100;
+      playerZoid.vel.set(0, 0, 0);
+      playerZoid.slotCd = [0, 0, 0, 0, 0];
+    }
+
+    function enterGarage() {
+      gameMode = 'garage';
+      clearEntities();
+      playerZoid.root.position.set(0, 0.35, 0);
+      playerZoid.facing = 0.4;
+      playerZoid.root.rotation.y = playerZoid.facing;
+      hudEl.classList.add('hidden'); hudEl.classList.remove('flex');
+      resultOverlay.classList.add('hidden'); resultOverlay.classList.remove('flex');
+      garageOverlay.classList.remove('hidden');
+      lockReticle.style.display = 'none';
+      aimCursorEl.style.display = 'none';
+      renderGarageUI();
+    }
+
+    function startOpenWorld() {
+      sfx.init();
+      clearEntities();
+      gameMode = 'openworld';
+      playerZoid.root.position.set(0, 0.35, 8);
+      playerZoid.facing = Math.PI;
+
+      const spawns = [
+        { id: 'lightning_saix', skin: 'crimson_blaze', x: 0, z: -64 },
+        { id: 'shadow_fox', skin: 'stealth_shadow', x: 66, z: 0 },
+        { id: 'liger_zero', skin: 'schneider_gold', x: -66, z: 0 },
+        { id: 'blade_liger', skin: 'royal_blue', x: 0, z: 64 }
+      ];
+      spawns.forEach(sp => {
+        const wz = createZoidMesh(sp.id, sp.skin, false);
+        wz.hp = Math.round(wz.maxHp * 0.72);
+        wz.maxHp = wz.hp;
+        wz.root.position.set(sp.x, getTerrainHeightAt(sp.x, sp.z), sp.z);
+        wildZoids.push(wz);
+        scene.add(wz.root);
+      });
+
+      garageOverlay.classList.add('hidden');
+      resultOverlay.classList.add('hidden'); resultOverlay.classList.remove('flex');
+      hudEl.classList.remove('hidden'); hudEl.classList.add('flex');
+      showBanner('OPEN WORLD AKTIF — Geser layar untuk menggerakkan kepala & aim, kalahkan Zoid untuk menjinakkan!');
+    }
+
+    function startArenaBattle() {
+      sfx.init();
+      clearEntities();
+      gameMode = 'arena';
+      arenaTimer = 180;
+      playerZoid.root.position.set(0, 0.35, 28);
+      playerZoid.facing = Math.PI;
+
+      arenaBoss = createZoidMesh('lightning_saix', 'crimson_blaze', false);
+      arenaBoss.hp = 1100;
+      arenaBoss.maxHp = 1100;
+      arenaBoss.root.position.set(0, 0, -28);
+      scene.add(arenaBoss.root);
+
+      garageOverlay.classList.add('hidden');
+      resultOverlay.classList.add('hidden'); resultOverlay.classList.remove('flex');
+      hudEl.classList.remove('hidden'); hudEl.classList.add('flex');
+      showBanner('ARENA BATTLE DIMULAI — Gunakan tombol senjata [1]–[5]!');
+    }
+
+    // =========================================================================
+    // WEAPONS & ATTACK EXPRESSION
+    // =========================================================================
+    function getNearestEnemy() {
+      if (gameMode === 'arena') return arenaBoss;
+      let best = null, bestDist = Infinity;
+      wildZoids.forEach(wz => {
+        if (wz.tamed || wz.hp <= 0) return;
+        const dist = playerZoid.root.position.distanceTo(wz.root.position);
+        if (dist < bestDist) { bestDist = dist; best = wz; }
+      });
+      return best;
+    }
+
+    function showDamagePopup(worldPos, amount, color = '#facc15', tag = '') {
+      const p = worldPos.clone(); p.y += 4.2; p.project(camera);
+      if (p.z > 1) return;
+      const x = (p.x * 0.5 + 0.5) * window.innerWidth;
+      const y = (-p.y * 0.5 + 0.5) * window.innerHeight;
+      const el = document.createElement('div');
+      el.className = 'damage-popup text-lg sm:text-2xl';
+      el.style.left = `${x}px`; el.style.top = `${y}px`; el.style.color = color;
+      el.textContent = tag ? `${tag} -${amount}` : `-${amount}`;
+      damageLayer.appendChild(el);
+      setTimeout(() => el.remove(), 750);
+    }
+
+    function spawnSparks(pos, mat, count = 9) {
       for (let i = 0; i < count; i++) {
         const mesh = new THREE.Mesh(SHARED_GEO.spark, mat);
         mesh.position.copy(pos);
         scene.add(mesh);
-        const speed = 12 + Math.random() * 18;
         particles.push({
           mesh,
-          vel: new THREE.Vector3((Math.random() - 0.5) * speed, 4 + Math.random() * 12, (Math.random() - 0.5) * speed),
-          life: 0.32, maxLife: 0.32, gravity: 28
+          vel: new THREE.Vector3((Math.random() - 0.5) * 26, 5 + Math.random() * 14, (Math.random() - 0.5) * 26),
+          life: 0.32, maxLife: 0.32
         });
       }
     }
 
-    function spawnDust(pos) {
-      const mesh = new THREE.Mesh(SHARED_GEO.dust, SHARED_MAT.dust);
-      mesh.position.set(pos.x + (Math.random() - 0.5) * 1.4, 0.4, pos.z + (Math.random() - 0.5) * 1.4);
+    function spawnSlashArc(pos, facing, color = 0xfacc15) {
+      const mesh = new THREE.Mesh(
+        SHARED_GEO.slashArc,
+        new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, transparent: true, opacity: 0.92 })
+      );
+      mesh.position.copy(pos).add(new THREE.Vector3(0, 2.2, 0));
+      mesh.rotation.x = -Math.PI / 2;
+      mesh.rotation.z = -facing + Math.PI / 2;
       scene.add(mesh);
-      particles.push({
-        mesh,
-        vel: new THREE.Vector3((Math.random() - 0.5) * 2.5, 1.8, (Math.random() - 0.5) * 2.5),
-        life: 0.32, maxLife: 0.32, gravity: 0
-      });
+      slashArcs.push({ mesh, life: 0.22, maxLife: 0.22 });
     }
 
-    function spawnShockwave(pos, color = 0xfacc15) {
+    function spawnShockwave(pos, color = 0xf43f5e, scaleMax = 7.5) {
       const mesh = new THREE.Mesh(
         SHARED_GEO.shockwave,
         new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
@@ -1004,311 +1144,323 @@
       mesh.position.copy(pos);
       mesh.rotation.x = -Math.PI / 2;
       scene.add(mesh);
-      shockwaves.push({ mesh, life: 0.28, maxLife: 0.28 });
+      shockwaves.push({ mesh, life: 0.34, maxLife: 0.34, scaleMax });
     }
 
-    function spawnSlashArc(pos, facing, comboStep) {
-      const color = comboStep === 3 ? 0xfacc15 : 0x22d3ee;
-      const mesh = new THREE.Mesh(
-        SHARED_GEO.slashArc,
-        new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, transparent: true, opacity: 0.9 })
-      );
-      mesh.position.copy(pos).add(new THREE.Vector3(0, 2.5, 0));
-      mesh.rotation.x = -Math.PI / 2 + (comboStep === 1 ? 0.25 : (comboStep === 2 ? -0.25 : 0));
-      mesh.rotation.z = -facing + Math.PI / 2;
-      scene.add(mesh);
-      slashArcs.push({ mesh, life: 0.2, maxLife: 0.2 });
+    function applyDamageToEnemy(enemy, dmg, hitPos, matColor, label = '') {
+      if (!enemy || enemy.hp <= 0 || enemy.tamed) return;
+      enemy.hp = Math.max(0, enemy.hp - dmg);
+      shakeIntensity = Math.max(shakeIntensity, 0.26);
+      spawnSparks(hitPos, matColor, 10);
+      showDamagePopup(hitPos, dmg, '#fde047', label);
+      sfx.playHit(dmg >= 110);
+
+      if (enemy.hp <= 0) {
+        if (gameMode === 'openworld') {
+          enemy.tamed = true;
+          sfx.playTamedFanfare();
+          if (!playerProfile.tamedZoids.includes(enemy.zoidId)) {
+            playerProfile.tamedZoids.push(enemy.zoidId);
+          }
+          showBanner(`★ ${enemy.name} BERHASIL DIJINAKKAN! Sudah masuk ke GARAGE!`, 3400);
+          spawnShockwave(enemy.root.position.clone().add(new THREE.Vector3(0, 0.4, 0)), 0x34d399, 9.5);
+        } else if (gameMode === 'arena') {
+          endMatch(true, `${enemy.name} berhasil dikalahkan di Arena!`);
+        }
+      }
     }
 
-    function spawnTrail(pos, color = 0x22d3ee) {
-      if (trails.length > 24) return;
-      const mesh = new THREE.Mesh(
-        SHARED_GEO.trail,
-        new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.65 })
-      );
-      mesh.position.copy(pos);
-      scene.add(mesh);
-      trails.push({ mesh, life: 0.18, maxLife: 0.18 });
+    function getAimDirection() {
+      const target = getNearestEnemy();
+      const origin = playerZoid.root.position.clone().add(new THREE.Vector3(0, 2.5, 0));
+      const baseYaw = playerZoid.facing + aimOffsetX * 0.85;
+      let dir = new THREE.Vector3(Math.sin(baseYaw), aimOffsetY * 0.22, Math.cos(baseYaw)).normalize();
+
+      if (autoAimEnabled && target && Math.abs(aimOffsetX) < 0.45) {
+        const aimPos = target.root.position.clone().add(new THREE.Vector3(0, 2.2, 0));
+        dir = aimPos.sub(origin).normalize();
+      }
+      return { dir, target, origin };
     }
 
-    function showDamagePopup(worldPos, amount, color = '#facc15', isCrit = false) {
-      const projected = worldPos.clone(); projected.y += 4.5; projected.project(camera);
-      const x = (projected.x * 0.5 + 0.5) * window.innerWidth;
-      const y = (-projected.y * 0.5 + 0.5) * window.innerHeight;
-      const el = document.createElement('div');
-      el.className = `damage-popup ${isCrit ? 'text-2xl sm:text-4xl' : 'text-xl sm:text-3xl'}`;
-      el.style.left = `${x}px`; el.style.top = `${y}px`; el.style.color = color;
-      el.textContent = isCrit ? `CRIT -${amount}!` : `-${amount}`;
-      damageLayer.appendChild(el);
-      setTimeout(() => el.remove(), 760);
-    }
+    function fireWeaponSlot(slotIdx) {
+      if (gameMode !== 'openworld' && gameMode !== 'arena') return;
+      if (playerZoid.slotCd[slotIdx] > 0) return;
 
-    function fireTwinBolts(shooter, isPlayer) {
-      const target = isPlayer ? lightningSaix : playerZoid;
-      const speed = isPlayer ? 82 : 58;
-      const basePos = shooter.root.position.clone(); basePos.y += 3.3;
-
-      let dir = new THREE.Vector3(Math.sin(shooter.facing), 0, Math.cos(shooter.facing)).normalize();
-      if (autoAimEnabled || !isPlayer) {
-        const dist = basePos.distanceTo(target.root.position);
-        const leadTime = Math.min(0.45, dist / speed);
-        const predicted = target.root.position.clone().addScaledVector(target.vel, leadTime * 0.85);
-        predicted.y = 2.6;
-        dir = predicted.sub(basePos).normalize();
-        if (isPlayer) shooter.facing = Math.atan2(dir.x, dir.z);
+      const wId = playerProfile.weaponSlots[slotIdx];
+      const w = WEAPONS[wId] || WEAPONS.none;
+      if (w.id === 'none') {
+        showBanner(`Slot ${slotIdx + 1} kosong — pasang senjata di Garage!`);
+        return;
       }
 
-      const right = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0)).normalize();
-      const offsets = isPlayer ? [-0.85, 0.85] : [0];
-      const baseDmg = isPlayer ? Math.round(52 * (playerZoid.dmgMult || 1)) : 50;
+      playerZoid.slotCd[slotIdx] = w.cd;
+      playerZoid.attackExpr = 1.0; // Triggers jaw open & aggressive posture
+      const { dir, target, origin } = getAimDirection();
 
-      offsets.forEach(off => {
-        const spawnPos = basePos.clone().addScaledVector(right, off).addScaledVector(dir, 3.0);
-        const mesh = new THREE.Mesh(
-          isPlayer ? SHARED_GEO.boltPlayer : SHARED_GEO.boltEnemy,
-          isPlayer ? SHARED_MAT.boltPlayer : SHARED_MAT.boltEnemy
-        );
-        mesh.position.copy(spawnPos);
-        mesh.lookAt(spawnPos.clone().add(dir));
-        scene.add(mesh);
+      const aimYaw = Math.atan2(dir.x, dir.z);
+      playerZoid.facing = aimYaw;
+      playerZoid.root.rotation.y = playerZoid.facing;
+      playerZoid.dorsalTurret.rotation.y = aimYaw - playerZoid.facing;
 
-        projectiles.push({
-          mesh, vel: dir.clone().multiplyScalar(speed),
-          isPlayer, damage: baseDmg, life: 1.8
+      if (w.id === 'laser_blade') {
+        sfx.playSlash();
+        playerZoid.slashTimer = 0.28;
+        playerZoid.vel.addScaledVector(dir, 36);
+        const isGoldenClaw = playerZoid.zoidId === 'liger_zero';
+        spawnSlashArc(playerZoid.root.position, playerZoid.facing, isGoldenClaw ? 0xfde047 : 0x38bdf8);
+        spawnSparks(origin.clone().addScaledVector(dir, 3.5), isGoldenClaw ? SHARED_MAT.gold : SHARED_MAT.cyan, 8);
+        if (target && playerZoid.root.position.distanceTo(target.root.position) <= w.range) {
+          applyDamageToEnemy(
+            target,
+            Math.round(w.dmg * playerZoid.dmgMult),
+            target.root.position.clone().add(new THREE.Vector3(0, 2.4, 0)),
+            isGoldenClaw ? SHARED_MAT.gold : SHARED_MAT.yellow,
+            isGoldenClaw ? 'CLAW' : 'BLADE'
+          );
+        }
+      } else if (w.id === 'shock_cannon') {
+        sfx.playShot(920, 0.14, 'sawtooth');
+        playerZoid.dorsalTurret.position.z = -0.75; // mechanical recoil
+        const right = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0)).normalize();
+        [-0.85, 0.85].forEach(off => {
+          const pos = origin.clone().addScaledVector(right, off).addScaledVector(dir, 2.8);
+          const mesh = new THREE.Mesh(SHARED_GEO.bolt, SHARED_MAT.cyan);
+          mesh.position.copy(pos); mesh.lookAt(pos.clone().add(dir));
+          scene.add(mesh);
+          projectiles.push({ mesh, vel: dir.clone().multiplyScalar(w.speed), dmg: Math.round(w.dmg * playerZoid.dmgMult), fromPlayer: true, life: 1.6, mat: SHARED_MAT.cyan });
         });
-      });
-
-      if (isPlayer) playerZoid.recoilZ = -0.65;
-      sfx.playLaserShot(isPlayer);
-    }
-
-    function triggerSlash() {
-      if (gameState !== 'playing' || playerZoid.slashCd > 0) return;
-      playerZoid.comboStep = (playerZoid.comboStep % 3) + 1;
-      playerZoid.slashTimer = playerZoid.comboStep === 3 ? 0.4 : 0.3;
-      playerZoid.slashCd = playerZoid.comboStep === 3 ? 0.54 : 0.36;
-      playerZoid.slashHitDone = false;
-
-      if (autoAimEnabled) {
-        const toEnemy = lightningSaix.root.position.clone().sub(playerZoid.root.position);
-        toEnemy.y = 0;
-        if (toEnemy.length() > 0.1) playerZoid.facing = Math.atan2(toEnemy.x, toEnemy.z);
+      } else if (w.id === 'rail_sniper') {
+        sfx.playShot(1450, 0.12, 'square');
+        playerZoid.dorsalTurret.position.z = -0.9;
+        const pos = origin.clone().addScaledVector(dir, 3.2);
+        const mesh = new THREE.Mesh(SHARED_GEO.sniper, SHARED_MAT.purple);
+        mesh.position.copy(pos); mesh.lookAt(pos.clone().add(dir));
+        scene.add(mesh);
+        projectiles.push({ mesh, vel: dir.clone().multiplyScalar(w.speed), dmg: Math.round(w.dmg * playerZoid.dmgMult), fromPlayer: true, life: 1.8, mat: SHARED_MAT.purple });
+      } else if (w.id === 'plasma_scatter') {
+        sfx.playShot(640, 0.16, 'sawtooth');
+        const count = w.pellets || 5;
+        for (let i = 0; i < count; i++) {
+          const spread = ((i / (count - 1)) - 0.5) * 0.34;
+          const sDir = dir.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), spread).normalize();
+          const pos = origin.clone().addScaledVector(sDir, 2.5);
+          const mesh = new THREE.Mesh(SHARED_GEO.pellet, SHARED_MAT.orange);
+          mesh.position.copy(pos);
+          scene.add(mesh);
+          projectiles.push({ mesh, vel: sDir.multiplyScalar(w.speed), dmg: Math.round(w.dmg * playerZoid.dmgMult), fromPlayer: true, life: 1.0, mat: SHARED_MAT.orange });
+        }
+      } else if (w.id === 'emp_pulse') {
+        sfx.playEmp();
+        spawnShockwave(playerZoid.root.position.clone().add(new THREE.Vector3(0, 0.3, 0)), 0xf43f5e, 11.5);
+        const enemies = gameMode === 'arena' ? (arenaBoss ? [arenaBoss] : []) : wildZoids;
+        enemies.forEach(en => {
+          if (!en || en.tamed || en.hp <= 0) return;
+          const d = playerZoid.root.position.distanceTo(en.root.position);
+          if (d <= w.radius) {
+            const push = en.root.position.clone().sub(playerZoid.root.position).setY(0).normalize();
+            en.vel.addScaledVector(push, 36);
+            applyDamageToEnemy(en, Math.round(w.dmg * playerZoid.dmgMult), en.root.position.clone().add(new THREE.Vector3(0, 2.4, 0)), SHARED_MAT.red, 'EMP');
+          }
+        });
       }
-      const lungeSpeed = playerZoid.comboStep === 3 ? 56 : 48;
-      playerZoid.vel.set(Math.sin(playerZoid.facing) * lungeSpeed, 0, Math.cos(playerZoid.facing) * lungeSpeed);
-      spawnSlashArc(playerZoid.root.position, playerZoid.facing, playerZoid.comboStep);
-      sfx.playBladeWhoosh(playerZoid.comboStep);
     }
 
-    function triggerCannon() {
-      if (gameState !== 'playing' || playerZoid.cannonCd > 0) return;
-      playerZoid.cannonCd = 0.46;
-      fireTwinBolts(playerZoid, true);
-      shakeIntensity = Math.max(shakeIntensity, 0.2);
+    function toggleFlightMode() {
+      if (gameMode !== 'openworld' && gameMode !== 'arena') return;
+      flyingMode = !flyingMode;
+      showBanner(flyingMode ? 'MODE TERBANG AKTIF' : 'MENDARAT KE DARAT');
     }
 
     function triggerDash() {
-      if (gameState !== 'playing' || playerZoid.dashCd > 0 || playerZoid.boost < 20) return;
-      playerZoid.boost = Math.max(0, playerZoid.boost - 22);
-      playerZoid.dashTimer = 0.28;
-      playerZoid.dashCd = 0.46;
-      sfx.playBoosterDash();
-      spawnShockwave(playerZoid.root.position.clone().add(new THREE.Vector3(0, 0.2, 0)), 0x38bdf8);
+      if ((gameMode !== 'openworld' && gameMode !== 'arena') || playerZoid.boost < 20) return;
+      playerZoid.boost = Math.max(0, playerZoid.boost - 20);
+      playerZoid.dashTimer = 0.25;
+      sfx.playShot(520, 0.14, 'triangle');
     }
 
-    function toggleCockpitCam() {
-      cockpitCam = !cockpitCam;
-      document.getElementById('cam-btn').textContent = cockpitCam ? '🎥 COCKPIT' : '🎥 CHASE';
-    }
-
-    function openHangarFromCombat() {
-      gameState = 'title';
-      hudEl.classList.add('hidden');
-      hudEl.classList.remove('flex');
-      resultOverlay.classList.add('hidden');
-      resultOverlay.classList.remove('flex');
-      titleOverlay.classList.remove('hidden');
-      lockReticle.style.display = 'none';
-      speedLinesEl.style.opacity = '0';
-    }
-
+    // =========================================================================
+    // INPUT & POINTER AIM TRACKING
+    // =========================================================================
     window.addEventListener('keydown', e => {
-      const code = e.code; keys[code] = true;
-      if (gameState === 'playing') {
-        if (code === 'KeyJ' || code === 'Space') { e.preventDefault(); triggerSlash(); }
-        if (code === 'KeyK' || code === 'KeyE') triggerCannon();
-        if (code === 'ShiftLeft' || code === 'ShiftRight' || code === 'KeyL') triggerDash();
-        if (code === 'KeyC') toggleCockpitCam();
+      keys[e.code] = true;
+      if (gameMode === 'openworld' || gameMode === 'arena') {
+        if (e.code === 'Digit1') fireWeaponSlot(0);
+        if (e.code === 'Digit2') fireWeaponSlot(1);
+        if (e.code === 'Digit3') fireWeaponSlot(2);
+        if (e.code === 'Digit4') fireWeaponSlot(3);
+        if (e.code === 'Digit5') fireWeaponSlot(4);
+        if (e.code === 'Space') { e.preventDefault(); toggleFlightMode(); }
+        if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') triggerDash();
+        if (e.code === 'KeyC') {
+          cockpitCam = !cockpitCam;
+          document.getElementById('hud-cam-btn').textContent = cockpitCam ? '🎥 COCKPIT' : '🎥 CHASE';
+        }
       }
     });
     window.addEventListener('keyup', e => { keys[e.code] = false; });
 
-    document.getElementById('game-container').addEventListener('mousedown', e => {
-      if (gameState !== 'playing' || e.target.tagName !== 'CANVAS') return;
-      if (e.button === 0) triggerSlash();
-      if (e.button === 2) triggerCannon();
+    const containerEl = document.getElementById('game-container');
+    containerEl.addEventListener('pointerdown', e => {
+      if (gameMode !== 'openworld' && gameMode !== 'arena') return;
+      isAimDragging = true;
+      lastAimPointer = { x: e.clientX, y: e.clientY };
     });
-    document.getElementById('game-container').addEventListener('contextmenu', e => e.preventDefault());
+    window.addEventListener('pointermove', e => {
+      if (!isAimDragging || (gameMode !== 'openworld' && gameMode !== 'arena')) return;
+      const dx = (e.clientX - lastAimPointer.x) / 140;
+      const dy = (e.clientY - lastAimPointer.y) / 140;
+      lastAimPointer = { x: e.clientX, y: e.clientY };
+      aimOffsetX = Math.max(-1, Math.min(1, aimOffsetX + dx));
+      aimOffsetY = Math.max(-1, Math.min(1, aimOffsetY + dy));
+    });
+    window.addEventListener('pointerup', () => { isAimDragging = false; });
 
-    document.getElementById('btn-slash').addEventListener('pointerdown', e => { e.stopPropagation(); triggerSlash(); });
-    document.getElementById('btn-cannon').addEventListener('pointerdown', e => { e.stopPropagation(); triggerCannon(); });
+    document.querySelectorAll('.weapon-pad').forEach(btn => {
+      btn.addEventListener('pointerdown', e => {
+        e.stopPropagation();
+        fireWeaponSlot(Number(btn.dataset.slot));
+      });
+    });
+
+    document.getElementById('btn-sky').addEventListener('pointerdown', e => { e.stopPropagation(); toggleFlightMode(); });
     document.getElementById('btn-dash').addEventListener('pointerdown', e => { e.stopPropagation(); triggerDash(); });
 
     const joyZone = document.getElementById('joystick-zone');
     const joyKnob = document.getElementById('joystick-knob');
     let joyActive = false;
-    const joyRadius = 42;
-    function updateJoystick(clientX, clientY) {
-      const rect = joyZone.getBoundingClientRect();
-      let dx = clientX - (rect.left + rect.width / 2);
-      let dy = clientY - (rect.top + rect.height / 2);
+    const joyR = 38;
+    function updateJoy(cx, cy) {
+      const r = joyZone.getBoundingClientRect();
+      let dx = cx - (r.left + r.width / 2);
+      let dy = cy - (r.top + r.height / 2);
       const dist = Math.hypot(dx, dy);
-      if (dist > joyRadius) { dx = (dx / dist) * joyRadius; dy = (dy / dist) * joyRadius; }
+      if (dist > joyR) { dx = (dx / dist) * joyR; dy = (dy / dist) * joyR; }
       joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
-      joyVec.x = dx / joyRadius; joyVec.y = dy / joyRadius;
+      joyVec.x = dx / joyR; joyVec.y = dy / joyR;
     }
-    joyZone.addEventListener('pointerdown', e => { e.stopPropagation(); joyActive = true; joyZone.setPointerCapture(e.pointerId); updateJoystick(e.clientX, e.clientY); });
-    joyZone.addEventListener('pointermove', e => { if (joyActive) updateJoystick(e.clientX, e.clientY); });
-    const endJoy = () => { joyActive = false; joyVec.x = 0; joyVec.y = 0; joyKnob.style.transform = 'translate(0px, 0px)'; };
-    joyZone.addEventListener('pointerup', endJoy);
-    joyZone.addEventListener('pointercancel', endJoy);
+    joyZone.addEventListener('pointerdown', e => { e.stopPropagation(); joyActive = true; joyZone.setPointerCapture(e.pointerId); updateJoy(e.clientX, e.clientY); });
+    joyZone.addEventListener('pointermove', e => { if (joyActive) updateJoy(e.clientX, e.clientY); });
+    const resetJoy = () => { joyActive = false; joyVec.x = 0; joyVec.y = 0; joyKnob.style.transform = 'translate(0px,0px)'; };
+    joyZone.addEventListener('pointerup', resetJoy);
+    joyZone.addEventListener('pointercancel', resetJoy);
 
-    document.querySelectorAll('.zoid-card').forEach(btn => {
-      btn.addEventListener('click', () => {
-        selectedZoidId = btn.dataset.zoid;
-        document.querySelectorAll('.zoid-card').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        rebuildPlayerZoid();
-        resetPositions();
+    document.getElementById('btn-openworld').addEventListener('click', startOpenWorld);
+    document.getElementById('btn-arena').addEventListener('click', startArenaBattle);
+    document.getElementById('hud-garage-btn').addEventListener('click', enterGarage);
+    document.getElementById('result-garage-btn').addEventListener('click', enterGarage);
+    document.getElementById('result-retry-btn').addEventListener('click', () => {
+      if (gameMode === 'ended') startArenaBattle();
+    });
+
+    document.getElementById('hud-aim-btn').addEventListener('click', e => {
+      autoAimEnabled = !autoAimEnabled;
+      e.target.textContent = autoAimEnabled ? '◎ AIM: ON' : '◎ AIM: OFF';
+    });
+    document.getElementById('hud-cam-btn').addEventListener('click', e => {
+      cockpitCam = !cockpitCam;
+      e.target.textContent = cockpitCam ? '🎥 COCKPIT' : '🎥 CHASE';
+    });
+    ['hud-gfx-btn', 'garage-gfx-btn'].forEach(id => {
+      document.getElementById(id).addEventListener('click', () => {
+        gfxIndex = (gfxIndex + 1) % GFX_MODES.length;
+        applyGfx();
+      });
+    });
+    ['hud-mute-btn', 'garage-mute-btn'].forEach(id => {
+      document.getElementById(id).addEventListener('click', () => {
+        const m = sfx.toggleMute();
+        ['hud-mute-btn', 'garage-mute-btn'].forEach(bId => {
+          const el = document.getElementById(bId);
+          if (el) el.textContent = m ? '🔇' : '🔊';
+        });
       });
     });
 
-    document.getElementById('gfx-btn').addEventListener('click', e => {
-      e.stopPropagation();
-      gfxIndex = (gfxIndex + 1) % GFX_MODES.length;
-      applyGfxQuality();
-    });
-    document.getElementById('aim-btn').addEventListener('click', e => {
-      e.stopPropagation();
-      autoAimEnabled = !autoAimEnabled;
-      e.target.textContent = autoAimEnabled ? '◎ AUTO-AIM: ON' : '◎ AUTO-AIM: OFF';
-      e.target.className = autoAimEnabled
-        ? 'hud-panel rounded-full px-2.5 py-0.5 text-[9px] sm:text-[10px] font-orbitron font-bold text-emerald-300 border-emerald-400/70 hover:text-white transition cursor-pointer'
-        : 'hud-panel rounded-full px-2.5 py-0.5 text-[9px] sm:text-[10px] font-orbitron font-bold text-slate-400 border-slate-500/70 hover:text-white transition cursor-pointer';
-    });
-    document.getElementById('cam-btn').addEventListener('click', e => { e.stopPropagation(); toggleCockpitCam(); });
-    document.getElementById('hangar-btn').addEventListener('click', e => { e.stopPropagation(); openHangarFromCombat(); });
-    document.getElementById('mute-btn').addEventListener('click', e => {
-      e.stopPropagation();
-      e.target.textContent = sfx.toggleMute() ? '🔇' : '🔊';
-    });
-    document.getElementById('start-btn').addEventListener('click', () => {
-      sfx.init(); rebuildPlayerZoid(); resetPositions();
-      titleOverlay.classList.add('hidden'); hudEl.classList.remove('hidden'); hudEl.classList.add('flex');
-      gameState = 'playing';
-    });
-    document.getElementById('rematch-btn').addEventListener('click', () => {
-      sfx.init(); resetPositions();
-      resultOverlay.classList.add('hidden'); resultOverlay.classList.remove('flex');
-      hudEl.classList.remove('hidden'); hudEl.classList.add('flex');
-      gameState = 'playing';
-    });
-    document.getElementById('back-hangar-btn').addEventListener('click', () => { openHangarFromCombat(); });
-
-    function animateQuadruped(zoid, dt, isPlayer) {
-      const horizSpeed = Math.hypot(zoid.vel.x, zoid.vel.z);
-      const isBoosting = isPlayer && zoid.dashTimer > 0;
-      const gallopWeight = Math.min(1, Math.max(0, (horizSpeed - 12) / 14));
-      const moveWeight = Math.min(1, horizSpeed / 3);
-
-      const strideFreq = isBoosting ? 18 : (5.5 + horizSpeed * 0.42);
-      zoid.animPhase += dt * strideFreq * (0.35 + moveWeight * 0.85);
+    // =========================================================================
+    // FLUID BIOMECHANICAL ANIMATION (SPINE, NECK, HEAD, JAW, LEGS, TAIL)
+    // =========================================================================
+    function animateBiomechanics(zoid, dt, inAir = false) {
+      const spd = Math.hypot(zoid.vel.x, zoid.vel.z);
+      const moveW = Math.min(1, spd / 3.0);
+      zoid.animPhase += dt * (inAir ? 5.5 : (7 + spd * 0.48)) * (0.25 + moveW * 0.85);
       const p = zoid.animPhase;
 
-      const bobAmp = (0.06 * (1 - gallopWeight) + 0.34 * gallopWeight) * moveWeight;
-      const pitchAmp = (0.02 * (1 - gallopWeight) + 0.14 * gallopWeight) * moveWeight;
+      zoid.attackExpr = Math.max(0, zoid.attackExpr - dt * 3.2);
 
-      const baseBodyY = isPlayer ? 2.65 : 2.45;
-      zoid.bodyGroup.position.y = baseBodyY + Math.abs(Math.sin(p)) * bobAmp;
+      // Spine banking on sharp turns + pitch with speed/attack
+      const bankAngle = Math.max(-0.34, Math.min(0.34, -zoid.turnRate * 0.14));
+      const strideBob = Math.abs(Math.sin(p)) * 0.24 * moveW;
+      zoid.spineGroup.position.y = (inAir ? 2.95 : 2.65) + strideBob;
+      zoid.spineGroup.rotation.z += (bankAngle - zoid.spineGroup.rotation.z) * Math.min(1, dt * 12);
+      zoid.spineGroup.rotation.x = (inAir ? 0.14 : Math.cos(p) * 0.09 * moveW) - zoid.attackExpr * 0.08;
 
-      if (isPlayer) {
-        zoid.pitchX = Math.cos(p) * pitchAmp - (isBoosting ? 0.14 : 0) + (zoid.recoilZ || 0) * 0.12;
-        zoid.bodyGroup.rotation.x = zoid.pitchX;
-        zoid.bodyGroup.rotation.z = zoid.leanZ;
-        zoid.bodyGroup.position.z = zoid.recoilZ || 0;
-        zoid.recoilZ = (zoid.recoilZ || 0) * Math.pow(0.04, dt);
+      // Neck & Head tracking aim + attack expression
+      const desiredHeadYaw = zoid.isPlayer ? aimOffsetX * 0.65 : Math.sin(p * 0.45) * 0.2;
+      const desiredHeadPitch = zoid.isPlayer ? -aimOffsetY * 0.35 : 0;
+      zoid.headYaw += (desiredHeadYaw - zoid.headYaw) * Math.min(1, dt * 14);
+      zoid.headPitch += (desiredHeadPitch - zoid.headPitch) * Math.min(1, dt * 14);
 
-        if (zoid.chestGroup && zoid.pelvisGroup) {
-          zoid.chestGroup.rotation.x = Math.sin(p) * 0.11 * gallopWeight;
-          zoid.pelvisGroup.rotation.x = -Math.sin(p) * 0.11 * gallopWeight;
-        }
-        if (zoid.maneFins) {
-          zoid.maneFins.forEach((fin, idx) => {
-            const baseAngles = [0.65, -0.65, 2.05, -2.05];
-            const flare = isBoosting ? 0.22 : (zoid.slashTimer > 0 ? 0.28 : 0.04);
-            fin.rotation.z = baseAngles[idx] + (idx % 2 === 0 ? flare : -flare);
-          });
-        }
-        if (zoid.lowerJaw) {
-          zoid.lowerJaw.rotation.x = zoid.slashTimer > 0 ? 0.42 : (0.04 + Math.max(0, Math.sin(p * 0.5)) * 0.08 * gallopWeight);
-        }
-      } else {
-        zoid.bodyGroup.rotation.x = Math.cos(p) * pitchAmp;
-        zoid.bodyGroup.rotation.z = Math.sin(p) * 0.05 * moveWeight;
-      }
+      zoid.neckGroup.rotation.y = zoid.headYaw * 0.45;
+      zoid.neckGroup.rotation.x = Math.sin(p) * 0.06 * moveW + zoid.headPitch * 0.4;
 
-      const legPhases = gallopWeight > 0.5 ? [0, 0.22, 3.14, 3.36] : [0, Math.PI, Math.PI, 0];
-      zoid.legs.forEach((leg, idx) => {
-        const lp = p + legPhases[idx];
-        const swing = Math.sin(lp) * (0.28 + 0.58 * gallopWeight) * moveWeight;
-        const lift = Math.max(0, Math.cos(lp)) * (0.35 + 0.55 * gallopWeight) * moveWeight;
-        leg.hip.rotation.x = swing - lift * 0.45;
-        leg.knee.rotation.x = -Math.max(0, -Math.sin(lp)) * (0.45 + 0.55 * gallopWeight) * moveWeight - lift * 0.35;
-        leg.ankle.rotation.x = -leg.hip.rotation.x * 0.45 - leg.knee.rotation.x * 0.35;
+      zoid.head.rotation.y = zoid.headYaw * 0.55;
+      zoid.head.rotation.x = Math.cos(p) * 0.07 * moveW + zoid.headPitch * 0.6 - zoid.attackExpr * 0.14;
+
+      // Jaw opens aggressively during attack
+      zoid.jaw.rotation.x = 0.05 + zoid.attackExpr * 0.48 + Math.max(0, Math.sin(p * 0.5)) * 0.06;
+
+      // Ear fins secondary flutter
+      const earFlutter = Math.sin(p * 1.4) * 0.12 * moveW + zoid.turnRate * 0.08;
+      zoid.leftEar.rotation.z = 0.22 + earFlutter;
+      zoid.rightEar.rotation.z = -0.22 - earFlutter;
+
+      // Shoulder armor & dorsal turret recoil recovery
+      zoid.dorsalTurret.position.z += (-0.35 - zoid.dorsalTurret.position.z) * Math.min(1, dt * 12);
+      zoid.leftArmor.rotation.x = zoid.attackExpr * 0.2;
+      zoid.rightArmor.rotation.x = zoid.attackExpr * 0.2;
+
+      // 4-leg organic gallop cycle with hydraulic knee flexion
+      zoid.legs.forEach((leg, i) => {
+        const phaseOffset = i === 0 ? 0 : i === 1 ? 0.55 : i === 2 ? Math.PI : Math.PI + 0.55;
+        const lp = p + phaseOffset;
+        leg.hip.rotation.x = inAir ? -0.38 : Math.sin(lp) * 0.58 * moveW;
+        const lift = Math.max(0, -Math.sin(lp));
+        leg.knee.rotation.x = inAir ? -0.55 : -lift * 0.72 * moveW;
       });
 
+      // Counter-balance tail sway opposite to turn & gallop wave
       zoid.tailSegments.forEach((seg, i) => {
-        seg.rotation.y = Math.sin(p * 0.85 - i * 0.55) * (0.1 + 0.14 * moveWeight);
+        seg.rotation.y = Math.sin(p * 0.95 - i * 0.52) * 0.16 * (0.3 + moveW) - zoid.turnRate * 0.09;
+        seg.rotation.x = -Math.cos(p - i * 0.4) * 0.07 * moveW;
       });
 
-      if (isPlayer) {
-        const boostActive = isBoosting || (keys['ShiftLeft'] || keys['ShiftRight'] || keys['KeyL']);
-        zoid.boosters.forEach(flame => {
-          flame.material.opacity = boostActive ? 0.88 : (moveWeight > 0.4 ? 0.25 : 0);
-        });
-
-        let targetLeftRotY = 0.22, targetRightRotY = -0.22;
-        if (zoid.slashTimer > 0) {
-          const prog = 1 - (zoid.slashTimer / (zoid.comboStep === 3 ? 0.4 : 0.3));
-          const sweep = Math.sin(prog * Math.PI) * 2.15;
-          if (zoid.comboStep === 1) { targetLeftRotY = -0.6 + sweep; targetRightRotY = 0.2; }
-          else if (zoid.comboStep === 2) { targetLeftRotY = -0.2; targetRightRotY = 0.6 - sweep; }
-          else { targetLeftRotY = -0.7 + sweep * 1.1; targetRightRotY = 0.7 - sweep * 1.1; }
-        }
-        zoid.leftBladePivot.rotation.y += (targetLeftRotY - zoid.leftBladePivot.rotation.y) * Math.min(1, dt * 24);
-        zoid.rightBladePivot.rotation.y += (targetRightRotY - zoid.rightBladePivot.rotation.y) * Math.min(1, dt * 24);
-
-        if (moveWeight > 0.25) {
-          zoid.stepTimer += dt * strideFreq;
-          if (zoid.stepTimer >= Math.PI) {
-            zoid.stepTimer -= Math.PI;
-            sfx.playFootstep(0.75 + gallopWeight * 0.55);
-            if (particles.length < 36) spawnDust(zoid.root.position);
-          }
-        }
+      // Side blade deployment on slash/attack
+      if (zoid.slashTimer > 0) {
+        zoid.slashTimer = Math.max(0, zoid.slashTimer - dt);
+        zoid.leftBlade.rotation.y = 0.95;
+        zoid.rightBlade.rotation.y = -0.95;
+      } else {
+        zoid.leftBlade.rotation.y += (0.2 - zoid.leftBlade.rotation.y) * Math.min(1, dt * 16);
+        zoid.rightBlade.rotation.y += (-0.2 - zoid.rightBlade.rotation.y) * Math.min(1, dt * 16);
       }
     }
 
-    function updatePlayer(dt) {
-      playerZoid.slashCd = Math.max(0, playerZoid.slashCd - dt);
-      playerZoid.cannonCd = Math.max(0, playerZoid.cannonCd - dt);
-      playerZoid.dashCd = Math.max(0, playerZoid.dashCd - dt);
-      playerZoid.slashTimer = Math.max(0, playerZoid.slashTimer - dt);
-      playerZoid.dashTimer = Math.max(0, playerZoid.dashTimer - dt);
+    function getBiomeName(pos) {
+      if (pos.y > 6.5) return 'UDARA / SKY';
+      if (pos.z < -42) return 'GURUN PASIR';
+      if (pos.x > 42) return 'PERKOTAAN';
+      if (pos.x < -42) return 'PEDESAAN';
+      if (pos.z > 42) return 'PEGUNUNGAN';
+      return 'MARKAS / DATARAN';
+    }
 
-      if (playerZoid.dashTimer <= 0) {
-        playerZoid.boost = Math.min(playerZoid.maxBoost, playerZoid.boost + 24 * dt);
+    function updatePlayerMove(dt) {
+      for (let i = 0; i < 5; i++) {
+        playerZoid.slotCd[i] = Math.max(0, playerZoid.slotCd[i] - dt);
       }
+      playerZoid.dashTimer = Math.max(0, playerZoid.dashTimer - dt);
+      playerZoid.boost = Math.min(100, playerZoid.boost + 20 * dt);
 
       let ix = joyVec.x, iy = joyVec.y;
       if (keys['KeyA'] || keys['ArrowLeft']) ix -= 1;
@@ -1316,414 +1468,379 @@
       if (keys['KeyW'] || keys['ArrowUp']) iy -= 1;
       if (keys['KeyS'] || keys['ArrowDown']) iy += 1;
 
-      const inputLen = Math.hypot(ix, iy);
-      if (inputLen > 1) { ix /= inputLen; iy /= inputLen; }
+      const len = Math.hypot(ix, iy);
+      if (len > 1) { ix /= len; iy /= len; }
 
-      const camForward = new THREE.Vector3();
-      camera.getWorldDirection(camForward);
-      camForward.y = 0;
-      if (camForward.lengthSq() < 0.0001) camForward.set(0, 0, -1);
-      camForward.normalize();
-      const camRight = new THREE.Vector3().crossVectors(camForward, new THREE.Vector3(0, 1, 0)).normalize();
+      const fwd = new THREE.Vector3();
+      camera.getWorldDirection(fwd);
+      fwd.y = 0;
+      if (fwd.lengthSq() < 0.001) fwd.set(0, 0, -1);
+      fwd.normalize();
+      const right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0)).normalize();
 
-      const moveDir = new THREE.Vector3().addScaledVector(camRight, ix).addScaledVector(camForward, -iy);
+      const moveDir = new THREE.Vector3().addScaledVector(right, ix).addScaledVector(fwd, -iy);
       if (moveDir.lengthSq() > 1) moveDir.normalize();
 
-      const isDashing = playerZoid.dashTimer > 0;
-      const topSpeed = (isDashing ? 54 : 26) * (playerZoid.speedMult || 1);
-
-      if (playerZoid.slashTimer <= 0) {
-        if (moveDir.lengthSq() > 0.001) {
-          playerZoid.vel.x += (moveDir.x * topSpeed - playerZoid.vel.x) * Math.min(1, dt * 11);
-          playerZoid.vel.z += (moveDir.z * topSpeed - playerZoid.vel.z) * Math.min(1, dt * 11);
-        } else {
-          playerZoid.vel.x *= Math.pow(0.002, dt);
-          playerZoid.vel.z *= Math.pow(0.002, dt);
-        }
+      const topSpd = playerZoid.baseSpeed * (playerZoid.dashTimer > 0 ? 1.85 : 1.0);
+      if (moveDir.lengthSq() > 0.001) {
+        playerZoid.vel.x += (moveDir.x * topSpd - playerZoid.vel.x) * Math.min(1, dt * 11);
+        playerZoid.vel.z += (moveDir.z * topSpd - playerZoid.vel.z) * Math.min(1, dt * 11);
+      } else {
+        playerZoid.vel.x *= Math.pow(0.003, dt);
+        playerZoid.vel.z *= Math.pow(0.003, dt);
       }
 
-      if (isDashing) {
-        playerZoid.vel.x = Math.sin(playerZoid.facing) * topSpeed;
-        playerZoid.vel.z = Math.cos(playerZoid.facing) * topSpeed;
-        spawnTrail(playerZoid.root.position.clone().add(new THREE.Vector3(0, 2.5, 0)), 0x38bdf8);
-      }
-
+      const groundY = getTerrainHeightAt(playerZoid.root.position.x, playerZoid.root.position.z);
+      const targetY = flyingMode ? groundY + 12.5 : groundY;
+      playerZoid.root.position.y += (targetY - playerZoid.root.position.y) * Math.min(1, dt * 6);
       playerZoid.root.position.addScaledVector(playerZoid.vel, dt);
+
+      const maxR = gameMode === 'arena' ? ARENA_RADIUS - 2 : WORLD_RADIUS - 3;
       const rDist = Math.hypot(playerZoid.root.position.x, playerZoid.root.position.z);
-      if (rDist > ARENA_RADIUS - 2) {
-        const s = (ARENA_RADIUS - 2) / rDist;
+      if (rDist > maxR) {
+        const s = maxR / rDist;
         playerZoid.root.position.x *= s;
         playerZoid.root.position.z *= s;
       }
 
+      const target = getNearestEnemy();
       let desiredYaw = playerZoid.facing;
-      if (autoAimEnabled && playerZoid.slashTimer <= 0 && !isDashing) {
-        const toEnemy = lightningSaix.root.position.clone().sub(playerZoid.root.position);
-        toEnemy.y = 0;
-        if (toEnemy.lengthSq() > 0.01) desiredYaw = Math.atan2(toEnemy.x, toEnemy.z);
-      } else if (moveDir.lengthSq() > 0.01 && playerZoid.slashTimer <= 0) {
+      if (autoAimEnabled && target && Math.abs(aimOffsetX) < 0.45) {
+        const d = target.root.position.clone().sub(playerZoid.root.position).setY(0);
+        if (d.lengthSq() > 0.01) desiredYaw = Math.atan2(d.x, d.z);
+      } else if (moveDir.lengthSq() > 0.01) {
         desiredYaw = Math.atan2(moveDir.x, moveDir.z);
       }
 
       let diff = desiredYaw - playerZoid.facing;
       while (diff > Math.PI) diff -= Math.PI * 2;
       while (diff < -Math.PI) diff += Math.PI * 2;
-      playerZoid.facing += diff * Math.min(1, dt * 14);
+      const stepYaw = diff * Math.min(1, dt * 14);
+      playerZoid.turnRate = stepYaw / Math.max(0.004, dt);
+      playerZoid.facing += stepYaw;
       playerZoid.root.rotation.y = playerZoid.facing;
 
-      const targetLean = Math.max(-0.28, Math.min(0.28, -diff * 0.45 - ix * 0.16));
-      playerZoid.leanZ += (targetLean - playerZoid.leanZ) * Math.min(1, dt * 10);
-
-      if (playerZoid.slashTimer > 0 && !playerZoid.slashHitDone) {
-        if (playerZoid.root.position.distanceTo(lightningSaix.root.position) < 11.5) {
-          playerZoid.slashHitDone = true;
-          const isCrit = playerZoid.comboStep === 3;
-          const dmg = Math.round((isCrit ? 145 : 85) * (playerZoid.dmgMult || 1));
-          lightningSaix.hp = Math.max(0, lightningSaix.hp - dmg);
-          hitStopTimer = isCrit ? 0.05 : 0.025;
-          shakeIntensity = Math.max(shakeIntensity, isCrit ? 0.45 : 0.25);
-
-          const knockDir = lightningSaix.root.position.clone().sub(playerZoid.root.position).setY(0).normalize();
-          lightningSaix.vel.addScaledVector(knockDir, isCrit ? 30 : 18);
-
-          const hitPos = lightningSaix.root.position.clone().add(new THREE.Vector3(0, 2.6, 0));
-          spawnSparks(hitPos, isCrit ? 0xfacc15 : 0x38bdf8, isCrit ? 14 : 9);
-          spawnShockwave(lightningSaix.root.position.clone().add(new THREE.Vector3(0, 0.2, 0)), isCrit ? 0xfacc15 : 0x38bdf8);
-          showDamagePopup(hitPos, dmg, isCrit ? '#fde047' : '#38bdf8', isCrit);
-          sfx.playMetalClash(isCrit);
-        }
-      }
-
-      speedLinesEl.style.opacity = isDashing ? '0.75' : '0';
-      animateQuadruped(playerZoid, dt, true);
+      animateBiomechanics(playerZoid, dt, flyingMode || playerZoid.root.position.y > groundY + 2.5);
     }
 
-    function updateEnemyAI(dt) {
-      lightningSaix.hitCooldown = Math.max(0, lightningSaix.hitCooldown - dt);
-      lightningSaix.aiTimer -= dt;
-
-      const toPlayer = playerZoid.root.position.clone().sub(lightningSaix.root.position);
-      toPlayer.y = 0;
-      const dist = toPlayer.length();
-      const dirToPlayer = dist > 0.001 ? toPlayer.clone().normalize() : new THREE.Vector3(0, 0, 1);
-
-      if (lightningSaix.aiTimer <= 0) {
-        if (dist < 13) {
-          lightningSaix.aiState = Math.random() < 0.65 ? 'lunge' : 'orbit';
-          lightningSaix.aiTimer = lightningSaix.aiState === 'lunge' ? 0.85 : 1.5;
-        } else if (dist > 34) {
-          lightningSaix.aiState = Math.random() < 0.55 ? 'charge' : 'strafeShot';
-          lightningSaix.aiTimer = 1.6;
-        } else {
-          const r = Math.random();
-          lightningSaix.aiState = r < 0.4 ? 'orbit' : (r < 0.75 ? 'strafeShot' : 'charge');
-          lightningSaix.aiTimer = 1.4;
-        }
-        if (Math.random() < 0.5) lightningSaix.orbitDir *= -1;
+    function updateEnemyEntity(en, dt) {
+      if (!en || en.hp <= 0) return;
+      if (en.tamed) {
+        const gY = getTerrainHeightAt(en.root.position.x, en.root.position.z);
+        en.root.position.y += (gY - en.root.position.y) * Math.min(1, dt * 5);
+        en.vel.multiplyScalar(0.88);
+        animateBiomechanics(en, dt, false);
+        return;
       }
 
-      const desiredVec = new THREE.Vector3();
-      const stateLabelEl = document.getElementById('enemy-state-text');
+      en.aiTimer -= dt;
+      en.shotCd = Math.max(0, en.shotCd - dt);
 
-      if (lightningSaix.aiState === 'charge') {
-        desiredVec.copy(dirToPlayer).multiplyScalar(32);
-        if (stateLabelEl) stateLabelEl.textContent = 'HIGH-SPEED CHARGE';
-        lightningSaix.warnRing.material.opacity = 0.35;
-      } else if (lightningSaix.aiState === 'lunge') {
-        desiredVec.copy(dirToPlayer).multiplyScalar(38);
-        if (stateLabelEl) stateLabelEl.textContent = 'CLAW LUNGE';
-        lightningSaix.warnRing.material.opacity = 0.65;
-      } else if (lightningSaix.aiState === 'strafeShot') {
-        const tangent = new THREE.Vector3(-dirToPlayer.z * lightningSaix.orbitDir, 0, dirToPlayer.x * lightningSaix.orbitDir);
-        desiredVec.copy(tangent).multiplyScalar(22);
-        if (dist > 28) desiredVec.addScaledVector(dirToPlayer, 12);
-        lightningSaix.warnRing.material.opacity = 0.1;
-        if (lightningSaix.hitCooldown <= 0) {
-          lightningSaix.hitCooldown = 1.2;
-          fireTwinBolts(lightningSaix, false);
+      const toP = playerZoid.root.position.clone().sub(en.root.position).setY(0);
+      const dist = toP.length();
+      const dir = dist > 0.01 ? toP.clone().normalize() : new THREE.Vector3(0, 0, 1);
+
+      if (en.aiTimer <= 0) {
+        en.aiTimer = 1.4 + Math.random();
+        en.aiDir *= -1;
+      }
+
+      const aggroRange = gameMode === 'arena' ? 90 : 54;
+      const desired = new THREE.Vector3();
+      if (dist < aggroRange) {
+        const tang = new THREE.Vector3(-dir.z * en.aiDir, 0, dir.x * en.aiDir);
+        desired.addScaledVector(tang, en.baseSpeed * 0.68);
+        if (dist > 18) desired.addScaledVector(dir, en.baseSpeed * 0.72);
+        else if (dist < 9) desired.addScaledVector(dir, -en.baseSpeed * 0.45);
+
+        if (en.shotCd <= 0 && dist < 44) {
+          en.shotCd = gameMode === 'arena' ? 1.25 : 1.75;
+          en.attackExpr = 0.85;
+          sfx.playShot(1050, 0.12, 'square');
+          const orig = en.root.position.clone().add(new THREE.Vector3(0, 2.5, 0));
+          const aim = playerZoid.root.position.clone().add(new THREE.Vector3(0, 2.2, 0)).sub(orig).normalize();
+          const mesh = new THREE.Mesh(SHARED_GEO.bolt, SHARED_MAT.red);
+          mesh.position.copy(orig.clone().addScaledVector(aim, 2.5));
+          mesh.lookAt(mesh.position.clone().add(aim));
+          scene.add(mesh);
+          projectiles.push({ mesh, vel: aim.multiplyScalar(54), dmg: 38, fromPlayer: false, life: 1.8 });
         }
-        if (stateLabelEl) stateLabelEl.textContent = 'PULSE SNIPING';
       } else {
-        const tangent = new THREE.Vector3(-dirToPlayer.z * lightningSaix.orbitDir, 0, dirToPlayer.x * lightningSaix.orbitDir);
-        desiredVec.copy(tangent).multiplyScalar(24);
-        if (dist > 22) desiredVec.addScaledVector(dirToPlayer, 14);
-        else if (dist < 11) desiredVec.addScaledVector(dirToPlayer, -10);
-        lightningSaix.warnRing.material.opacity = 0.15;
-        if (lightningSaix.hitCooldown <= 0 && dist < 38) {
-          lightningSaix.hitCooldown = 1.5;
-          fireTwinBolts(lightningSaix, false);
-        }
-        if (stateLabelEl) stateLabelEl.textContent = 'FLANK ORBIT';
+        desired.set(Math.cos(en.animPhase * 0.4) * 10, 0, Math.sin(en.animPhase * 0.4) * 10);
       }
 
-      lightningSaix.vel.x += (desiredVec.x - lightningSaix.vel.x) * Math.min(1, dt * 7.5);
-      lightningSaix.vel.z += (desiredVec.z - lightningSaix.vel.z) * Math.min(1, dt * 7.5);
-      lightningSaix.root.position.addScaledVector(lightningSaix.vel, dt);
+      en.vel.x += (desired.x - en.vel.x) * Math.min(1, dt * 6);
+      en.vel.z += (desired.z - en.vel.z) * Math.min(1, dt * 6);
+      en.root.position.addScaledVector(en.vel, dt);
+      en.root.position.y = getTerrainHeightAt(en.root.position.x, en.root.position.z);
 
-      const sDist = Math.hypot(lightningSaix.root.position.x, lightningSaix.root.position.z);
-      if (sDist > ARENA_RADIUS - 2) {
-        const s = (ARENA_RADIUS - 2) / sDist;
-        lightningSaix.root.position.x *= s;
-        lightningSaix.root.position.z *= s;
-      }
-
-      const targetYaw = Math.atan2(dirToPlayer.x, dirToPlayer.z);
-      let diff = targetYaw - lightningSaix.facing;
-      while (diff > Math.PI) diff -= Math.PI * 2;
-      while (diff < -Math.PI) diff += Math.PI * 2;
-      lightningSaix.facing += diff * Math.min(1, dt * 9);
-      lightningSaix.root.rotation.y = lightningSaix.facing;
-      if (lightningSaix.turret) lightningSaix.turret.rotation.y = diff * 0.65;
-
-      if (dist < 7.2 && (lightningSaix.aiState === 'lunge' || lightningSaix.aiState === 'charge') && lightningSaix.hitCooldown <= 0) {
-        lightningSaix.hitCooldown = 1.0;
-        const dmg = 65;
-        playerZoid.hp = Math.max(0, playerZoid.hp - dmg);
-        shakeIntensity = Math.max(shakeIntensity, 0.3);
-        const pPos = playerZoid.root.position.clone().add(new THREE.Vector3(0, 2.5, 0));
-        spawnSparks(pPos, 0xff4d4d, 9);
-        showDamagePopup(pPos, dmg, '#f87171', false);
-        sfx.playMetalClash(false);
-      }
-
-      animateQuadruped(lightningSaix, dt, false);
+      const yaw = Math.atan2(en.vel.x, en.vel.z);
+      let dYaw = yaw - en.facing;
+      while (dYaw > Math.PI) dYaw -= Math.PI * 2;
+      while (dYaw < -Math.PI) dYaw += Math.PI * 2;
+      en.turnRate = dYaw / Math.max(0.004, dt);
+      en.facing = yaw;
+      en.root.rotation.y = yaw;
+      animateBiomechanics(en, dt, false);
     }
 
-    function updateProjectiles(dt) {
+    function updateProjectilesAndFX(dt) {
       for (let i = projectiles.length - 1; i >= 0; i--) {
         const p = projectiles[i];
         p.life -= dt;
         p.mesh.position.addScaledVector(p.vel, dt);
 
-        if (Math.random() < 0.45) {
-          spawnTrail(p.mesh.position, p.isPlayer ? 0x38bdf8 : 0xff3b30);
+        if (p.fromPlayer) {
+          const targets = gameMode === 'arena' ? (arenaBoss ? [arenaBoss] : []) : wildZoids;
+          let hit = false;
+          for (const t of targets) {
+            if (!t || t.tamed || t.hp <= 0) continue;
+            if (p.mesh.position.distanceTo(t.root.position.clone().add(new THREE.Vector3(0, 2.4, 0))) < 4.5) {
+              applyDamageToEnemy(t, p.dmg, p.mesh.position, p.mat || SHARED_MAT.cyan);
+              hit = true;
+              break;
+            }
+          }
+          if (hit) { scene.remove(p.mesh); projectiles.splice(i, 1); continue; }
+        } else {
+          if (p.mesh.position.distanceTo(playerZoid.root.position.clone().add(new THREE.Vector3(0, 2.4, 0))) < 4.2) {
+            playerZoid.hp = Math.max(0, playerZoid.hp - p.dmg);
+            shakeIntensity = Math.max(shakeIntensity, 0.22);
+            spawnSparks(p.mesh.position, SHARED_MAT.red, 7);
+            showDamagePopup(playerZoid.root.position.clone().add(new THREE.Vector3(0, 2.4, 0)), p.dmg, '#f87171');
+            sfx.playHit(false);
+            scene.remove(p.mesh); projectiles.splice(i, 1);
+            if (playerZoid.hp <= 0) {
+              if (gameMode === 'openworld') {
+                playerZoid.hp = playerZoid.maxHp;
+                playerZoid.root.position.set(0, 0.35, 0);
+                showBanner('Zoid diperbaiki darurat di Markas!');
+              } else if (gameMode === 'arena') {
+                endMatch(false, 'HP Zoid habis di Arena!');
+              }
+            }
+            continue;
+          }
         }
 
-        const target = p.isPlayer ? lightningSaix : playerZoid;
-        const hitDist = p.mesh.position.distanceTo(target.root.position.clone().add(new THREE.Vector3(0, 2.4, 0)));
-
-        if (hitDist < 4.6) {
-          target.hp = Math.max(0, target.hp - p.damage);
-          shakeIntensity = Math.max(shakeIntensity, 0.22);
-          spawnSparks(p.mesh.position, p.isPlayer ? 0x38bdf8 : 0xff4d4d, 8);
-          showDamagePopup(p.mesh.position, p.damage, p.isPlayer ? '#38bdf8' : '#f87171', false);
-          sfx.playMetalClash(false);
-          scene.remove(p.mesh);
-          projectiles.splice(i, 1);
-          continue;
-        }
-
-        if (p.life <= 0 || p.mesh.position.length() > ARENA_RADIUS + 20) {
-          scene.remove(p.mesh);
-          projectiles.splice(i, 1);
-        }
+        if (p.life <= 0) { scene.remove(p.mesh); projectiles.splice(i, 1); }
       }
 
       for (let i = particles.length - 1; i >= 0; i--) {
         const pt = particles[i];
         pt.life -= dt;
-        pt.vel.y -= pt.gravity * dt;
+        pt.vel.y -= 24 * dt;
         pt.mesh.position.addScaledVector(pt.vel, dt);
         pt.mesh.scale.setScalar(Math.max(0.01, pt.life / pt.maxLife));
         if (pt.life <= 0) { scene.remove(pt.mesh); particles.splice(i, 1); }
       }
 
-      for (let i = trails.length - 1; i >= 0; i--) {
-        const tr = trails[i];
-        tr.life -= dt;
-        const ratio = Math.max(0.01, tr.life / tr.maxLife);
-        tr.mesh.scale.setScalar(ratio);
-        tr.mesh.material.opacity = ratio * 0.6;
-        if (tr.life <= 0) { scene.remove(tr.mesh); tr.mesh.material.dispose(); trails.splice(i, 1); }
+      for (let i = slashArcs.length - 1; i >= 0; i--) {
+        const sa = slashArcs[i];
+        sa.life -= dt;
+        sa.mesh.material.opacity = Math.max(0, (sa.life / sa.maxLife) * 0.92);
+        if (sa.life <= 0) { scene.remove(sa.mesh); sa.mesh.material.dispose(); slashArcs.splice(i, 1); }
       }
 
       for (let i = shockwaves.length - 1; i >= 0; i--) {
         const sw = shockwaves[i];
         sw.life -= dt;
-        const progress = 1 - Math.max(0, sw.life / sw.maxLife);
-        sw.mesh.scale.setScalar(1 + progress * 5);
-        sw.mesh.material.opacity = (1 - progress) * 0.85;
+        const prog = 1 - Math.max(0, sw.life / sw.maxLife);
+        sw.mesh.scale.setScalar(1 + prog * (sw.scaleMax || 6));
+        sw.mesh.material.opacity = (1 - prog) * 0.85;
         if (sw.life <= 0) { scene.remove(sw.mesh); sw.mesh.material.dispose(); shockwaves.splice(i, 1); }
-      }
-
-      for (let i = slashArcs.length - 1; i >= 0; i--) {
-        const sa = slashArcs[i];
-        sa.life -= dt;
-        const progress = 1 - Math.max(0, sa.life / sa.maxLife);
-        sa.mesh.scale.setScalar(0.85 + progress * 0.6);
-        sa.mesh.material.opacity = (1 - progress) * 0.9;
-        if (sa.life <= 0) { scene.remove(sa.mesh); sa.mesh.material.dispose(); slashArcs.splice(i, 1); }
       }
     }
 
     function updateCamera(dt) {
-      if (gameState === 'title') {
-        const t = performance.now() * 0.00035;
-        camera.position.set(Math.sin(t) * 24, 9.5, Math.cos(t) * 24);
-        camera.lookAt(playerZoid.root.position.x, 3.2, playerZoid.root.position.z);
+      if (gameMode === 'garage') {
+        const t = performance.now() * 0.0004;
+        camera.position.set(Math.sin(t) * 14, 6.2, Math.cos(t) * 14);
+        camera.lookAt(0, 2.5, 0);
         return;
       }
 
       const pPos = playerZoid.root.position;
-      const forward = new THREE.Vector3(Math.sin(playerZoid.facing), 0, Math.cos(playerZoid.facing));
+      const fwd = new THREE.Vector3(Math.sin(playerZoid.facing), 0, Math.cos(playerZoid.facing));
 
       if (cockpitCam) {
-        const cockPos = pPos.clone().addScaledVector(forward, 2.2).add(new THREE.Vector3(0, playerZoid.bodyGroup.position.y + 0.95, 0));
-        camera.position.lerp(cockPos, Math.min(1, dt * 18));
-        camera.lookAt(cockPos.clone().addScaledVector(forward, 26).add(new THREE.Vector3(0, -1.2, 0)));
+        const cPos = pPos.clone().addScaledVector(fwd, 2.2).add(new THREE.Vector3(0, 3.4, 0));
+        camera.position.lerp(cPos, Math.min(1, dt * 16));
+        camera.lookAt(cPos.clone().addScaledVector(fwd, 25));
       } else {
-        const desiredCamPos = pPos.clone().addScaledVector(forward, -16.5).add(new THREE.Vector3(0, 8.8, 0));
-        camera.position.lerp(desiredCamPos, Math.min(1, dt * 7.5));
-        if (camera.position.y < 3.2) camera.position.y = 3.2;
-        camera.lookAt(pPos.clone().addScaledVector(forward, 10).add(new THREE.Vector3(0, 3.2, 0)));
+        const dPos = pPos.clone().addScaledVector(fwd, -16).add(new THREE.Vector3(0, 8.5, 0));
+        camera.position.lerp(dPos, Math.min(1, dt * 7.5));
+        const minCamY = getTerrainHeightAt(camera.position.x, camera.position.z) + 2.5;
+        if (camera.position.y < minCamY) camera.position.y = minCamY;
+        camera.lookAt(pPos.clone().addScaledVector(fwd, 9).add(new THREE.Vector3(0, 2.8, 0)));
       }
 
       if (shakeIntensity > 0) {
-        camera.position.x += (Math.random() - 0.5) * shakeIntensity * 2;
-        camera.position.y += (Math.random() - 0.5) * shakeIntensity * 2;
-        shakeIntensity = Math.max(0, shakeIntensity - dt * 2.4);
+        camera.position.x += (Math.random() - 0.5) * shakeIntensity * 1.8;
+        camera.position.y += (Math.random() - 0.5) * shakeIntensity * 1.8;
+        shakeIntensity = Math.max(0, shakeIntensity - dt * 2.2);
       }
-    }
-
-    function updateLockReticle() {
-      if (gameState !== 'playing' || !autoAimEnabled) {
-        lockReticle.style.display = 'none';
-        return;
-      }
-      const enemyCenter = lightningSaix.root.position.clone().add(new THREE.Vector3(0, 2.7, 0));
-      const dist = Math.round(playerZoid.root.position.distanceTo(lightningSaix.root.position));
-      const proj = enemyCenter.clone().project(camera);
-
-      if (proj.z < 1) {
-        lockReticle.style.display = 'block';
-        lockReticle.style.left = `${(proj.x * 0.5 + 0.5) * window.innerWidth}px`;
-        lockReticle.style.top = `${(-proj.y * 0.5 + 0.5) * window.innerHeight}px`;
-        lockDistEl.textContent = `${dist}m`;
-      } else {
-        lockReticle.style.display = 'none';
-      }
-    }
-
-    function updateRadar() {
-      const w = radarCanvas.width, h = radarCanvas.height;
-      const cx = w / 2, cy = h / 2, rMax = w / 2 - 6;
-      radarCtx.clearRect(0, 0, w, h);
-
-      radarCtx.strokeStyle = 'rgba(74, 222, 128, 0.25)';
-      radarCtx.lineWidth = 1;
-      [0.35, 0.7, 1.0].forEach(ratio => {
-        radarCtx.beginPath(); radarCtx.arc(cx, cy, rMax * ratio, 0, Math.PI * 2); radarCtx.stroke();
-      });
-
-      const scale = rMax / ARENA_RADIUS;
-      radarCtx.fillStyle = '#38bdf8';
-      radarCtx.beginPath();
-      radarCtx.arc(cx + playerZoid.root.position.x * scale, cy + playerZoid.root.position.z * scale, 4.5, 0, Math.PI * 2);
-      radarCtx.fill();
-
-      radarCtx.fillStyle = '#ef4444';
-      radarCtx.beginPath();
-      radarCtx.arc(cx + lightningSaix.root.position.x * scale, cy + lightningSaix.root.position.z * scale, 5, 0, Math.PI * 2);
-      radarCtx.fill();
     }
 
     function updateHUD() {
-      const pHpPct = Math.max(0, (playerZoid.hp / playerZoid.maxHp) * 100);
-      const eHpPct = Math.max(0, (lightningSaix.hp / lightningSaix.maxHp) * 100);
-      const bPct = Math.max(0, (playerZoid.boost / playerZoid.maxBoost) * 100);
+      document.getElementById('hud-zoid-name').textContent = playerZoid.name;
+      document.getElementById('hud-hp-text').textContent = Math.ceil(playerZoid.hp);
+      document.getElementById('hud-hp-bar').style.width = `${Math.max(0, (playerZoid.hp / playerZoid.maxHp) * 100)}%`;
+      document.getElementById('hud-boost-text').textContent = `${Math.round(playerZoid.boost)}%`;
+      document.getElementById('hud-boost-bar').style.width = `${Math.max(0, playerZoid.boost)}%`;
 
-      document.getElementById('player-hp-text').textContent = Math.ceil(playerZoid.hp);
-      document.getElementById('player-hp-bar').style.width = `${pHpPct}%`;
-      document.getElementById('player-boost-text').textContent = `${Math.round(bPct)}%`;
-      document.getElementById('player-boost-bar').style.width = `${bPct}%`;
+      const biome = getBiomeName(playerZoid.root.position);
+      const modeTag = gameMode === 'arena' ? 'ARENA BATTLE' : 'OPEN WORLD';
+      document.getElementById('hud-mode-biome').textContent = `${modeTag} • ${biome}`;
 
-      const eHpStr = Math.ceil(lightningSaix.hp);
-      document.getElementById('enemy-hp-text').textContent = eHpStr;
-      document.getElementById('enemy-hp-bar-desktop').style.width = `${eHpPct}%`;
-      document.getElementById('enemy-hp-text-mobile').textContent = eHpStr;
-      document.getElementById('enemy-hp-bar-mobile').style.width = `${eHpPct}%`;
+      const subLbl = document.getElementById('hud-subtimer-label');
+      const timerEl = document.getElementById('hud-timer');
+      if (gameMode === 'arena') {
+        subLbl.textContent = 'ARENA';
+        const m = Math.floor(arenaTimer / 60);
+        const s = Math.floor(arenaTimer % 60);
+        timerEl.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      } else {
+        subLbl.textContent = 'JINAK';
+        timerEl.textContent = `${playerProfile.tamedZoids.length}/${Object.keys(ZOIDS_CATALOG).length}`;
+      }
 
-      const mins = Math.floor(matchTimer / 60);
-      const secs = Math.floor(matchTimer % 60);
-      document.getElementById('match-timer').textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      const target = getNearestEnemy();
+      const tName = document.getElementById('target-name-text');
+      const tHp = document.getElementById('target-hp-text');
+      const tBar = document.getElementById('target-hp-bar');
+      const tStatus = document.getElementById('target-status-text');
+      const tMobName = document.getElementById('target-name-mobile');
+      const tMobHp = document.getElementById('target-hp-mobile');
+      const tMobBar = document.getElementById('target-hp-bar-mobile');
 
-      const bladeCdEl = document.getElementById('blade-cd-text');
-      bladeCdEl.textContent = playerZoid.slashCd > 0 ? `${playerZoid.slashCd.toFixed(1)}s` : (playerZoid.comboStep > 0 ? `C${playerZoid.comboStep} READY` : 'READY');
-      bladeCdEl.className = playerZoid.slashCd > 0 ? 'text-amber-300 leading-tight' : 'text-emerald-300 leading-tight';
+      if (target) {
+        const pct = Math.max(0, (target.hp / target.maxHp) * 100);
+        tName.textContent = target.name;
+        tHp.textContent = Math.ceil(target.hp);
+        tBar.style.width = `${pct}%`;
+        tStatus.textContent = gameMode === 'openworld' ? 'KALAHKAN = JINAK!' : 'ARENA RIVAL';
+        tMobName.textContent = target.name;
+        tMobHp.textContent = Math.ceil(target.hp);
+        tMobBar.style.width = `${pct}%`;
+      } else {
+        tName.textContent = gameMode === 'openworld' ? 'SEMUA JINAK' : 'TARGET';
+        tHp.textContent = '0';
+        tBar.style.width = '0%';
+        tStatus.textContent = gameMode === 'openworld' ? 'CEK GARAGE!' : '-';
+        tMobName.textContent = 'JINAK';
+        tMobHp.textContent = '0';
+        tMobBar.style.width = '0%';
+      }
 
-      const cannonCdEl = document.getElementById('cannon-cd-text');
-      cannonCdEl.textContent = playerZoid.cannonCd > 0 ? `${playerZoid.cannonCd.toFixed(1)}s` : 'READY';
-      cannonCdEl.className = playerZoid.cannonCd > 0 ? 'text-amber-300 leading-tight' : 'text-emerald-300 leading-tight';
+      // Aim cursor indicator
+      if (gameMode === 'openworld' || gameMode === 'arena') {
+        aimCursorEl.style.display = 'block';
+        const cx = window.innerWidth * 0.5 + aimOffsetX * (window.innerWidth * 0.35);
+        const cy = window.innerHeight * 0.45 + aimOffsetY * (window.innerHeight * 0.28);
+        aimCursorEl.style.left = `${cx}px`;
+        aimCursorEl.style.top = `${cy}px`;
+      } else {
+        aimCursorEl.style.display = 'none';
+      }
+
+      // Lock reticle
+      if ((gameMode === 'openworld' || gameMode === 'arena') && autoAimEnabled && target) {
+        const p = target.root.position.clone().add(new THREE.Vector3(0, 2.5, 0)).project(camera);
+        if (p.z < 1) {
+          lockReticle.style.display = 'block';
+          lockReticle.style.left = `${(p.x * 0.5 + 0.5) * window.innerWidth}px`;
+          lockReticle.style.top = `${(-p.y * 0.5 + 0.5) * window.innerHeight}px`;
+          lockDistEl.textContent = `${Math.round(playerZoid.root.position.distanceTo(target.root.position))}m`;
+        } else {
+          lockReticle.style.display = 'none';
+        }
+      } else {
+        lockReticle.style.display = 'none';
+      }
+
+      for (let i = 0; i < 5; i++) {
+        const cdEl = document.getElementById(`slot-cd-${i}`);
+        const btnEl = document.querySelector(`.weapon-pad[data-slot="${i}"]`);
+        const cd = playerZoid.slotCd[i];
+        if (cd > 0) {
+          if (cdEl) cdEl.textContent = `${cd.toFixed(1)}s`;
+          if (btnEl) btnEl.classList.add('cooldown');
+        } else {
+          if (cdEl) cdEl.textContent = 'RDY';
+          if (btnEl) btnEl.classList.remove('cooldown');
+        }
+      }
+
+      const w = radarCanvas.width, h = radarCanvas.height;
+      const cx = w / 2, cy = h / 2, rMax = w / 2 - 6;
+      const maxRange = gameMode === 'arena' ? ARENA_RADIUS : WORLD_RADIUS;
+      radarCtx.clearRect(0, 0, w, h);
+      radarCtx.strokeStyle = 'rgba(74, 222, 128, 0.25)';
+      radarCtx.lineWidth = 1;
+      [0.4, 0.8].forEach(r => { radarCtx.beginPath(); radarCtx.arc(cx, cy, rMax * r, 0, Math.PI * 2); radarCtx.stroke(); });
+
+      const sc = rMax / maxRange;
+      radarCtx.fillStyle = '#38bdf8';
+      radarCtx.beginPath();
+      radarCtx.arc(cx + playerZoid.root.position.x * sc, cy + playerZoid.root.position.z * sc, 4, 0, Math.PI * 2);
+      radarCtx.fill();
+
+      const enemies = gameMode === 'arena' ? (arenaBoss ? [arenaBoss] : []) : wildZoids;
+      enemies.forEach(en => {
+        if (!en || en.hp <= 0) return;
+        radarCtx.fillStyle = en.tamed ? '#34d399' : '#ef4444';
+        radarCtx.beginPath();
+        radarCtx.arc(cx + en.root.position.x * sc, cy + en.root.position.z * sc, 4, 0, Math.PI * 2);
+        radarCtx.fill();
+      });
     }
 
-    function endMatch(win, reasonText) {
-      if (gameState !== 'playing') return;
-      gameState = 'ended';
+    function endMatch(win, reason) {
+      gameMode = 'ended';
       lockReticle.style.display = 'none';
-      speedLinesEl.style.opacity = '0';
-      sfx.playVictoryChime(win);
-
-      hudEl.classList.add('hidden');
-      hudEl.classList.remove('flex');
-      resultOverlay.classList.remove('hidden');
-      resultOverlay.classList.add('flex');
-
-      const badge = document.getElementById('result-badge');
-      const title = document.getElementById('result-title');
-      const sub = document.getElementById('result-subtitle');
-      const pLabel = selectedZoidId === 'liger_zero' ? 'LIGER ZERO' : 'BLADE LIGER';
-
-      if (win) {
-        badge.textContent = `${pLabel} TRIUMPH`;
-        badge.className = 'font-orbitron text-xs tracking-[0.3em] px-4 py-1 rounded-full border mb-3 border-cyan-300 bg-cyan-950/70 text-cyan-200';
-        title.textContent = 'VICTORY';
-        title.className = 'font-orbitron font-black text-4xl sm:text-6xl tracking-wider mb-2 text-cyan-300';
-      } else {
-        badge.textContent = 'LIGHTNING SAIX DOMINANCE';
-        badge.className = 'font-orbitron text-xs tracking-[0.3em] px-4 py-1 rounded-full border mb-3 border-red-400 bg-red-950/70 text-red-200';
-        title.textContent = 'DEFEAT';
-        title.className = 'font-orbitron font-black text-4xl sm:text-6xl tracking-wider mb-2 text-red-400';
-      }
-      sub.textContent = reasonText;
+      aimCursorEl.style.display = 'none';
+      sfx.playTamedFanfare();
+      hudEl.classList.add('hidden'); hudEl.classList.remove('flex');
+      resultOverlay.classList.remove('hidden'); resultOverlay.classList.add('flex');
+      document.getElementById('result-title').textContent = win ? 'VICTORY' : 'DEFEAT';
+      document.getElementById('result-title').className = `font-orbitron font-black text-4xl sm:text-5xl tracking-wider mb-2 ${win ? 'text-cyan-300' : 'text-red-400'}`;
+      document.getElementById('result-badge').textContent = win ? 'ARENA TRIUMPH' : 'SYSTEM DOWN';
+      document.getElementById('result-subtitle').textContent = reason;
     }
 
     function animate(now) {
       requestAnimationFrame(animate);
-      const rawDt = Math.min(0.05, (now - lastTime) / 1000);
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
 
-      if (hitStopTimer > 0) {
-        hitStopTimer = Math.max(0, hitStopTimer - rawDt);
-        renderer.render(scene, camera);
-        return;
-      }
-
-      if (gameState === 'playing') {
-        matchTimer = Math.max(0, matchTimer - rawDt);
-        updatePlayer(rawDt);
-        updateEnemyAI(rawDt);
-        updateProjectiles(rawDt);
+      if (gameMode === 'garage') {
+        animateBiomechanics(playerZoid, dt, false);
+      } else if (gameMode === 'openworld') {
+        updatePlayerMove(dt);
+        wildZoids.forEach(wz => updateEnemyEntity(wz, dt));
+        updateProjectilesAndFX(dt);
         updateHUD();
-        updateLockReticle();
-        updateRadar();
-
-        const pLabel = selectedZoidId === 'liger_zero' ? 'Liger Zero' : 'Blade Liger';
-        if (lightningSaix.hp <= 0) endMatch(true, 'Lightning Saix disabled in combat!');
-        else if (playerZoid.hp <= 0) endMatch(false, `${pLabel} armor depleted!`);
-        else if (matchTimer <= 0) {
-          endMatch(playerZoid.hp >= lightningSaix.hp, `Time up — HP ${Math.ceil(playerZoid.hp)} vs ${Math.ceil(lightningSaix.hp)}`);
+      } else if (gameMode === 'arena') {
+        arenaTimer = Math.max(0, arenaTimer - dt);
+        updatePlayerMove(dt);
+        updateEnemyEntity(arenaBoss, dt);
+        updateProjectilesAndFX(dt);
+        updateHUD();
+        if (arenaTimer <= 0) {
+          endMatch(playerZoid.hp >= (arenaBoss ? arenaBoss.hp : 0), 'Waktu Arena habis!');
         }
       } else {
-        updateProjectiles(rawDt);
-        animateQuadruped(playerZoid, rawDt, true);
-        animateQuadruped(lightningSaix, rawDt, false);
+        updateProjectilesAndFX(dt);
       }
 
-      updateCamera(rawDt);
+      updateCamera(dt);
       renderer.render(scene, camera);
     }
 
     initThree();
+    renderGarageUI();
+    enterGarage();
     requestAnimationFrame(animate);
   </script>
 </body>
