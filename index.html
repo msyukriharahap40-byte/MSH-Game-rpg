@@ -60,8 +60,8 @@
     }
     #aim-cursor {
       position: absolute;
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       pointer-events: none;
       transform: translate(-50%, -50%);
       z-index: 19;
@@ -114,7 +114,6 @@
 </head>
 <body>
   <div id="game-container">
-    <!-- Aim Cursor (follows pointer/aim offset) -->
     <div id="aim-cursor">
       <div class="w-full h-full rounded-full border-2 border-amber-300/90 flex items-center justify-center">
         <div class="w-1.5 h-1.5 rounded-full bg-amber-300"></div>
@@ -138,7 +137,6 @@
     <!-- IN-GAME HUD                                                         -->
     <!-- =================================================================== -->
     <div id="hud" class="hidden absolute inset-0 pointer-events-none z-20 flex-col justify-between p-2 sm:p-3.5">
-      <!-- Top Row -->
       <div class="flex items-start justify-between gap-2">
         <div class="hud-panel rounded-lg p-2 sm:p-2.5 w-[44%] max-w-[320px]">
           <div class="flex items-center justify-between text-[11px] sm:text-sm font-orbitron font-bold text-cyan-300 mb-1">
@@ -215,7 +213,6 @@
         </div>
       </div>
 
-      <!-- Bottom Row: Joystick + 5 Weapon Buttons + Sky/Dash -->
       <div class="flex items-end justify-between w-full gap-2">
         <div class="flex flex-col items-start gap-2 pointer-events-auto">
           <div class="flex items-end gap-2">
@@ -475,15 +472,12 @@
     }
     const sfx = new SoundFX();
 
-    // =========================================================================
-    // WORLD & BIOME TERRAIN HEIGHT
-    // =========================================================================
     const WORLD_RADIUS = 135;
     const ARENA_RADIUS = 62;
     const GFX_MODES = ['LOW', 'MED', 'HIGH'];
 
     let scene, camera, renderer, sunLight;
-    let gameMode = 'garage'; // 'garage' | 'openworld' | 'arena' | 'ended'
+    let gameMode = 'garage';
     let gfxIndex = 1;
     let cockpitCam = false;
     let autoAimEnabled = true;
@@ -493,7 +487,6 @@
     let shakeIntensity = 0;
     let toastTimeout = null;
 
-    // Aim offset controlled by dragging/moving pointer (-1..1)
     let aimOffsetX = 0;
     let aimOffsetY = 0;
     let isAimDragging = false;
@@ -511,12 +504,12 @@
     const shockwaves = [];
 
     const SHARED_GEO = {
-      spark: new THREE.BoxGeometry(0.34, 0.34, 0.34),
-      shockwave: new THREE.RingGeometry(0.7, 1.4, 20),
-      slashArc: new THREE.RingGeometry(3.5, 5.8, 18, 1, -Math.PI * 0.45, Math.PI * 0.9),
-      bolt: (() => { const g = new THREE.CylinderGeometry(0.24, 0.24, 4.4, 6); g.rotateX(Math.PI / 2); return g; })(),
-      sniper: (() => { const g = new THREE.CylinderGeometry(0.16, 0.16, 7.8, 6); g.rotateX(Math.PI / 2); return g; })(),
-      pellet: new THREE.SphereGeometry(0.36, 6, 6)
+      spark: new THREE.OctahedronGeometry(0.28, 0),
+      shockwave: new THREE.RingGeometry(0.7, 1.4, 24),
+      slashArc: new THREE.RingGeometry(3.6, 6.0, 22, 1, -Math.PI * 0.45, Math.PI * 0.9),
+      bolt: (() => { const g = new THREE.CylinderGeometry(0.2, 0.24, 4.6, 8); g.rotateX(Math.PI / 2); return g; })(),
+      sniper: (() => { const g = new THREE.CylinderGeometry(0.13, 0.17, 8.2, 8); g.rotateX(Math.PI / 2); return g; })(),
+      pellet: new THREE.IcosahedronGeometry(0.34, 1)
     };
 
     const SHARED_MAT = {
@@ -540,7 +533,6 @@
 
     function getTerrainHeightAt(x, z) {
       if (gameMode === 'garage') return 0.35;
-      // Gentle undulating hills in mountain & outer areas, flat near center & city
       const distCenter = Math.hypot(x, z);
       if (distCenter < 14) return 0.1;
       const mountainFactor = Math.max(0, (z - 35) / 70);
@@ -572,7 +564,7 @@
         renderer.shadowMap.enabled = true;
         if (sunLight) { sunLight.castShadow = true; sunLight.shadow.mapSize.width = 512; sunLight.shadow.mapSize.height = 512; }
       } else {
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
         renderer.shadowMap.enabled = true;
         if (sunLight) { sunLight.castShadow = true; sunLight.shadow.mapSize.width = 1024; sunLight.shadow.mapSize.height = 1024; }
       }
@@ -638,7 +630,7 @@
       scene.add(ground);
 
       const garagePad = new THREE.Mesh(
-        new THREE.CylinderGeometry(11, 12, 0.35, 24),
+        new THREE.CylinderGeometry(11, 12, 0.35, 32),
         new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.5, metalness: 0.6 })
       );
       garagePad.position.set(0, 0.17, 0);
@@ -646,7 +638,7 @@
       scene.add(garagePad);
 
       const garageRing = new THREE.Mesh(
-        new THREE.RingGeometry(10.2, 10.9, 32),
+        new THREE.RingGeometry(10.2, 10.9, 36),
         new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide })
       );
       garageRing.rotation.x = -Math.PI / 2;
@@ -655,7 +647,7 @@
 
       // Desert (North)
       const desertSand = new THREE.Mesh(
-        new THREE.CircleGeometry(34, 28),
+        new THREE.CircleGeometry(34, 32),
         new THREE.MeshStandardMaterial({ color: 0xd9a05b, roughness: 0.92 })
       );
       desertSand.rotation.x = -Math.PI / 2;
@@ -663,7 +655,7 @@
       scene.add(desertSand);
       for (let i = 0; i < 6; i++) {
         const dune = new THREE.Mesh(
-          new THREE.ConeGeometry(7 + i * 0.8, 4.5 + (i % 3), 7),
+          new THREE.ConeGeometry(7.5 + i * 0.8, 4.5 + (i % 3), 12),
           new THREE.MeshStandardMaterial({ color: 0xe0ac69, roughness: 0.9 })
         );
         dune.position.set(-22 + i * 9, 2, -68 + ((i % 2) * 10 - 5));
@@ -682,7 +674,7 @@
 
       // Village (West)
       const grassPatch = new THREE.Mesh(
-        new THREE.CircleGeometry(32, 28),
+        new THREE.CircleGeometry(32, 32),
         new THREE.MeshStandardMaterial({ color: 0x2e6f40, roughness: 0.9 })
       );
       grassPatch.rotation.x = -Math.PI / 2;
@@ -705,7 +697,7 @@
       const rockMat = new THREE.MeshStandardMaterial({ color: 0x57534e, roughness: 0.9 });
       for (let i = 0; i < 7; i++) {
         const peakH = 16 + (i % 3) * 10;
-        const peak = new THREE.Mesh(new THREE.ConeGeometry(11 + (i % 2) * 4, peakH, 6), rockMat);
+        const peak = new THREE.Mesh(new THREE.ConeGeometry(11 + (i % 2) * 4, peakH, 10), rockMat);
         peak.position.set(-30 + i * 10, peakH / 2, 66 + ((i % 2) * 10 - 5));
         peak.castShadow = true;
         scene.add(peak);
@@ -713,7 +705,7 @@
     }
 
     // =========================================================================
-    // ARTICULATED BIOMECHANICAL ZOIDS RIG (SPINE, NECK, HEAD, JAW, EARS, LEGS, TAIL)
+    // SCULPTED AERODYNAMIC FELINE / CANINE ZOIDS RIG (LESS BOX-LIKE, SLEEKER)
     // =========================================================================
     function createZoidMesh(zoidId, skinId, isPlayer = false) {
       const cfg = ZOIDS_CATALOG[zoidId] || ZOIDS_CATALOG.blade_liger;
@@ -722,120 +714,150 @@
 
       const root = new THREE.Group();
 
-      const primaryMat = new THREE.MeshStandardMaterial({ color: skin.primary, roughness: 0.34, metalness: 0.58 });
-      const trimMat = new THREE.MeshStandardMaterial({ color: skin.trim, roughness: 0.36, metalness: 0.45 });
-      const accentMat = new THREE.MeshStandardMaterial({ color: skin.accent, roughness: 0.28, metalness: 0.72 });
-      const darkMat = new THREE.MeshStandardMaterial({ color: 0x27303f, roughness: 0.5, metalness: 0.72 });
+      const primaryMat = new THREE.MeshStandardMaterial({ color: skin.primary, roughness: 0.32, metalness: 0.62 });
+      const trimMat = new THREE.MeshStandardMaterial({ color: skin.trim, roughness: 0.35, metalness: 0.48 });
+      const accentMat = new THREE.MeshStandardMaterial({ color: skin.accent, roughness: 0.25, metalness: 0.78 });
+      const darkMat = new THREE.MeshStandardMaterial({ color: 0x252e3d, roughness: 0.48, metalness: 0.75 });
       const glowMat = new THREE.MeshBasicMaterial({ color: skin.glow });
 
-      // Articulated spine root (leans & banks smoothly with momentum)
       const spineGroup = new THREE.Group();
       spineGroup.position.y = 2.65;
       root.add(spineGroup);
 
-      const torso = new THREE.Mesh(
-        new THREE.BoxGeometry(isSaix ? 1.85 : 2.3, isSaix ? 1.2 : 1.55, isSaix ? 4.8 : 4.6),
+      // Sleek tapered chassis (chest + waist cylinder/capsule-like profile instead of plain slab)
+      const chest = new THREE.Mesh(
+        new THREE.CylinderGeometry(isSaix ? 0.95 : 1.18, isSaix ? 0.75 : 0.92, isSaix ? 3.2 : 3.0, 14),
         primaryMat
       );
-      torso.castShadow = true;
-      spineGroup.add(torso);
+      chest.rotation.x = Math.PI / 2;
+      chest.position.z = 0.65;
+      chest.scale.set(1.08, 1.0, 1.0);
+      chest.castShadow = true;
+      spineGroup.add(chest);
 
-      // Shoulder armor plates (react to attacks/recoil)
-      const leftArmor = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.95, 1.8), trimMat);
-      leftArmor.position.set(-1.22, 0.32, 1.1);
-      const rightArmor = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.95, 1.8), trimMat);
-      rightArmor.position.set(1.22, 0.32, 1.1);
+      const waist = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.72, 0.85, 2.0, 12),
+        trimMat
+      );
+      waist.rotation.x = Math.PI / 2;
+      waist.position.set(0, -0.06, -1.25);
+      waist.castShadow = true;
+      spineGroup.add(waist);
+
+      // Swept-back shoulder fairings
+      const leftArmor = new THREE.Mesh(new THREE.ConeGeometry(0.68, 2.1, 4), trimMat);
+      leftArmor.rotation.x = -Math.PI * 0.42;
+      leftArmor.rotation.z = 0.22;
+      leftArmor.position.set(-1.18, 0.36, 0.95);
+      const rightArmor = new THREE.Mesh(new THREE.ConeGeometry(0.68, 2.1, 4), trimMat);
+      rightArmor.rotation.x = -Math.PI * 0.42;
+      rightArmor.rotation.z = -0.22;
+      rightArmor.position.set(1.18, 0.36, 0.95);
       spineGroup.add(leftArmor, rightArmor);
 
-      // Articulated Neck + Head + Jaw + Ear Fins (tracks aim & attack expression)
+      // Tapered Neck + Sculpted Head + Mandibles/Fangs + Swept Ear Fins
       const neckGroup = new THREE.Group();
-      neckGroup.position.set(0, 0.45, isSaix ? 2.2 : 2.1);
+      neckGroup.position.set(0, 0.45, isSaix ? 2.0 : 1.9);
       spineGroup.add(neckGroup);
 
-      const neckMesh = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.72, 1.1), darkMat);
-      neckMesh.position.set(0, 0.1, 0.35);
+      const neckMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.66, 1.25, 10), darkMat);
+      neckMesh.rotation.x = Math.PI * 0.32;
+      neckMesh.position.set(0, 0.14, 0.35);
       neckGroup.add(neckMesh);
 
       const head = new THREE.Group();
-      head.position.set(0, 0.22, 0.85);
+      head.position.set(0, 0.26, 0.82);
       neckGroup.add(head);
 
-      const cranium = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.78, 1.55), primaryMat);
-      cranium.position.set(0, 0.08, 0.45);
+      // Angled predator cranium
+      const cranium = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.72, 1.45, 6), primaryMat);
+      cranium.rotation.x = Math.PI / 2 + 0.08;
+      cranium.position.set(0, 0.12, 0.42);
       head.add(cranium);
 
-      const snout = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.34, 0.95), trimMat);
-      snout.position.set(0, -0.02, 1.35);
+      // Tapered muzzle/snout
+      const snout = new THREE.Mesh(new THREE.ConeGeometry(0.46, 1.15, 6), trimMat);
+      snout.rotation.x = Math.PI / 2;
+      snout.scale.set(1.05, 0.72, 1.0);
+      snout.position.set(0, 0.04, 1.38);
       head.add(snout);
 
-      // Attack jaw (opens during attack expression!)
-      const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.24, 0.88), darkMat);
-      jaw.position.set(0, -0.28, 1.25);
+      // Articulated lower jaw
+      const jaw = new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.95, 5), darkMat);
+      jaw.rotation.x = Math.PI / 2;
+      jaw.position.set(0, -0.22, 1.25);
       head.add(jaw);
 
-      // Ear fins (secondary motion on turns & leaps)
-      const leftEar = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.72, 0.95), accentMat);
-      leftEar.position.set(-0.66, 0.46, 0.15);
-      leftEar.rotation.z = 0.22;
-      const rightEar = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.72, 0.95), accentMat);
-      rightEar.position.set(0.66, 0.46, 0.15);
-      rightEar.rotation.z = -0.22;
+      // Swept predator ear blades
+      const leftEar = new THREE.Mesh(new THREE.ConeGeometry(0.26, 1.25, 4), accentMat);
+      leftEar.position.set(-0.62, 0.56, 0.05);
+      leftEar.rotation.set(-0.65, 0.15, 0.36);
+      const rightEar = new THREE.Mesh(new THREE.ConeGeometry(0.26, 1.25, 4), accentMat);
+      rightEar.position.set(0.62, 0.56, 0.05);
+      rightEar.rotation.set(-0.65, -0.15, -0.36);
       head.add(leftEar, rightEar);
 
-      // Glowing eyes
-      [-0.4, 0.4].forEach(ex => {
-        const eye = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.13, 0.14), glowMat);
-        eye.position.set(ex, 0.16, 1.12);
+      // Glowing visor eyes
+      [-0.38, 0.38].forEach(ex => {
+        const eye = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.11, 0.14), glowMat);
+        eye.position.set(ex, 0.18, 0.98);
         head.add(eye);
       });
 
-      // Side blades / dorsal turret
+      // Sleek side laser blades / claws
       const leftBlade = new THREE.Group();
-      leftBlade.position.set(-1.45, 0.22, 0.2);
+      leftBlade.position.set(-1.38, 0.2, 0.25);
       const rightBlade = new THREE.Group();
-      rightBlade.position.set(1.45, 0.22, 0.2);
+      rightBlade.position.set(1.38, 0.2, 0.25);
       [leftBlade, rightBlade].forEach((piv, idx) => {
         const side = idx === 0 ? -1 : 1;
-        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.4, 1.2), accentMat);
+        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 1.15, 8), accentMat);
+        arm.rotation.x = Math.PI / 2;
         piv.add(arm);
-        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.42, 4.8), glowMat);
-        blade.position.set(side * 0.15, 0, -2.3);
+        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.38, 4.9), glowMat);
+        blade.position.set(side * 0.14, 0, -2.35);
         piv.add(blade);
         spineGroup.add(piv);
       });
 
+      // Dorsal gun pod
       const dorsalTurret = new THREE.Group();
-      dorsalTurret.position.set(0, 0.9, -0.35);
-      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 2.2, 8), accentMat);
+      dorsalTurret.position.set(0, 0.88, -0.35);
+      const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.32, 1.1, 10), darkMat);
+      pod.rotation.x = Math.PI / 2;
+      dorsalTurret.add(pod);
+      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.14, 2.2, 8), accentMat);
       barrel.rotation.x = Math.PI / 2;
-      barrel.position.set(0, 0.1, 0.75);
+      barrel.position.set(0, 0.06, 0.9);
       dorsalTurret.add(barrel);
       spineGroup.add(dorsalTurret);
 
-      // 4 articulated legs with hydraulic suspension
+      // Tapered hydraulic legs (cylinders & tapered cones instead of plain boxes)
       const legs = [];
       const legOffsets = [
-        [-1.35, -0.2, 1.45],
-        [1.35, -0.2, 1.45],
-        [-1.35, -0.2, -1.45],
-        [1.35, -0.2, -1.45]
+        [-1.25, -0.18, 1.4],
+        [1.25, -0.18, 1.4],
+        [-1.22, -0.18, -1.4],
+        [1.22, -0.18, -1.4]
       ];
       legOffsets.forEach(([lx, ly, lz]) => {
         const hip = new THREE.Group();
         hip.position.set(lx, ly, lz);
-        const thigh = new THREE.Mesh(new THREE.BoxGeometry(0.48, 1.2, 0.52), primaryMat);
-        thigh.position.set(0, -0.6, 0);
+        const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.24, 1.25, 10), primaryMat);
+        thigh.position.set(0, -0.62, 0);
         thigh.castShadow = true;
         hip.add(thigh);
 
         const knee = new THREE.Group();
-        knee.position.set(0, -1.2, 0.08);
-        const shin = new THREE.Mesh(new THREE.BoxGeometry(0.38, 1.15, 0.36), darkMat);
+        knee.position.set(0, -1.22, 0.06);
+        const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.16, 1.18, 8), darkMat);
         shin.position.set(0, -0.58, 0);
         knee.add(shin);
 
-        const paw = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.28, 0.82), accentMat);
-        paw.position.set(0, -1.22, 0.2);
+        const paw = new THREE.Mesh(new THREE.ConeGeometry(0.38, 0.85, 6), accentMat);
+        paw.rotation.x = Math.PI / 2;
+        paw.scale.set(1.15, 0.55, 1.0);
+        paw.position.set(0, -1.22, 0.26);
         knee.add(paw);
 
         hip.add(knee);
@@ -843,14 +865,16 @@
         legs.push({ hip, knee, paw });
       });
 
-      // Articulated counter-balance tail
+      // Segmented sleek tail
       const tailSegments = [];
       let parent = spineGroup;
       for (let i = 0; i < 4; i++) {
         const seg = new THREE.Group();
-        seg.position.set(0, 0.18, i === 0 ? -2.3 : -0.9);
-        const link = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.24, 0.9), i % 2 === 0 ? darkMat : accentMat);
-        link.position.set(0, 0, -0.42);
+        seg.position.set(0, 0.16, i === 0 ? -2.2 : -0.92);
+        const rTop = Math.max(0.08, 0.22 - i * 0.035);
+        const link = new THREE.Mesh(new THREE.CylinderGeometry(rTop * 0.82, rTop, 0.95, 8), i % 2 === 0 ? darkMat : accentMat);
+        link.rotation.x = Math.PI / 2;
+        link.position.set(0, 0, -0.45);
         seg.add(link);
         parent.add(seg);
         tailSegments.push(seg);
@@ -1004,9 +1028,6 @@
       });
     }
 
-    // =========================================================================
-    // MODE TRANSITIONS
-    // =========================================================================
     function clearEntities() {
       wildZoids.forEach(wz => scene.remove(wz.root));
       wildZoids.length = 0;
@@ -1084,9 +1105,6 @@
       showBanner('ARENA BATTLE DIMULAI — Gunakan tombol senjata [1]–[5]!');
     }
 
-    // =========================================================================
-    // WEAPONS & ATTACK EXPRESSION
-    // =========================================================================
     function getNearestEnemy() {
       if (gameMode === 'arena') return arenaBoss;
       let best = null, bestDist = Infinity;
@@ -1111,7 +1129,8 @@
       setTimeout(() => el.remove(), 750);
     }
 
-    function spawnSparks(pos, mat, count = 9) {
+    function spawnSparks(pos, mat, count = 8) {
+      if (particles.length > 90) return;
       for (let i = 0; i < count; i++) {
         const mesh = new THREE.Mesh(SHARED_GEO.spark, mat);
         mesh.position.copy(pos);
@@ -1119,7 +1138,7 @@
         particles.push({
           mesh,
           vel: new THREE.Vector3((Math.random() - 0.5) * 26, 5 + Math.random() * 14, (Math.random() - 0.5) * 26),
-          life: 0.32, maxLife: 0.32
+          life: 0.3, maxLife: 0.3
         });
       }
     }
@@ -1150,8 +1169,8 @@
     function applyDamageToEnemy(enemy, dmg, hitPos, matColor, label = '') {
       if (!enemy || enemy.hp <= 0 || enemy.tamed) return;
       enemy.hp = Math.max(0, enemy.hp - dmg);
-      shakeIntensity = Math.max(shakeIntensity, 0.26);
-      spawnSparks(hitPos, matColor, 10);
+      shakeIntensity = Math.max(shakeIntensity, 0.25);
+      spawnSparks(hitPos, matColor, 9);
       showDamagePopup(hitPos, dmg, '#fde047', label);
       sfx.playHit(dmg >= 110);
 
@@ -1195,7 +1214,7 @@
       }
 
       playerZoid.slotCd[slotIdx] = w.cd;
-      playerZoid.attackExpr = 1.0; // Triggers jaw open & aggressive posture
+      playerZoid.attackExpr = 1.0;
       const { dir, target, origin } = getAimDirection();
 
       const aimYaw = Math.atan2(dir.x, dir.z);
@@ -1221,7 +1240,7 @@
         }
       } else if (w.id === 'shock_cannon') {
         sfx.playShot(920, 0.14, 'sawtooth');
-        playerZoid.dorsalTurret.position.z = -0.75; // mechanical recoil
+        playerZoid.dorsalTurret.position.z = -0.75;
         const right = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0)).normalize();
         [-0.85, 0.85].forEach(off => {
           const pos = origin.clone().addScaledVector(right, off).addScaledVector(dir, 2.8);
@@ -1279,9 +1298,6 @@
       sfx.playShot(520, 0.14, 'triangle');
     }
 
-    // =========================================================================
-    // INPUT & POINTER AIM TRACKING
-    // =========================================================================
     window.addEventListener('keydown', e => {
       keys[e.code] = true;
       if (gameMode === 'openworld' || gameMode === 'arena') {
@@ -1377,9 +1393,6 @@
       });
     });
 
-    // =========================================================================
-    // FLUID BIOMECHANICAL ANIMATION (SPINE, NECK, HEAD, JAW, LEGS, TAIL)
-    // =========================================================================
     function animateBiomechanics(zoid, dt, inAir = false) {
       const spd = Math.hypot(zoid.vel.x, zoid.vel.z);
       const moveW = Math.min(1, spd / 3.0);
@@ -1388,14 +1401,12 @@
 
       zoid.attackExpr = Math.max(0, zoid.attackExpr - dt * 3.2);
 
-      // Spine banking on sharp turns + pitch with speed/attack
       const bankAngle = Math.max(-0.34, Math.min(0.34, -zoid.turnRate * 0.14));
       const strideBob = Math.abs(Math.sin(p)) * 0.24 * moveW;
       zoid.spineGroup.position.y = (inAir ? 2.95 : 2.65) + strideBob;
       zoid.spineGroup.rotation.z += (bankAngle - zoid.spineGroup.rotation.z) * Math.min(1, dt * 12);
       zoid.spineGroup.rotation.x = (inAir ? 0.14 : Math.cos(p) * 0.09 * moveW) - zoid.attackExpr * 0.08;
 
-      // Neck & Head tracking aim + attack expression
       const desiredHeadYaw = zoid.isPlayer ? aimOffsetX * 0.65 : Math.sin(p * 0.45) * 0.2;
       const desiredHeadPitch = zoid.isPlayer ? -aimOffsetY * 0.35 : 0;
       zoid.headYaw += (desiredHeadYaw - zoid.headYaw) * Math.min(1, dt * 14);
@@ -1407,20 +1418,16 @@
       zoid.head.rotation.y = zoid.headYaw * 0.55;
       zoid.head.rotation.x = Math.cos(p) * 0.07 * moveW + zoid.headPitch * 0.6 - zoid.attackExpr * 0.14;
 
-      // Jaw opens aggressively during attack
       zoid.jaw.rotation.x = 0.05 + zoid.attackExpr * 0.48 + Math.max(0, Math.sin(p * 0.5)) * 0.06;
 
-      // Ear fins secondary flutter
       const earFlutter = Math.sin(p * 1.4) * 0.12 * moveW + zoid.turnRate * 0.08;
-      zoid.leftEar.rotation.z = 0.22 + earFlutter;
-      zoid.rightEar.rotation.z = -0.22 - earFlutter;
+      zoid.leftEar.rotation.z = 0.36 + earFlutter;
+      zoid.rightEar.rotation.z = -0.36 - earFlutter;
 
-      // Shoulder armor & dorsal turret recoil recovery
       zoid.dorsalTurret.position.z += (-0.35 - zoid.dorsalTurret.position.z) * Math.min(1, dt * 12);
-      zoid.leftArmor.rotation.x = zoid.attackExpr * 0.2;
-      zoid.rightArmor.rotation.x = zoid.attackExpr * 0.2;
+      zoid.leftArmor.rotation.x = -Math.PI * 0.42 + zoid.attackExpr * 0.2;
+      zoid.rightArmor.rotation.x = -Math.PI * 0.42 + zoid.attackExpr * 0.2;
 
-      // 4-leg organic gallop cycle with hydraulic knee flexion
       zoid.legs.forEach((leg, i) => {
         const phaseOffset = i === 0 ? 0 : i === 1 ? 0.55 : i === 2 ? Math.PI : Math.PI + 0.55;
         const lp = p + phaseOffset;
@@ -1429,13 +1436,11 @@
         leg.knee.rotation.x = inAir ? -0.55 : -lift * 0.72 * moveW;
       });
 
-      // Counter-balance tail sway opposite to turn & gallop wave
       zoid.tailSegments.forEach((seg, i) => {
         seg.rotation.y = Math.sin(p * 0.95 - i * 0.52) * 0.16 * (0.3 + moveW) - zoid.turnRate * 0.09;
         seg.rotation.x = -Math.cos(p - i * 0.4) * 0.07 * moveW;
       });
 
-      // Side blade deployment on slash/attack
       if (zoid.slashTimer > 0) {
         zoid.slashTimer = Math.max(0, zoid.slashTimer - dt);
         zoid.leftBlade.rotation.y = 0.95;
@@ -1733,7 +1738,6 @@
         tMobBar.style.width = '0%';
       }
 
-      // Aim cursor indicator
       if (gameMode === 'openworld' || gameMode === 'arena') {
         aimCursorEl.style.display = 'block';
         const cx = window.innerWidth * 0.5 + aimOffsetX * (window.innerWidth * 0.35);
@@ -1744,7 +1748,6 @@
         aimCursorEl.style.display = 'none';
       }
 
-      // Lock reticle
       if ((gameMode === 'openworld' || gameMode === 'arena') && autoAimEnabled && target) {
         const p = target.root.position.clone().add(new THREE.Vector3(0, 2.5, 0)).project(camera);
         if (p.z < 1) {
