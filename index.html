@@ -37,12 +37,12 @@
       height: 100%;
     }
     .hud-panel {
-      background: rgba(8, 20, 38, 0.86);
-      border: 1px solid rgba(56, 189, 248, 0.65);
+      background: rgba(8, 20, 38, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.7);
     }
     .hud-panel-enemy {
-      background: rgba(45, 10, 18, 0.86);
-      border: 1px solid rgba(248, 113, 113, 0.65);
+      background: rgba(45, 10, 18, 0.88);
+      border: 1px solid rgba(248, 113, 113, 0.7);
     }
     .hp-bar-bg {
       background: rgba(0, 0, 0, 0.75);
@@ -98,15 +98,20 @@
       100% { opacity: 0; transform: translate(-50%, -170%) scale(0.9); }
     }
     .w-slot-btn {
-      background: rgba(10, 22, 42, 0.92);
-      border: 2px solid rgba(56, 189, 248, 0.75);
+      background: rgba(10, 22, 42, 0.94);
+      border: 2px solid rgba(56, 189, 248, 0.85);
       transition: transform 0.08s, border-color 0.12s;
     }
     .w-slot-btn:active { transform: scale(0.9); }
     .w-slot-btn.cooldown { opacity: 0.55; }
     .chip-active {
       border-color: #38bdf8 !important;
-      background: rgba(14, 165, 233, 0.25) !important;
+      background: rgba(14, 165, 233, 0.28) !important;
+    }
+    .mode-card-active {
+      border-color: #facc15 !important;
+      background: rgba(250, 204, 21, 0.18) !important;
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.35);
     }
     .scroll-thin::-webkit-scrollbar { width: 5px; height: 5px; }
     .scroll-thin::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.5); border-radius: 999px; }
@@ -131,12 +136,12 @@
     </div>
 
     <div id="damage-layer" class="absolute inset-0 pointer-events-none z-20 overflow-hidden"></div>
-    <div id="banner-toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-30 px-4 py-2 rounded-lg hud-panel border-amber-300 text-amber-200 font-orbitron text-xs sm:text-sm font-bold tracking-wider text-center pointer-events-none"></div>
+    <div id="banner-toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded-lg hud-panel border-amber-300 text-amber-200 font-orbitron text-xs sm:text-sm font-bold tracking-wider text-center pointer-events-none"></div>
 
     <!-- =================================================================== -->
-    <!-- IN-GAME HUD                                                         -->
+    <!-- IN-GAME HUD (ALL CONTROLS ALWAYS VISIBLE WHILE PLAYING)             -->
     <!-- =================================================================== -->
-    <div id="hud" class="hidden absolute inset-0 pointer-events-none z-20 flex-col justify-between p-2 sm:p-3.5">
+    <div id="hud" class="hidden fixed inset-0 pointer-events-none z-20 flex-col justify-between p-2 sm:p-3.5">
       <div class="flex items-start justify-between gap-2">
         <div class="hud-panel rounded-lg p-2 sm:p-2.5 w-[44%] max-w-[320px]">
           <div class="flex items-center justify-between text-[11px] sm:text-sm font-orbitron font-bold text-cyan-300 mb-1">
@@ -154,7 +159,7 @@
             <div id="hud-boost-bar" class="hp-bar-fill bg-gradient-to-r from-amber-500 via-yellow-400 to-yellow-200" style="width: 100%;"></div>
           </div>
           <div id="hud-mode-biome" class="mt-1 text-[10px] font-orbitron text-emerald-300 tracking-wider truncate">
-            OPEN WORLD • MARKAS
+            RP / OPEN WORLD
           </div>
         </div>
 
@@ -213,11 +218,12 @@
         </div>
       </div>
 
-      <div class="flex items-end justify-between w-full gap-2">
+      <!-- Bottom Action Buttons (Joystick + Terbang/Dash + 5 Weapon Slots) -->
+      <div class="flex items-end justify-between w-full gap-2 pb-1">
         <div class="flex flex-col items-start gap-2 pointer-events-auto">
           <div class="flex items-end gap-2">
-            <div id="joystick-zone" class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-slate-950/55 border-2 border-cyan-400/60 flex items-center justify-center">
-              <div class="w-14 h-14 rounded-full border border-cyan-300/30 pointer-events-none"></div>
+            <div id="joystick-zone" class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-slate-950/60 border-2 border-cyan-400/70 flex items-center justify-center">
+              <div class="w-14 h-14 rounded-full border border-cyan-300/35 pointer-events-none"></div>
               <div id="joystick-knob" class="absolute w-11 h-11 rounded-full bg-gradient-to-br from-cyan-300 to-blue-600 border-2 border-white pointer-events-none"></div>
             </div>
             <div class="flex flex-col gap-1.5">
@@ -228,13 +234,6 @@
                 ⚡ DASH
               </button>
             </div>
-          </div>
-          <div class="hidden lg:flex hud-panel rounded px-2.5 py-1 text-[10px] font-orbitron text-cyan-200 gap-2">
-            <span><b class="text-white">WASD</b> Gerak</span>
-            <span><b class="text-amber-300">Geser/Mouse</b> Arah Kepala & Aim</span>
-            <span><b class="text-yellow-300">1-5</b> Senjata</span>
-            <span><b class="text-sky-300">SPACE</b> Terbang</span>
-            <span><b class="text-green-300">SHIFT</b> Dash</span>
           </div>
         </div>
 
@@ -271,9 +270,9 @@
     </div>
 
     <!-- =================================================================== -->
-    <!-- MY GARAGE (HOME BASE SCREEN)                                        -->
+    <!-- STEP 1: MY GARAGE (HOME BASE) WITH FIXED BOTTOM PLAY BUTTON         -->
     <!-- =================================================================== -->
-    <div id="garage-overlay" class="absolute inset-0 z-30 flex flex-col justify-between p-2.5 sm:p-4 bg-gradient-to-b from-slate-950/75 via-slate-950/30 to-slate-950/85 pointer-events-none">
+    <div id="garage-overlay" class="fixed inset-0 z-30 flex flex-col justify-between p-2.5 sm:p-4 bg-gradient-to-b from-slate-950/75 via-slate-950/25 to-slate-950/85 pointer-events-none">
       <div class="flex items-center justify-between gap-2 pointer-events-auto flex-wrap">
         <div class="hud-panel rounded-xl px-3 py-2 flex items-center gap-3">
           <div>
@@ -286,7 +285,7 @@
           </div>
         </div>
 
-        <div class="flex items-center gap-1.5 flex-wrap">
+        <div class="flex items-center gap-1.5">
           <button id="garage-gfx-btn" class="hud-panel rounded-lg px-2.5 py-1.5 text-[10px] font-orbitron font-bold text-lime-300 cursor-pointer">
             ⚡ GFX: MED
           </button>
@@ -296,42 +295,69 @@
         </div>
       </div>
 
-      <div class="flex flex-col md:flex-row items-stretch md:items-end justify-between gap-2.5 my-auto max-h-[68vh]">
-        <div class="hud-panel rounded-xl p-2.5 sm:p-3 w-full md:w-[330px] pointer-events-auto overflow-y-auto scroll-thin max-h-[34vh] md:max-h-[56vh]">
-          <div class="text-[11px] font-orbitron font-bold text-cyan-300 mb-1.5">1. PILIH ZOIDS (TERMASUK HASIL TAMING)</div>
-          <div id="garage-zoid-list" class="grid grid-cols-2 gap-1.5 mb-3"></div>
-
-          <div class="text-[11px] font-orbitron font-bold text-amber-300 mb-1.5">2. PILIH SKIN ZIRAH</div>
+      <div class="flex flex-col md:flex-row items-stretch md:items-end justify-between gap-2 my-2 flex-1 min-h-0">
+        <div class="hud-panel rounded-xl p-2.5 sm:p-3 w-full md:w-[320px] pointer-events-auto overflow-y-auto scroll-thin max-h-[28vh] md:max-h-full">
+          <div class="text-[11px] font-orbitron font-bold text-cyan-300 mb-1.5">1. PILIH ZOIDS</div>
+          <div id="garage-zoid-list" class="grid grid-cols-2 gap-1.5 mb-2.5"></div>
+          <div class="text-[11px] font-orbitron font-bold text-amber-300 mb-1.5">2. PILIH SKIN</div>
           <div id="garage-skin-list" class="grid grid-cols-2 gap-1.5"></div>
         </div>
 
-        <div class="hud-panel rounded-xl p-2.5 sm:p-3 w-full md:w-[390px] pointer-events-auto overflow-y-auto scroll-thin max-h-[34vh] md:max-h-[56vh]">
+        <div class="hud-panel rounded-xl p-2.5 sm:p-3 w-full md:w-[370px] pointer-events-auto overflow-y-auto scroll-thin max-h-[28vh] md:max-h-full">
           <div class="flex items-center justify-between mb-1.5">
-            <span class="text-[11px] font-orbitron font-bold text-yellow-300">3. BONGKAR PASANG 5 SENJATA</span>
+            <span class="text-[11px] font-orbitron font-bold text-yellow-300">3. 5 SLOT SENJATA</span>
             <span class="text-[10px] font-orbitron text-cyan-200" id="active-slot-edit-label">EDIT SLOT 1</span>
           </div>
-
-          <div id="garage-5slots" class="grid grid-cols-5 gap-1 mb-2.5"></div>
-
-          <div class="text-[10px] font-orbitron text-slate-300 mb-1">KLIK SENJATA UNTUK MEMASANG / MENGGANTI:</div>
+          <div id="garage-5slots" class="grid grid-cols-5 gap-1 mb-2"></div>
           <div id="weapon-catalog" class="grid grid-cols-2 gap-1.5"></div>
         </div>
       </div>
 
-      <div class="flex items-center justify-center gap-3 pointer-events-auto flex-wrap">
-        <button id="btn-openworld" class="font-orbitron font-black text-sm sm:text-lg px-6 py-3.5 rounded-xl bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 text-slate-950 border-2 border-white hover:scale-105 active:scale-95 transition cursor-pointer">
-          🌍 MODE OPEN WORLD & TAMING
+      <!-- ALWAYS VISIBLE PRIMARY PLAY BUTTON -->
+      <div class="flex items-center justify-center pointer-events-auto pb-1">
+        <button id="btn-open-mode-picker" class="font-orbitron font-black text-base sm:text-xl px-12 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-500 text-slate-950 border-2 border-white shadow-lg shadow-cyan-500/30 hover:scale-105 active:scale-95 transition cursor-pointer">
+          ▶ PLAY
         </button>
-        <button id="btn-arena" class="font-orbitron font-black text-sm sm:text-lg px-6 py-3.5 rounded-xl bg-gradient-to-r from-amber-400 via-orange-400 to-yellow-300 text-slate-950 border-2 border-white hover:scale-105 active:scale-95 transition cursor-pointer">
-          ⚔ MODE ARENA BATTLE
-        </button>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- STEP 2: MODE PICKER (CHOOSE RP / OPEN WORLD OR BATTLE, THEN PLAY)   -->
+    <!-- =================================================================== -->
+    <div id="mode-picker-overlay" class="hidden fixed inset-0 z-40 flex-col items-center justify-center p-4 bg-slate-950/88">
+      <div class="hud-panel rounded-2xl p-4 sm:p-6 w-full max-w-lg text-center">
+        <div class="text-[10px] font-orbitron text-amber-300 tracking-[0.25em] mb-1">PILIH MODE GAME</div>
+        <h2 class="font-orbitron font-black text-2xl sm:text-3xl text-white mb-4">MAU MAIN APA?</h2>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+          <button id="pick-mode-rp" type="button" class="mode-card-active rounded-xl p-4 border-2 border-slate-600 bg-slate-900/90 text-left transition cursor-pointer">
+            <div class="text-2xl mb-1">🌍</div>
+            <div class="font-orbitron font-black text-base text-emerald-300">RP / OPEN WORLD</div>
+            <div class="text-xs text-slate-300 mt-1 leading-snug">Keliling Gurun, Kota, Desa, Pegunungan & Udara. Kalahkan Zoid liar agar jinak!</div>
+          </button>
+
+          <button id="pick-mode-battle" type="button" class="rounded-xl p-4 border-2 border-slate-600 bg-slate-900/90 text-left transition cursor-pointer">
+            <div class="text-2xl mb-1">⚔</div>
+            <div class="font-orbitron font-black text-base text-amber-300">BATTLE ARENA</div>
+            <div class="text-xs text-slate-300 mt-1 leading-snug">Duel langsung 1 lawan 1 di arena dengan 5 tombol senjata aktif!</div>
+          </button>
+        </div>
+
+        <div class="flex items-center justify-center gap-3">
+          <button id="btn-mode-back" type="button" class="font-orbitron font-bold text-sm px-5 py-3 rounded-xl bg-slate-800 text-slate-200 border border-slate-500 cursor-pointer">
+            ← GARAGE
+          </button>
+          <button id="btn-mode-play" type="button" class="font-orbitron font-black text-base px-10 py-3 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-emerald-400 text-slate-950 border-2 border-white hover:scale-105 active:scale-95 transition cursor-pointer">
+            ▶ PLAY
+          </button>
+        </div>
       </div>
     </div>
 
     <!-- =================================================================== -->
     <!-- RESULT OVERLAY                                                      -->
     <!-- =================================================================== -->
-    <div id="result-overlay" class="hidden absolute inset-0 z-30 flex-col items-center justify-center bg-slate-950/80 p-4 text-center">
+    <div id="result-overlay" class="hidden fixed inset-0 z-40 flex-col items-center justify-center bg-slate-950/85 p-4 text-center">
       <div id="result-badge" class="font-orbitron text-xs tracking-[0.25em] px-4 py-1 rounded-full border mb-2"></div>
       <h2 id="result-title" class="font-orbitron font-black text-3xl sm:text-5xl tracking-wider mb-2">VICTORY</h2>
       <p id="result-subtitle" class="text-slate-200 font-orbitron text-xs sm:text-base mb-6 max-w-md"></p>
@@ -378,6 +404,7 @@
     };
 
     let editingSlotIndex = 0;
+    let chosenPlayMode = 'openworld'; // 'openworld' (RP) or 'arena' (Battle)
 
     class SoundFX {
       constructor() {
@@ -523,6 +550,7 @@
 
     const hudEl = document.getElementById('hud');
     const garageOverlay = document.getElementById('garage-overlay');
+    const modePickerOverlay = document.getElementById('mode-picker-overlay');
     const resultOverlay = document.getElementById('result-overlay');
     const damageLayer = document.getElementById('damage-layer');
     const lockReticle = document.getElementById('lock-reticle');
@@ -704,9 +732,6 @@
       }
     }
 
-    // =========================================================================
-    // SCULPTED AERODYNAMIC FELINE / CANINE ZOIDS RIG (LESS BOX-LIKE, SLEEKER)
-    // =========================================================================
     function createZoidMesh(zoidId, skinId, isPlayer = false) {
       const cfg = ZOIDS_CATALOG[zoidId] || ZOIDS_CATALOG.blade_liger;
       const skin = SKINS[skinId] || SKINS.royal_blue;
@@ -724,7 +749,6 @@
       spineGroup.position.y = 2.65;
       root.add(spineGroup);
 
-      // Sleek tapered chassis (chest + waist cylinder/capsule-like profile instead of plain slab)
       const chest = new THREE.Mesh(
         new THREE.CylinderGeometry(isSaix ? 0.95 : 1.18, isSaix ? 0.75 : 0.92, isSaix ? 3.2 : 3.0, 14),
         primaryMat
@@ -735,16 +759,12 @@
       chest.castShadow = true;
       spineGroup.add(chest);
 
-      const waist = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.72, 0.85, 2.0, 12),
-        trimMat
-      );
+      const waist = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.85, 2.0, 12), trimMat);
       waist.rotation.x = Math.PI / 2;
       waist.position.set(0, -0.06, -1.25);
       waist.castShadow = true;
       spineGroup.add(waist);
 
-      // Swept-back shoulder fairings
       const leftArmor = new THREE.Mesh(new THREE.ConeGeometry(0.68, 2.1, 4), trimMat);
       leftArmor.rotation.x = -Math.PI * 0.42;
       leftArmor.rotation.z = 0.22;
@@ -755,7 +775,6 @@
       rightArmor.position.set(1.18, 0.36, 0.95);
       spineGroup.add(leftArmor, rightArmor);
 
-      // Tapered Neck + Sculpted Head + Mandibles/Fangs + Swept Ear Fins
       const neckGroup = new THREE.Group();
       neckGroup.position.set(0, 0.45, isSaix ? 2.0 : 1.9);
       spineGroup.add(neckGroup);
@@ -769,26 +788,22 @@
       head.position.set(0, 0.26, 0.82);
       neckGroup.add(head);
 
-      // Angled predator cranium
       const cranium = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.72, 1.45, 6), primaryMat);
       cranium.rotation.x = Math.PI / 2 + 0.08;
       cranium.position.set(0, 0.12, 0.42);
       head.add(cranium);
 
-      // Tapered muzzle/snout
       const snout = new THREE.Mesh(new THREE.ConeGeometry(0.46, 1.15, 6), trimMat);
       snout.rotation.x = Math.PI / 2;
       snout.scale.set(1.05, 0.72, 1.0);
       snout.position.set(0, 0.04, 1.38);
       head.add(snout);
 
-      // Articulated lower jaw
       const jaw = new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.95, 5), darkMat);
       jaw.rotation.x = Math.PI / 2;
       jaw.position.set(0, -0.22, 1.25);
       head.add(jaw);
 
-      // Swept predator ear blades
       const leftEar = new THREE.Mesh(new THREE.ConeGeometry(0.26, 1.25, 4), accentMat);
       leftEar.position.set(-0.62, 0.56, 0.05);
       leftEar.rotation.set(-0.65, 0.15, 0.36);
@@ -797,14 +812,12 @@
       rightEar.rotation.set(-0.65, -0.15, -0.36);
       head.add(leftEar, rightEar);
 
-      // Glowing visor eyes
       [-0.38, 0.38].forEach(ex => {
         const eye = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.11, 0.14), glowMat);
         eye.position.set(ex, 0.18, 0.98);
         head.add(eye);
       });
 
-      // Sleek side laser blades / claws
       const leftBlade = new THREE.Group();
       leftBlade.position.set(-1.38, 0.2, 0.25);
       const rightBlade = new THREE.Group();
@@ -820,7 +833,6 @@
         spineGroup.add(piv);
       });
 
-      // Dorsal gun pod
       const dorsalTurret = new THREE.Group();
       dorsalTurret.position.set(0, 0.88, -0.35);
       const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.32, 1.1, 10), darkMat);
@@ -832,7 +844,6 @@
       dorsalTurret.add(barrel);
       spineGroup.add(dorsalTurret);
 
-      // Tapered hydraulic legs (cylinders & tapered cones instead of plain boxes)
       const legs = [];
       const legOffsets = [
         [-1.25, -0.18, 1.4],
@@ -865,7 +876,6 @@
         legs.push({ hip, knee, paw });
       });
 
-      // Segmented sleek tail
       const tailSegments = [];
       let parent = spineGroup;
       for (let i = 0; i < 4; i++) {
@@ -920,9 +930,6 @@
       updateHUD();
     }
 
-    // =========================================================================
-    // GARAGE UI
-    // =========================================================================
     function renderGarageUI() {
       document.getElementById('garage-tamed-count').textContent =
         `${playerProfile.tamedZoids.length}/${Object.keys(ZOIDS_CATALOG).length}`;
@@ -939,7 +946,7 @@
         }`;
         btn.innerHTML = `
           <div class="font-orbitron font-bold text-[10px] sm:text-xs ${unlocked ? 'text-cyan-300' : 'text-slate-500'} truncate">${z.name}</div>
-          <div class="text-[10px] text-slate-300">${unlocked ? `SPD ${z.speed} • HP ${z.hp}` : 'Jinakkan di Open World'}</div>
+          <div class="text-[10px] text-slate-300">${unlocked ? `SPD ${z.speed} • HP ${z.hp}` : 'Jinakkan di RP'}</div>
         `;
         if (unlocked) {
           btn.addEventListener('click', () => {
@@ -1050,11 +1057,32 @@
       playerZoid.facing = 0.4;
       playerZoid.root.rotation.y = playerZoid.facing;
       hudEl.classList.add('hidden'); hudEl.classList.remove('flex');
+      modePickerOverlay.classList.add('hidden'); modePickerOverlay.classList.remove('flex');
       resultOverlay.classList.add('hidden'); resultOverlay.classList.remove('flex');
       garageOverlay.classList.remove('hidden');
       lockReticle.style.display = 'none';
       aimCursorEl.style.display = 'none';
       renderGarageUI();
+    }
+
+    function openModePicker() {
+      sfx.init();
+      garageOverlay.classList.add('hidden');
+      modePickerOverlay.classList.remove('hidden');
+      modePickerOverlay.classList.add('flex');
+      updateModePickerCards();
+    }
+
+    function updateModePickerCards() {
+      const rpCard = document.getElementById('pick-mode-rp');
+      const btCard = document.getElementById('pick-mode-battle');
+      if (chosenPlayMode === 'openworld') {
+        rpCard.classList.add('mode-card-active');
+        btCard.classList.remove('mode-card-active');
+      } else {
+        btCard.classList.add('mode-card-active');
+        rpCard.classList.remove('mode-card-active');
+      }
     }
 
     function startOpenWorld() {
@@ -1080,9 +1108,10 @@
       });
 
       garageOverlay.classList.add('hidden');
+      modePickerOverlay.classList.add('hidden'); modePickerOverlay.classList.remove('flex');
       resultOverlay.classList.add('hidden'); resultOverlay.classList.remove('flex');
       hudEl.classList.remove('hidden'); hudEl.classList.add('flex');
-      showBanner('OPEN WORLD AKTIF — Geser layar untuk menggerakkan kepala & aim, kalahkan Zoid untuk menjinakkan!');
+      showBanner('RP / OPEN WORLD AKTIF — Kalahkan Zoid liar agar jinak!');
     }
 
     function startArenaBattle() {
@@ -1100,9 +1129,10 @@
       scene.add(arenaBoss.root);
 
       garageOverlay.classList.add('hidden');
+      modePickerOverlay.classList.add('hidden'); modePickerOverlay.classList.remove('flex');
       resultOverlay.classList.add('hidden'); resultOverlay.classList.remove('flex');
       hudEl.classList.remove('hidden'); hudEl.classList.add('flex');
-      showBanner('ARENA BATTLE DIMULAI — Gunakan tombol senjata [1]–[5]!');
+      showBanner('BATTLE ARENA DIMULAI — Tekan tombol senjata [1]–[5]!');
     }
 
     function getNearestEnemy() {
@@ -1361,8 +1391,22 @@
     joyZone.addEventListener('pointerup', resetJoy);
     joyZone.addEventListener('pointercancel', resetJoy);
 
-    document.getElementById('btn-openworld').addEventListener('click', startOpenWorld);
-    document.getElementById('btn-arena').addEventListener('click', startArenaBattle);
+    // Garage -> Mode Picker -> Selected Mode Play
+    document.getElementById('btn-open-mode-picker').addEventListener('click', openModePicker);
+    document.getElementById('pick-mode-rp').addEventListener('click', () => {
+      chosenPlayMode = 'openworld';
+      updateModePickerCards();
+    });
+    document.getElementById('pick-mode-battle').addEventListener('click', () => {
+      chosenPlayMode = 'arena';
+      updateModePickerCards();
+    });
+    document.getElementById('btn-mode-back').addEventListener('click', enterGarage);
+    document.getElementById('btn-mode-play').addEventListener('click', () => {
+      if (chosenPlayMode === 'arena') startArenaBattle();
+      else startOpenWorld();
+    });
+
     document.getElementById('hud-garage-btn').addEventListener('click', enterGarage);
     document.getElementById('result-garage-btn').addEventListener('click', enterGarage);
     document.getElementById('result-retry-btn').addEventListener('click', () => {
@@ -1695,7 +1739,7 @@
       document.getElementById('hud-boost-bar').style.width = `${Math.max(0, playerZoid.boost)}%`;
 
       const biome = getBiomeName(playerZoid.root.position);
-      const modeTag = gameMode === 'arena' ? 'ARENA BATTLE' : 'OPEN WORLD';
+      const modeTag = gameMode === 'arena' ? 'BATTLE ARENA' : 'RP / OPEN WORLD';
       document.getElementById('hud-mode-biome').textContent = `${modeTag} • ${biome}`;
 
       const subLbl = document.getElementById('hud-subtimer-label');
